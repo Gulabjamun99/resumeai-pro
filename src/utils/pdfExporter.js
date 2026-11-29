@@ -18,6 +18,51 @@ export function sanitizeCandidateFilename(candidateName, extension = 'pdf') {
   return `${cleanName}_ATS_Resume.${ext}`;
 }
 
+function oklabToSrgb(L, a, b) {
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+  const l = l_ * l_ * l_;
+  const m = m_ * m_ * m_;
+  const s = s_ * s_ * s_;
+  const to8 = (c) => {
+    const clamped = Math.max(0, Math.min(1, c));
+    const srgb = clamped <= 0.0031308 ? 12.92 * clamped : 1.055 * Math.pow(clamped, 1 / 2.4) - 0.055;
+    return Math.round(Math.max(0, Math.min(255, srgb * 255)));
+  };
+  return [
+    to8(+4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+    to8(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+    to8(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+  ];
+}
+
+function fallbackModernColorToRgba(token) {
+  const mLab = token.match(/oklab\(\s*([\d.%+-]+)\s+([\d.+-]+)\s+([\d.+-]+)(?:\s*\/\s*([\d.%+-]+))?\s*\)/i);
+  if (mLab) {
+    let L = parseFloat(mLab[1]);
+    if (mLab[1].endsWith('%')) L /= 100;
+    const a = parseFloat(mLab[2]);
+    const b = parseFloat(mLab[3]);
+    let alpha = mLab[4] !== undefined ? parseFloat(mLab[4]) : 1;
+    if (mLab[4] && mLab[4].endsWith('%')) alpha /= 100;
+    const [r, g, bl] = oklabToSrgb(L, a, b);
+    return `rgba(${r}, ${g}, ${bl}, ${isNaN(alpha) ? 1 : alpha})`;
+  }
+  const mLch = token.match(/oklch\(\s*([\d.%+-]+)\s+([\d.+-]+)\s+([\d.+-]+)(?:\s*\/\s*([\d.%+-]+))?\s*\)/i);
+  if (mLch) {
+    let L = parseFloat(mLch[1]);
+    if (mLch[1].endsWith('%')) L /= 100;
+    const C = parseFloat(mLch[2]);
+    const H = (parseFloat(mLch[3]) * Math.PI) / 180;
+    let alpha = mLch[4] !== undefined ? parseFloat(mLch[4]) : 1;
+    if (mLch[4] && mLch[4].endsWith('%')) alpha /= 100;
+    const [r, g, bl] = oklabToSrgb(L, C * Math.cos(H), C * Math.sin(H));
+    return `rgba(${r}, ${g}, ${bl}, ${isNaN(alpha) ? 1 : alpha})`;
+  }
+  return 'rgb(51, 65, 85)';
+}
+
 function createColorConverter(doc) {
   try {
     const canvas = doc.createElement('canvas');
@@ -53,14 +98,19 @@ function createColorConverter(doc) {
         }
         if (end === -1) break;
         const token = out.slice(start, end);
-        let replacement = 'rgb(15, 23, 42)';
+        let replacement = '';
         try {
           ctx.clearRect(0, 0, 1, 1);
           ctx.fillStyle = 'rgba(0, 0, 0, 0)';
           ctx.fillStyle = token;
-          if (ctx.fillStyle) replacement = ctx.fillStyle;
+          if (ctx.fillStyle && !MODERN_COLOR_RE.test(ctx.fillStyle)) {
+            replacement = ctx.fillStyle;
+          }
         } catch {
-          // fallback
+          // fallback below
+        }
+        if (!replacement || MODERN_COLOR_RE.test(replacement)) {
+          replacement = fallbackModernColorToRgba(token);
         }
         out = out.slice(0, start) + replacement + out.slice(end);
       }
