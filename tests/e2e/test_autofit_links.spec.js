@@ -66,5 +66,15 @@ test.describe('Auto-Fit 1/2-Page Engine, Multicolor/Fonts & Vector PDF', () => {
     // Verify complete candidate details are present as selectable text in the PDF
     expect(pdfRaw).toContain('ABC Technologies');
     expect(pdfRaw).toContain('Software Engineer');
+
+    // Verify Word DOCX export also downloads cleanly with Two-Column preview layout
+    const docxPromise = page.waitForEvent('download', { timeout: 15000 });
+    await page.getByRole('button', { name: /Word DOCX/i }).click();
+    const docxDownload = await docxPromise;
+    expect(docxDownload.suggestedFilename()).toMatch(/_ATS_Resume\.docx$/);
+    const docxPath = await docxDownload.path();
+    const docxBuffer = fs.readFileSync(docxPath);
+    expect(docxBuffer.length).toBeGreaterThan(2000);
+    expect(docxBuffer.slice(0, 2).toString('ascii')).toBe('PK'); // Valid DOCX ZIP archive header
   });
 });

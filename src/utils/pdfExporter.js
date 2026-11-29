@@ -329,51 +329,102 @@ export async function exportResumeToPdf(
       }
     });
 
-    // 3. Smart Block-Aware Pagination with 10mm Top & Bottom A4 Margins
+    // 3. Collect full-column sidebar/main backgrounds for seamless edge-to-edge 0..297mm fill
+    const fullColumnBgs = [];
+    const asideEl = element.querySelector('aside');
+    const mainEl = element.querySelector('main');
+    const rootStyle = origWinGetComputedStyle.call(window, element);
+    const rootBg = convertColor(rootStyle.backgroundColor);
+    if (rootBg && !/rgba?\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/i.test(rootBg)) {
+      fullColumnBgs.push({ xMm: 0, wMm: 210, color: rootBg });
+    }
+    if (asideEl) {
+      const aRect = asideEl.getBoundingClientRect();
+      const aStyle = origWinGetComputedStyle.call(window, asideEl);
+      const aBg = convertColor(aStyle.backgroundColor);
+      if (aBg && !/rgba?\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/i.test(aBg)) {
+        const pxToMmInit = 210 / unscaledWidth;
+        fullColumnBgs.push({
+          xMm: ((aRect.left - rootRect.left) / zoomScale) * pxToMmInit,
+          wMm: (aRect.width / zoomScale) * pxToMmInit,
+          color: aBg
+        });
+      }
+    }
+    if (mainEl) {
+      const mRect = mainEl.getBoundingClientRect();
+      const mStyle = origWinGetComputedStyle.call(window, mainEl);
+      const mBg = convertColor(mStyle.backgroundColor);
+      if (mBg && !/rgba?\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/i.test(mBg)) {
+        const pxToMmInit = 210 / unscaledWidth;
+        fullColumnBgs.push({
+          xMm: ((mRect.left - rootRect.left) / zoomScale) * pxToMmInit,
+          wMm: (mRect.width / zoomScale) * pxToMmInit,
+          color: mBg
+        });
+      }
+    }
+
+    const parseCssRgb = (cssStr) => {
+      const m = String(cssStr).match(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/i);
+      if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
+      if (String(cssStr).startsWith('#')) {
+        const h = cssStr.slice(1);
+        if (h.length === 6) return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+      }
+      return null;
+    };
+
+    // 4. Smart Block-Aware Pagination: Full-bleed edge-to-edge pages with ~2 lines inner breathing room
     const PAGE_W_MM = 210;
     const PAGE_H_MM = 297;
-    const MARGIN_TOP_MM = 10;
-    const MARGIN_BOTTOM_MM = 10;
-    const USABLE_H_MM = PAGE_H_MM - MARGIN_TOP_MM - MARGIN_BOTTOM_MM; // 277mm
+    const BREATHING_BOTTOM_MM = 9; // ~2 lines empty breathing room at page bottom
+    const BREATHING_TOP_NEXT_MM = 9; // ~2 lines empty breathing room at top of Page 2+
 
     const pxToMm = PAGE_W_MM / unscaledWidth;
-    const usablePagePx = USABLE_H_MM / pxToMm;
+    const page1UsablePx = (PAGE_H_MM - BREATHING_BOTTOM_MM) / pxToMm;
+    const nextPageUsablePx = (PAGE_H_MM - BREATHING_TOP_NEXT_MM - BREATHING_BOTTOM_MM) / pxToMm;
 
     const pages = [];
     let cursorPx = 0;
     while (cursorPx < totalHeightPx - 2) {
-      let endPx = cursorPx + usablePagePx;
+      const usablePx = pages.length === 0 ? page1UsablePx : nextPageUsablePx;
+      let endPx = cursorPx + usablePx;
       if (endPx >= totalHeightPx - 2) {
-        pages.push({ startPx: cursorPx, endPx: totalHeightPx });
+        pages.push({ startPx: cursorPx, endPx: totalHeightPx, topOffsetMm: pages.length === 0 ? 0 : BREATHING_TOP_NEXT_MM });
         break;
       }
 
       // Snap break upward before any straddling block or text line so nothing is sliced
       let safeEndPx = endPx;
       for (const blk of atomicBlocks) {
-        if (blk.top < endPx && blk.bottom > endPx && blk.top > cursorPx + usablePagePx * 0.45) {
+        if (blk.top < endPx && blk.bottom > endPx && blk.top > cursorPx + usablePx * 0.45) {
           if (blk.top - 2 < safeEndPx) safeEndPx = blk.top - 2;
         }
       }
       // Prevent orphan headings (e.g., KEY PROJECTS alone at the bottom of a page)
       for (const blk of atomicBlocks) {
-        if (blk.isHeading && blk.top >= safeEndPx - 65 && blk.top < safeEndPx && blk.top > cursorPx + usablePagePx * 0.45) {
+        if (blk.isHeading && blk.top >= safeEndPx - 65 && blk.top < safeEndPx && blk.top > cursorPx + usablePx * 0.45) {
           safeEndPx = blk.top - 4;
         }
       }
       for (const ln of textLines) {
         const lnBottom = ln.y + ln.h;
-        if (ln.y < safeEndPx && lnBottom > safeEndPx && ln.y > cursorPx + usablePagePx * 0.45) {
+        if (ln.y < safeEndPx && lnBottom > safeEndPx && ln.y > cursorPx + usablePx * 0.45) {
           if (ln.y - 1 < safeEndPx) safeEndPx = ln.y - 1;
         }
       }
 
-      pages.push({ startPx: cursorPx, endPx: Math.max(cursorPx + 100, safeEndPx) });
+      pages.push({
+        startPx: cursorPx,
+        endPx: Math.max(cursorPx + 100, safeEndPx),
+        topOffsetMm: pages.length === 0 ? 0 : BREATHING_TOP_NEXT_MM
+      });
       cursorPx = Math.max(cursorPx + 100, safeEndPx);
     }
 
     if (pages.length === 0) {
-      pages.push({ startPx: 0, endPx: totalHeightPx });
+      pages.push({ startPx: 0, endPx: totalHeightPx, topOffsetMm: 0 });
     }
 
     const pdf = new jsPDF({
@@ -385,7 +436,7 @@ export async function exportResumeToPdf(
 
     for (let p = 0; p < pages.length; p++) {
       if (p > 0) pdf.addPage();
-      const { startPx, endPx } = pages[p];
+      const { startPx, endPx, topOffsetMm } = pages[p];
 
       const srcY = Math.round(startPx * canvasScale);
       const srcH = Math.min(Math.round((endPx - startPx) * canvasScale), canvas.height - srcY);
@@ -399,9 +450,30 @@ export async function exportResumeToPdf(
       ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
       ctx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, 0, pageCanvas.width, srcH);
 
-      const sliceHeightMm = Math.min(USABLE_H_MM, (endPx - startPx) * pxToMm);
+      // Paint full-bleed edge-to-edge column backgrounds (0mm to 297mm) so sidebars never have white gaps
+      fullColumnBgs.forEach(bg => {
+        const rgb = parseCssRgb(bg.color);
+        if (rgb) {
+          pdf.setFillColor(rgb[0], rgb[1], rgb[2]);
+          pdf.rect(bg.xMm, 0, bg.wMm, PAGE_H_MM, 'F');
+        }
+      });
+
+      const sliceHeightMm = Math.min(PAGE_H_MM - topOffsetMm, (endPx - startPx) * pxToMm);
       const pageImgData = pageCanvas.toDataURL('image/jpeg', 0.98);
-      pdf.addImage(pageImgData, 'JPEG', 0, MARGIN_TOP_MM, PAGE_W_MM, sliceHeightMm, undefined, 'FAST');
+      pdf.addImage(pageImgData, 'JPEG', 0, topOffsetMm, PAGE_W_MM, sliceHeightMm, undefined, 'FAST');
+
+      // Re-paint full-bleed sidebar below the rendered slice if Page 2/3 ended early, keeping sidebar seamless
+      const sliceBottomMm = topOffsetMm + sliceHeightMm;
+      if (sliceBottomMm < PAGE_H_MM - 0.5) {
+        fullColumnBgs.forEach(bg => {
+          const rgb = parseCssRgb(bg.color);
+          if (rgb && !(rgb[0] >= 253 && rgb[1] >= 253 && rgb[2] >= 253)) {
+            pdf.setFillColor(rgb[0], rgb[1], rgb[2]);
+            pdf.rect(bg.xMm, sliceBottomMm - 0.3, bg.wMm, PAGE_H_MM - sliceBottomMm + 0.5, 'F');
+          }
+        });
+      }
 
       // Embed real selectable, copyable, ATS-readable invisible text layer
       textLines.forEach(t => {
@@ -411,7 +483,7 @@ export async function exportResumeToPdf(
           pdf.setFont('helvetica', 'normal');
           pdf.setFontSize(pt);
           const drawX = t.x * pxToMm;
-          const drawY = MARGIN_TOP_MM + (t.y - startPx) * pxToMm + (pt / 2.83465) * 0.85;
+          const drawY = topOffsetMm + (t.y - startPx) * pxToMm + (pt / 2.83465) * 0.85;
           pdf.text(t.text, drawX, drawY, { renderingMode: 'invisible' });
         }
       });
@@ -423,7 +495,7 @@ export async function exportResumeToPdf(
           try {
             pdf.link(
               l.x * pxToMm,
-              MARGIN_TOP_MM + (l.y - startPx) * pxToMm,
+              topOffsetMm + (l.y - startPx) * pxToMm,
               Math.max(l.w * pxToMm, 4),
               Math.max(l.h * pxToMm, 3),
               { url: l.url }

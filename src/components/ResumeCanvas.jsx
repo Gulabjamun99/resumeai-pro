@@ -739,27 +739,21 @@ export default function ResumeCanvas({
         )}
 
         {skills.length > 0 && (
-          <section className={`break-inside-avoid ${cardBoxClass} ${getHighlightClass('skills')}`}>
+          <section className={`break-inside-avoid ${getHighlightClass('skills')}`}>
             <h3
               className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
               style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
             >
               Core Competencies
             </h3>
-            <div className="flex flex-wrap gap-1">
+            <ul className={`flex flex-col gap-1 text-[11px] leading-snug ${sidebarText}`}>
               {skills.map((s, idx) => (
-                <span
-                  key={idx}
-                  className={`text-[10.5px] font-medium px-2 py-0.5 rounded shadow-2xs ${
-                    isDarkSidebar
-                      ? 'bg-slate-800 border border-slate-700 text-slate-100'
-                      : 'bg-white border border-slate-200/90 text-slate-800'
-                  }`}
-                >
-                  {s}
-                </span>
+                <li key={idx} className="flex items-start gap-1.5">
+                  <span className="shrink-0 font-bold" style={{ color: sidebarHeadingColor }}>•</span>
+                  <span className={isDarkSidebar ? 'text-slate-100' : 'text-slate-800'}>{s}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         )}
 
@@ -807,27 +801,16 @@ export default function ResumeCanvas({
         )}
 
         {languages.length > 0 && (
-          <section className={`break-inside-avoid ${cardBoxClass}`}>
+          <section className="break-inside-avoid">
             <h3
               className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
               style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
             >
               Languages
             </h3>
-            <div className="flex flex-wrap gap-1.5 text-xs">
-              {languages.map((l, idx) => (
-                <span
-                  key={idx}
-                  className={`text-[11px] px-2 py-0.5 rounded ${
-                    isDarkSidebar
-                      ? 'bg-slate-800 border border-slate-700 text-slate-200'
-                      : 'bg-white border border-slate-200 text-slate-700'
-                  }`}
-                >
-                  {l.name} {l.level ? `(${l.level})` : ''}
-                </span>
-              ))}
-            </div>
+            <p className={`text-[11px] leading-snug ${sidebarText}`}>
+              {languages.map(l => `${l.name}${l.level ? ` (${l.level})` : ''}`).join(' • ')}
+            </p>
           </section>
         )}
       </>
