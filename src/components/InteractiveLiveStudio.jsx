@@ -502,7 +502,25 @@ export default function InteractiveLiveStudio({
   const handleExportDocx = async () => {
     setIsExportingDocx(true);
     try {
-      await exportResumeToDocx(resume);
+      const tplMeta = getTemplateById(selectedTemplate);
+      const resumeWithLiveStyle = {
+        ...resume,
+        templateId: selectedTemplate,
+        layoutType: tplMeta?.layout || resume?.layoutType || 'single-column',
+        styleProfile: {
+          ...(resume?.styleProfile || {}),
+          templateId: selectedTemplate,
+          layoutType: tplMeta?.layout || resume?.styleProfile?.layoutType || 'single-column',
+          accentColor: selectedAccent,
+          fontFamily: selectedFont,
+          nameColor: selectedNameColor,
+          textColor: selectedTextColor,
+          sidebarBg: selectedSidebarBg,
+          mainBg: selectedMainBg,
+          cardBg: selectedCardBg
+        }
+      };
+      await exportResumeToDocx(resumeWithLiveStyle);
     } catch (err) {
       console.error("DOCX Export failed:", err);
       alert(`DOCX Export Failed: ${err.message}`);
