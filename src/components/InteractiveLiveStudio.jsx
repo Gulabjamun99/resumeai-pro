@@ -553,7 +553,9 @@ export default function InteractiveLiveStudio({
           textColor: selectedTextColor,
           sidebarBg: selectedSidebarBg,
           mainBg: selectedMainBg,
-          cardBg: selectedCardBg
+          cardBg: selectedCardBg,
+          fontScale: effectiveAutoFitTokens.fontScale,
+          lineHeight: effectiveAutoFitTokens.lineHeight
         }
       };
       await exportResumeToDocx(resumeWithLiveStyle);

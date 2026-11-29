@@ -67,20 +67,20 @@ export default function DownloadPreviewModal({
               <span className="text-[11px] font-bold text-slate-700 mr-1">Font Size:</span>
               <button
                 type="button"
-                onClick={() => onAdjustScale(Math.max(0.74, +(fontScale - 0.04).toFixed(2)), lineHeight)}
+                onClick={() => onAdjustScale(Math.max(0.74, +(fontScale - 0.01).toFixed(2)), lineHeight)}
                 disabled={isGeneratingPreview || fontScale <= 0.74}
                 className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
-                title="Font chota karein (kam)"
+                title="Font chota karein (1% kam)"
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
               <span className="text-xs font-mono font-bold text-blue-700 w-11 text-center">{scalePercent}%</span>
               <button
                 type="button"
-                onClick={() => onAdjustScale(Math.min(1.16, +(fontScale + 0.04).toFixed(2)), lineHeight)}
+                onClick={() => onAdjustScale(Math.min(1.16, +(fontScale + 0.01).toFixed(2)), lineHeight)}
                 disabled={isGeneratingPreview || fontScale >= 1.16}
                 className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
-                title="Font bada karein"
+                title="Font bada karein (1% zyada)"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -91,7 +91,7 @@ export default function DownloadPreviewModal({
               <span className="text-[11px] font-bold text-slate-700 mr-1">Line Gap:</span>
               <button
                 type="button"
-                onClick={() => onAdjustScale(fontScale, Math.max(1.08, +(lineHeight - 0.05).toFixed(2)))}
+                onClick={() => onAdjustScale(fontScale, Math.max(1.08, +(lineHeight - 0.02).toFixed(2)))}
                 disabled={isGeneratingPreview || lineHeight <= 1.08}
                 className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
                 title="Line spacing kam karein"
@@ -101,7 +101,7 @@ export default function DownloadPreviewModal({
               <span className="text-xs font-mono font-bold text-slate-800 w-10 text-center">{lineHeight.toFixed(2)}</span>
               <button
                 type="button"
-                onClick={() => onAdjustScale(fontScale, Math.min(1.50, +(lineHeight + 0.05).toFixed(2)))}
+                onClick={() => onAdjustScale(fontScale, Math.min(1.50, +(lineHeight + 0.02).toFixed(2)))}
                 disabled={isGeneratingPreview || lineHeight >= 1.50}
                 className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
                 title="Line spacing badhayein"
