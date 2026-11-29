@@ -41,10 +41,10 @@ const QUICK_PROMPTS = [
 function TemplateThumbnail({ tpl, isSelected, accentColor }) {
   const accent = accentColor || tpl.accentColor || '#2563eb';
   const layout = tpl.layout || 'single-column';
-  const isTwoColLeft = layout === 'two-column-left' || layout === 'two-column-sidebar';
-  const isTwoColDark = layout === 'two-column-dark';
-  const isTwoColRight = layout === 'two-column-right';
-  const isBannerTwoCol = layout === 'banner-two-column';
+  const isTwoColLeft = layout === 'two-column-left' || layout === 'two-column-sidebar' || layout === 'two-column-bento' || layout === 'two-column-timeline';
+  const isTwoColDark = layout === 'two-column-dark' || layout === 'two-column-right-dark';
+  const isTwoColRight = layout === 'two-column-right' || layout === 'two-column-right-dark';
+  const isBannerTwoCol = layout === 'banner-two-column' || layout === 'two-column-header-span';
   const isTimeline = layout === 'timeline-split';
   const isBento = layout === 'bento-tech';
   const isFresherGrid = layout === 'fresher-grid';

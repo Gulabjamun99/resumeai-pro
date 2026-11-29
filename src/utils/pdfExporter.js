@@ -241,9 +241,11 @@ export async function exportResumeToPdf(
     element.querySelectorAll('li, h1, h2, h3, .break-inside-avoid, div.rounded-lg, div.rounded-xl').forEach(el => {
       const r = el.getBoundingClientRect();
       if (r.height > 0 && r.height < 420) {
+        const tag = el.tagName.toLowerCase();
         atomicBlocks.push({
           top: (r.top - rootRect.top) / zoomScale,
-          bottom: (r.bottom - rootRect.top) / zoomScale
+          bottom: (r.bottom - rootRect.top) / zoomScale,
+          isHeading: tag === 'h2' || tag === 'h3'
         });
       }
     });
@@ -351,6 +353,12 @@ export async function exportResumeToPdf(
       for (const blk of atomicBlocks) {
         if (blk.top < endPx && blk.bottom > endPx && blk.top > cursorPx + usablePagePx * 0.45) {
           if (blk.top - 2 < safeEndPx) safeEndPx = blk.top - 2;
+        }
+      }
+      // Prevent orphan headings (e.g., KEY PROJECTS alone at the bottom of a page)
+      for (const blk of atomicBlocks) {
+        if (blk.isHeading && blk.top >= safeEndPx - 65 && blk.top < safeEndPx && blk.top > cursorPx + usablePagePx * 0.45) {
+          safeEndPx = blk.top - 4;
         }
       }
       for (const ln of textLines) {

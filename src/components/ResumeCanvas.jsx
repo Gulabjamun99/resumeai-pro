@@ -628,21 +628,43 @@ export default function ResumeCanvas({
   }
 
   // ========================================================
-  // 4. TWO-SIDED / DUAL-COLUMN FAMILY (Left, Dark-Left, Right-Split, Banner+2Col)
+  // 4. TWO-SIDED / DUAL-COLUMN FAMILY (8 Distinct Modern Structural Engines)
   // ========================================================
   const isTwoColLayout = [
     'two-column-left',
     'two-column-sidebar',
     'two-column-dark',
     'two-column-right',
-    'banner-two-column'
+    'two-column-right-dark',
+    'banner-two-column',
+    'two-column-bento',
+    'two-column-header-span',
+    'two-column-timeline'
   ].includes(templateConfig.layout) || activeTemplate === 'two-column-pro';
 
   if (isTwoColLayout) {
     const bulletChar = getBulletSymbol(templateConfig.bulletStyle);
-    const isDarkSidebar = activeSidebarBg ? isDarkHex(activeSidebarBg) : templateConfig.layout === 'two-column-dark';
-    const isRightSidebar = templateConfig.layout === 'two-column-right';
+    const isDarkSidebar = activeSidebarBg
+      ? isDarkHex(activeSidebarBg)
+      : (templateConfig.layout === 'two-column-dark' || templateConfig.layout === 'two-column-right-dark');
+    const isRightSidebar = templateConfig.layout === 'two-column-right' || templateConfig.layout === 'two-column-right-dark';
     const isBannerTop = templateConfig.layout === 'banner-two-column';
+    const isHeaderSpan = templateConfig.layout === 'two-column-header-span';
+    const isBentoCols = templateConfig.layout === 'two-column-bento';
+    const isTimelineMain = templateConfig.layout === 'two-column-timeline';
+    const hasTopFullHeader = isBannerTop || isHeaderSpan;
+
+    // Cleanly extract social handles so empty base URLs like "github.com/" never render
+    const cleanLinkedinHandle = contact.linkedin
+      ? contact.linkedin.replace(/^https?:\/\/(www\.|[a-z]{2}\.)?linkedin\.com\/in\//i, 'in/').replace(/\/+$/, '')
+      : '';
+    const rawGithubHandle = contact.github
+      ? contact.github.replace(/^https?:\/\/(www\.)?github\.com\/?/i, '').replace(/\/+$/, '')
+      : '';
+    const cleanGithubLabel = rawGithubHandle ? `github.com/${rawGithubHandle}` : '';
+    const cleanPortfolioLabel = contact.portfolio
+      ? contact.portfolio.replace(/^https?:\/\//i, '').replace(/\/+$/, '')
+      : '';
 
     const sidebarText = isDarkSidebar ? 'text-slate-200' : 'text-slate-600';
     const sidebarHeadingColor = isDarkSidebar ? '#93c5fd' : activeAccent;
@@ -651,23 +673,29 @@ export default function ResumeCanvas({
       ? { backgroundColor: activeSidebarBg }
       : isDarkSidebar
       ? { backgroundColor: '#0f172a' }
+      : isBentoCols
+      ? { backgroundColor: '#f1f5f9' }
       : { backgroundColor: `${activeAccent}08` };
+
+    const cardBoxClass = isBentoCols
+      ? 'p-3 bg-white border border-slate-200/90 rounded-xl shadow-2xs break-inside-avoid'
+      : '';
 
     const renderSidebarContent = () => (
       <>
-        {!isBannerTop && (
-          <section className="break-inside-avoid">
+        {!hasTopFullHeader && (
+          <section className={`break-inside-avoid ${cardBoxClass}`}>
             <h3
-              className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2.5"
+              className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
               style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
             >
               Contact
             </h3>
-            <div className={`flex flex-col gap-2 text-xs font-medium ${sidebarText}`}>
+            <div className={`flex flex-col gap-1.5 text-[11.5px] font-medium ${sidebarText}`}>
               {contact.email && (
-                <div className="flex items-center gap-2 break-all">
+                <div className="flex items-center gap-2 break-words">
                   <Mail className="w-3.5 h-3.5 shrink-0" style={{ color: sidebarHeadingColor }} />
-                  <a href={`mailto:${contact.email}`} className="hover:underline">{contact.email}</a>
+                  <a href={`mailto:${contact.email}`} className="hover:underline break-words">{contact.email}</a>
                 </div>
               )}
               {contact.phone && (
@@ -682,27 +710,27 @@ export default function ResumeCanvas({
                   <span>{contact.location}</span>
                 </div>
               )}
-              {contact.linkedin && (
-                <div className="flex items-center gap-2 break-all">
+              {cleanLinkedinHandle && (
+                <div className="flex items-center gap-2 break-words">
                   <Globe className="w-3.5 h-3.5 shrink-0" style={{ color: sidebarHeadingColor }} />
                   <a href={contact.linkedin} target="_blank" rel="noreferrer" className="hover:underline">
-                    {contact.linkedin.replace(/^https?:\/\/(www\.)?linkedin\.com\/in\//i, 'in/')}
+                    {cleanLinkedinHandle}
                   </a>
                 </div>
               )}
-              {contact.github && (
-                <div className="flex items-center gap-2 break-all">
+              {cleanGithubLabel && (
+                <div className="flex items-center gap-2 break-words">
                   <Code className="w-3.5 h-3.5 shrink-0" style={{ color: sidebarHeadingColor }} />
                   <a href={contact.github} target="_blank" rel="noreferrer" className="hover:underline">
-                    {contact.github.replace(/^https?:\/\/(www\.)?github\.com\//i, 'github.com/')}
+                    {cleanGithubLabel}
                   </a>
                 </div>
               )}
-              {contact.portfolio && (
-                <div className="flex items-center gap-2 break-all">
+              {cleanPortfolioLabel && (
+                <div className="flex items-center gap-2 break-words">
                   <ExternalLink className="w-3.5 h-3.5 shrink-0" style={{ color: sidebarHeadingColor }} />
                   <a href={contact.portfolio} target="_blank" rel="noreferrer" className="hover:underline">
-                    {contact.portfolio.replace(/^https?:\/\//i, '')}
+                    {cleanPortfolioLabel}
                   </a>
                 </div>
               )}
@@ -711,18 +739,18 @@ export default function ResumeCanvas({
         )}
 
         {skills.length > 0 && (
-          <section className={`break-inside-avoid ${getHighlightClass('skills')}`}>
+          <section className={`break-inside-avoid ${cardBoxClass} ${getHighlightClass('skills')}`}>
             <h3
-              className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2.5"
+              className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
               style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
             >
               Core Competencies
             </h3>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1">
               {skills.map((s, idx) => (
                 <span
                   key={idx}
-                  className={`text-[11px] font-medium px-2 py-0.5 rounded shadow-2xs ${
+                  className={`text-[10.5px] font-medium px-2 py-0.5 rounded shadow-2xs ${
                     isDarkSidebar
                       ? 'bg-slate-800 border border-slate-700 text-slate-100'
                       : 'bg-white border border-slate-200/90 text-slate-800'
@@ -736,14 +764,14 @@ export default function ResumeCanvas({
         )}
 
         {education.length > 0 && (
-          <section className={`break-inside-avoid ${getHighlightClass('education')}`}>
+          <section className={`break-inside-avoid ${cardBoxClass} ${getHighlightClass('education')}`}>
             <h3
-              className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2.5"
+              className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
               style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
             >
               Education
             </h3>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5">
               {education.map((edu, idx) => (
                 <div key={idx} className="text-xs">
                   <span className={`font-bold block leading-tight ${isDarkSidebar ? 'text-white' : 'text-slate-900'}`}>{edu.degree}</span>
@@ -760,7 +788,7 @@ export default function ResumeCanvas({
         )}
 
         {certifications.length > 0 && (
-          <section className="break-inside-avoid">
+          <section className={`break-inside-avoid ${cardBoxClass}`}>
             <h3
               className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
               style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
@@ -769,8 +797,9 @@ export default function ResumeCanvas({
             </h3>
             <div className={`flex flex-col gap-1 text-xs ${sidebarText}`}>
               {certifications.map((c, idx) => (
-                <div key={idx} className="text-[11px] leading-snug">
-                  • {typeof c === 'string' ? c : c.name || ''}
+                <div key={idx} className="flex items-start gap-1.5 text-[11px] leading-snug">
+                  <span className="shrink-0">•</span>
+                  <span>{typeof c === 'string' ? c : c.name || ''}</span>
                 </div>
               ))}
             </div>
@@ -778,7 +807,7 @@ export default function ResumeCanvas({
         )}
 
         {languages.length > 0 && (
-          <section className="break-inside-avoid">
+          <section className={`break-inside-avoid ${cardBoxClass}`}>
             <h3
               className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
               style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
@@ -805,14 +834,14 @@ export default function ResumeCanvas({
     );
 
     const renderMainBody = () => (
-      <main className="flex-1 p-7 sm:p-8 flex flex-col gap-4 bg-white text-left">
-        {!isBannerTop && (
-          <header className="border-b border-slate-200 pb-3">
+      <main className={`flex-1 ${isBentoCols ? 'p-5 sm:p-6 bg-slate-50/70' : 'p-6 sm:p-7 bg-white'} flex flex-col gap-3.5 text-left`}>
+        {!hasTopFullHeader && (
+          <header className="border-b border-slate-200 pb-2.5">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 uppercase leading-none">
               {header.name || "Candidate Name"}
             </h1>
             {header.title && (
-              <p className="text-sm sm:text-base font-bold mt-1.5 tracking-wide" style={{ color: activeAccent }}>
+              <p className="text-sm font-bold mt-1 tracking-wide" style={{ color: activeAccent }}>
                 {header.title}
               </p>
             )}
@@ -820,37 +849,44 @@ export default function ResumeCanvas({
         )}
 
         {header.summary && (
-          <section className={`break-inside-avoid ${getHighlightClass('header.summary')}`}>
+          <section className={`break-inside-avoid ${isBentoCols ? 'p-3.5 bg-white border border-slate-200/90 rounded-xl shadow-2xs' : ''} ${getHighlightClass('header.summary')}`}>
             <h2 className="text-xs font-bold text-slate-950 uppercase tracking-wider border-b border-slate-200 pb-1 mb-1.5">
               Executive Profile
             </h2>
-            <p className="text-xs text-slate-700 leading-relaxed text-justify">
+            <p className="text-[11.5px] text-slate-700 leading-snug text-justify">
               {header.summary}
             </p>
           </section>
         )}
 
         {experiences.length > 0 && (
-          <section className={getHighlightClass('experiences')}>
-            <h2 className="text-xs font-bold text-slate-950 uppercase tracking-wider border-b border-slate-200 pb-1 mb-2.5">
+          <section className={`${isBentoCols ? 'p-3.5 bg-white border border-slate-200/90 rounded-xl shadow-2xs' : ''} ${getHighlightClass('experiences')}`}>
+            <h2 className="text-xs font-bold text-slate-950 uppercase tracking-wider border-b border-slate-200 pb-1 mb-2">
               Professional Experience
             </h2>
-            <div className="flex flex-col gap-3.5">
+            <div className="flex flex-col gap-2.5">
               {experiences.map((exp, expIdx) => (
-                <div key={exp.id || expIdx} className="break-inside-avoid">
+                <div
+                  key={exp.id || expIdx}
+                  className={`break-inside-avoid ${isTimelineMain ? 'pl-3.5 border-l-2 relative' : ''}`}
+                  style={isTimelineMain ? { borderColor: `${activeAccent}55` } : undefined}
+                >
+                  {isTimelineMain && (
+                    <span className="w-2 h-2 rounded-full absolute -left-[5px] top-1.5" style={{ backgroundColor: activeAccent }} />
+                  )}
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5">
-                    <div className="flex flex-wrap items-baseline gap-1.5">
-                      <span className="text-[12.5px] font-bold text-slate-900">{exp.role}</span>
-                      <span className="text-xs font-semibold text-slate-600">• {exp.company}</span>
-                      {exp.location && <span className="text-xs text-slate-500">({exp.location})</span>}
+                    <div className="flex flex-wrap items-baseline gap-x-1.5">
+                      <span className="text-[12px] font-bold text-slate-900">{exp.role}</span>
+                      {exp.company && <span className="text-[11.5px] font-semibold text-slate-600">— {exp.company}</span>}
+                      {exp.location && <span className="text-[11px] text-slate-500">({exp.location})</span>}
                     </div>
-                    <span className="text-[10.5px] font-mono font-medium text-slate-500 whitespace-nowrap bg-slate-100 px-2 py-0.5 rounded">
+                    <span className="text-[10px] font-mono font-medium text-slate-500 whitespace-nowrap bg-slate-100 px-1.5 py-0.5 rounded">
                       {exp.period}
                     </span>
                   </div>
 
                   {Array.isArray(exp.bullets) && exp.bullets.length > 0 && (
-                    <ul className="space-y-1 text-xs text-slate-700 leading-relaxed mt-0.5">
+                    <ul className="space-y-0.5 text-[11.5px] text-slate-700 leading-snug mt-0.5">
                       {exp.bullets.map((b, bIdx) => (
                         <li key={bIdx} className="flex items-start gap-1.5">
                           <span className="shrink-0 text-slate-400 font-bold select-none">{bulletChar}</span>
@@ -870,22 +906,25 @@ export default function ResumeCanvas({
             <h2 className="text-xs font-bold text-slate-950 uppercase tracking-wider border-b border-slate-200 pb-1 mb-2">
               Key Projects
             </h2>
-            <div className="space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {projects.map((proj, idx) => (
                 <div key={idx} className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg break-inside-avoid">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-900">{proj.title}</span>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[11.5px] font-bold text-slate-900 leading-tight">{proj.title}</span>
                     {renderProjectLink(proj)}
                   </div>
-                  {proj.tech && <span className="text-[10px] font-mono block mt-0.5" style={{ color: activeAccent }}>{proj.tech}</span>}
+                  {proj.tech && <span className="text-[9.5px] font-mono block mt-0.5" style={{ color: activeAccent }}>{proj.tech}</span>}
                   {Array.isArray(proj.bullets) && proj.bullets.length > 0 ? (
-                    <ul className="list-disc list-outside pl-3.5 space-y-0.5 mt-1 text-[11px] text-slate-600 leading-snug">
+                    <ul className="space-y-0.5 mt-1 text-[10.5px] text-slate-600 leading-snug">
                       {proj.bullets.map((b, bIdx) => (
-                        <li key={bIdx}>{b}</li>
+                        <li key={bIdx} className="flex items-start gap-1.5">
+                          <span className="shrink-0 text-slate-400 font-bold select-none">•</span>
+                          <span className="flex-1">{b}</span>
+                        </li>
                       ))}
                     </ul>
                   ) : proj.description ? (
-                    <p className="text-[11px] text-slate-600 mt-1 leading-snug">{proj.description}</p>
+                    <p className="text-[10.5px] text-slate-600 mt-1 leading-snug">{proj.description}</p>
                   ) : null}
                 </div>
               ))}
@@ -895,40 +934,60 @@ export default function ResumeCanvas({
       </main>
     );
 
-    if (isBannerTop) {
+    if (isBannerTop || isHeaderSpan) {
       return (
         <div
           id={id}
           className={`resume-canvas bg-white text-slate-900 shadow-xl mx-auto flex flex-col text-left ${activeFont} transition-all duration-200 print:shadow-none print:m-0`}
           style={a4CanvasStyle}
         >
-      {renderCustomThemeCss()}
-          {/* Full-Width Executive Top Banner */}
-          <header className="px-8 py-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3" style={{ backgroundColor: activeAccent }}>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight uppercase leading-none">
-                {header.name || "Candidate Name"}
-              </h1>
-              {header.title && (
-                <p className="text-xs sm:text-sm font-semibold mt-1.5 text-white/90 tracking-wide">
-                  {header.title}
-                </p>
-              )}
-            </div>
-            <div className="flex flex-col sm:items-end text-[11px] text-white/90 gap-0.5 font-medium">
-              {contact.email && <a href={`mailto:${contact.email}`} className="hover:underline">{contact.email}</a>}
-              {contact.phone && <span>{contact.phone}{contact.location ? ` • ${contact.location}` : ''}</span>}
-              <div className="flex items-center gap-2 mt-0.5 font-mono text-[10px]">
-                {contact.linkedin && <a href={contact.linkedin} target="_blank" rel="noreferrer" className="underline">LinkedIn</a>}
-                {contact.github && <a href={contact.github} target="_blank" rel="noreferrer" className="underline">GitHub</a>}
-                {contact.portfolio && <a href={contact.portfolio} target="_blank" rel="noreferrer" className="underline">Portfolio</a>}
+          {renderCustomThemeCss()}
+          {isBannerTop ? (
+            <header className="px-7 py-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3" style={{ backgroundColor: activeAccent }}>
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-black tracking-tight uppercase leading-none">
+                  {header.name || "Candidate Name"}
+                </h1>
+                {header.title && (
+                  <p className="text-xs sm:text-sm font-semibold mt-1.5 text-white/90 tracking-wide">
+                    {header.title}
+                  </p>
+                )}
               </div>
-            </div>
-          </header>
+              <div className="flex flex-col sm:items-end text-[11px] text-white/90 gap-0.5 font-medium">
+                {contact.email && <a href={`mailto:${contact.email}`} className="hover:underline">{contact.email}</a>}
+                {contact.phone && <span>{contact.phone}{contact.location ? ` • ${contact.location}` : ''}</span>}
+                <div className="flex items-center gap-2 mt-0.5 font-mono text-[10px]">
+                  {cleanLinkedinHandle && <a href={contact.linkedin} target="_blank" rel="noreferrer" className="underline">LinkedIn</a>}
+                  {cleanGithubLabel && <a href={contact.github} target="_blank" rel="noreferrer" className="underline">GitHub</a>}
+                  {cleanPortfolioLabel && <a href={contact.portfolio} target="_blank" rel="noreferrer" className="underline">Portfolio</a>}
+                </div>
+              </div>
+            </header>
+          ) : (
+            <header className="px-7 pt-6 pb-4 border-b-2 bg-white flex flex-col sm:flex-row sm:items-end justify-between gap-2" style={{ borderColor: activeAccent }}>
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-black tracking-tight uppercase leading-none text-slate-950">
+                  {header.name || "Candidate Name"}
+                </h1>
+                {header.title && (
+                  <p className="text-xs sm:text-sm font-bold mt-1 tracking-wide" style={{ color: activeAccent }}>
+                    {header.title}
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-wrap sm:justify-end gap-x-3 gap-y-0.5 text-[11px] text-slate-600 font-medium">
+                {contact.email && <a href={`mailto:${contact.email}`} className="hover:underline">{contact.email}</a>}
+                {contact.phone && <span>• {contact.phone}</span>}
+                {contact.location && <span>• {contact.location}</span>}
+                {cleanLinkedinHandle && <a href={contact.linkedin} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">• {cleanLinkedinHandle}</a>}
+                {cleanGithubLabel && <a href={contact.github} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">• {cleanGithubLabel}</a>}
+              </div>
+            </header>
+          )}
 
-          {/* 2-Column Body Below Banner */}
-          <div className="flex flex-row flex-1">
-            <aside data-dark-col={isDarkSidebar ? "true" : "false"} className="w-[32%] min-w-[230px] p-6 flex flex-col gap-4 shrink-0 border-r border-slate-200" style={sidebarBgStyle}>
+          <div className={`flex ${isRightSidebar ? 'flex-row-reverse' : 'flex-row'} flex-1`}>
+            <aside data-dark-col={isDarkSidebar ? "true" : "false"} className="w-[32%] min-w-[230px] p-5 flex flex-col gap-3.5 shrink-0 border-r border-slate-200" style={sidebarBgStyle}>
               {renderSidebarContent()}
             </aside>
             {renderMainBody()}
@@ -943,8 +1002,10 @@ export default function ResumeCanvas({
         className={`resume-canvas bg-white text-slate-900 shadow-xl mx-auto flex ${isRightSidebar ? 'flex-row-reverse' : 'flex-row'} text-left ${activeFont} transition-all duration-200 print:shadow-none print:m-0`}
         style={a4CanvasStyle}
       >
-      {renderCustomThemeCss()}
-        <aside data-dark-col={isDarkSidebar ? "true" : "false"} className={`w-[33%] min-w-[240px] p-6 sm:p-7 flex flex-col gap-5 shrink-0 ${
+        {renderCustomThemeCss()}
+        <aside
+          data-dark-col={isDarkSidebar ? "true" : "false"}
+          className={`w-[32%] min-w-[230px] p-5 sm:p-6 flex flex-col gap-4 shrink-0 ${
             isRightSidebar ? 'border-l border-slate-200' : isDarkSidebar ? '' : 'border-r border-slate-200'
           }`}
           style={sidebarBgStyle}
