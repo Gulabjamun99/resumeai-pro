@@ -246,7 +246,10 @@ export default function InteractiveLiveStudio({
   const [isExportingDocx, setIsExportingDocx] = useState(false);
 
   // 1/2-Page Auto-Fit & Visual Highlighting State
-  const [pageMode, setPageMode] = useState(initialMode === 'fresh' ? 1 : 1);
+  const hasMultiPageContent =
+    (resume?.experiences?.length || 0) >= 2 ||
+    ((resume?.experiences?.length || 0) + (resume?.projects?.length || 0)) >= 4;
+  const [pageMode, setPageMode] = useState(initialMode === 'fresh' ? 1 : hasMultiPageContent ? 2 : 1);
   const [autoFitTokens, setAutoFitTokens] = useState({ fontScale: 1, lineHeight: 1.35, sectionSpacingPx: 14, itemSpacingPx: 8 });
   const [highlightedPaths, setHighlightedPaths] = useState([]);
 

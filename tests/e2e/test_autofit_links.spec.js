@@ -9,6 +9,13 @@ test.describe('Auto-Fit 1/2-Page Engine, Multicolor/Fonts & Vector PDF', () => {
   });
 
   test('Auto-Fit toggle, 19 Fonts, Text/Column Colors, and Vector Selectable PDF Download', async ({ page }) => {
+    page.on('dialog', async d => {
+      console.log('ALERT DIALOG:', d.message());
+      await d.dismiss();
+    });
+    page.on('console', m => {
+      if (m.type() === 'error') console.log('PAGE CONSOLE ERROR:', m.text());
+    });
     // Upload test CV to enter Interactive Live Studio
     const fileInput = page.locator('input[type="file"]');
     await fileInput.setInputFiles('tests/fixtures/e2e_test_candidate.txt');
@@ -46,7 +53,7 @@ test.describe('Auto-Fit 1/2-Page Engine, Multicolor/Fonts & Vector PDF', () => {
     await page.click('button:has-text("Merriweather")');
     await expect(page.locator('#resume-document')).toHaveClass(/font-serif/);
 
-    // Verify Download PDF produces a true Vector PDF (contains /Type /Font and no /Subtype /Image)
+    // Verify Download PDF produces a preview-identical + ATS-selectable PDF with complete candidate details
     const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
     await page.getByRole('button', { name: /Download PDF/i }).click();
     const download = await downloadPromise;
@@ -56,6 +63,8 @@ test.describe('Auto-Fit 1/2-Page Engine, Multicolor/Fonts & Vector PDF', () => {
     const pdfBuffer = fs.readFileSync(pdfPath);
     const pdfRaw = pdfBuffer.toString('latin1');
     expect(pdfRaw).toContain('/Type /Font');
-    expect(pdfRaw).not.toContain('/Subtype /Image');
+    // Verify complete candidate details are present as selectable text in the PDF
+    expect(pdfRaw).toContain('ABC Technologies');
+    expect(pdfRaw).toContain('Software Engineer');
   });
 });
