@@ -6,8 +6,9 @@ import {
   TrendingUp, Award, Layers, Grid, List, Search, X
 } from 'lucide-react';
 import ResumeCanvas from './ResumeCanvas.jsx';
+import DownloadPreviewModal from './DownloadPreviewModal.jsx';
 import { CATEGORIES, TEMPLATES, getTemplateById } from '../data/templateCatalog.js';
-import { exportResumeToPdf } from '../utils/pdfExporter.js';
+import { exportResumeToPdf, generatePdfPreview } from '../utils/pdfExporter.js';
 import { exportResumeToDocx } from '../utils/docxExporter.js';
 import { refineCvWithAi, tailorCvToJd } from '../services/geminiService.js';
 import { calculateAutoFitTokens } from '../utils/autoFitEngine.js';
@@ -253,6 +254,16 @@ export default function InteractiveLiveStudio({
   const [autoFitTokens, setAutoFitTokens] = useState({ fontScale: 1, lineHeight: 1.35, sectionSpacingPx: 14, itemSpacingPx: 8 });
   const [highlightedPaths, setHighlightedPaths] = useState([]);
 
+  // Download Preview Modal & Manual Font/Spacing Override State
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [previewPages, setPreviewPages] = useState([]);
+  const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
+  const [manualScaleOverride, setManualScaleOverride] = useState(null);
+
+  const effectiveAutoFitTokens = manualScaleOverride
+    ? { ...autoFitTokens, ...manualScaleOverride }
+    : autoFitTokens;
+
   // Template Picker State
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [templateSearchQuery, setTemplateSearchQuery] = useState('');
@@ -485,7 +496,32 @@ export default function InteractiveLiveStudio({
     handleSendMessage(`Skills me "${keyword}" add kar dijiye aur relevance according ek experience bullet me natural tarike se integrate karein bina fake facts create kiye.`);
   };
 
+  const refreshDownloadPreview = async () => {
+    setIsGeneratingPreview(true);
+    try {
+      const res = await generatePdfPreview('resume-document');
+      setPreviewPages(res?.pages || []);
+    } catch (err) {
+      console.error('Download preview generation failed:', err);
+    } finally {
+      setIsGeneratingPreview(false);
+    }
+  };
+
+  // Re-generate exact A4 preview pages whenever manual font/line spacing changes while modal is open
+  useEffect(() => {
+    if (!isPreviewOpen) return;
+    const t = setTimeout(() => {
+      refreshDownloadPreview();
+    }, 180);
+    return () => clearTimeout(t);
+  }, [isPreviewOpen, manualScaleOverride]);
+
   // Export Handlers
+  const handleOpenDownloadPreview = () => {
+    setIsPreviewOpen(true);
+  };
+
   const handleExportPdf = async () => {
     setIsExportingPdf(true);
     try {
@@ -1311,7 +1347,7 @@ export default function InteractiveLiveStudio({
 
             <button
               type="button"
-              onClick={handleExportPdf}
+              onClick={handleOpenDownloadPreview}
               disabled={isExportingPdf}
               className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-1.5 rounded-lg shadow-sm flex items-center gap-1.5 transition cursor-pointer"
             >
@@ -1345,12 +1381,29 @@ export default function InteractiveLiveStudio({
               mainBgColor={selectedMainBg}
               cardBgColor={selectedCardBg}
               templateId={selectedTemplate}
-              autoFitTokens={autoFitTokens}
+              autoFitTokens={effectiveAutoFitTokens}
               highlightedPaths={highlightedPaths}
             />
           </div>
         </div>
       </main>
+
+      {/* Exact Download Preview Modal with Live Font Size (- / +) & Line Spacing Controls */}
+      <DownloadPreviewModal
+        isOpen={isPreviewOpen}
+        onClose={() => setIsPreviewOpen(false)}
+        previewPages={previewPages}
+        isGeneratingPreview={isGeneratingPreview}
+        fontScale={effectiveAutoFitTokens.fontScale}
+        lineHeight={effectiveAutoFitTokens.lineHeight}
+        pageMode={pageMode}
+        onAdjustScale={(newFontScale, newLineHeight) => setManualScaleOverride({ fontScale: newFontScale, lineHeight: newLineHeight })}
+        onResetScale={() => setManualScaleOverride(null)}
+        onConfirmPdfDownload={handleExportPdf}
+        onConfirmDocxDownload={handleExportDocx}
+        isExportingPdf={isExportingPdf}
+        isExportingDocx={isExportingDocx}
+      />
 
     </div>
   );

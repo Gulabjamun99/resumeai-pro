@@ -107,14 +107,33 @@ export default function ResumeCanvas({
     lineHeight: `var(--line-height, 1.35)`
   };
 
-  // Dynamic scoped style override when user picks custom Text, Name, Column, or Card Box colors
+  // Dynamic scoped style override when user picks custom Text, Name, Column, Card Box colors OR scales font/spacing
+  const customFontScale = autoFitTokens?.fontScale || 1.0;
+  const customLineHeight = autoFitTokens?.lineHeight || 1.35;
+  const hasCustomScale = Math.abs(customFontScale - 1.0) > 0.01 || Math.abs(customLineHeight - 1.35) > 0.02;
+
   const renderCustomThemeCss = () => {
-    if (!activeNameColor && !activeTextColor && !activeSidebarBg && !activeMainBg && !activeCardBg) return null;
+    if (!activeNameColor && !activeTextColor && !activeSidebarBg && !activeMainBg && !activeCardBg && !hasCustomScale) return null;
     const colDark = isDarkHex(activeSidebarBg);
     const mainDark = isDarkHex(activeMainBg);
     const cardDark = isDarkHex(activeCardBg);
     return (
       <style>{`
+        ${hasCustomScale ? `
+          #${id} p, #${id} li, #${id} a, #${id} span {
+            font-size: calc(11.5px * ${customFontScale}) !important;
+            line-height: ${customLineHeight} !important;
+          }
+          #${id} h1 {
+            font-size: calc(26px * ${customFontScale}) !important;
+          }
+          #${id} h2, #${id} h3 {
+            font-size: calc(11.5px * ${customFontScale}) !important;
+          }
+          #${id} main, #${id} aside {
+            gap: calc(12px * ${customFontScale}) !important;
+          }
+        ` : ''}
         ${activeMainBg ? `
           #${id}, #${id} main {
             background-color: ${activeMainBg} !important;

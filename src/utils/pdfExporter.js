@@ -188,6 +188,202 @@ function extractVisualLines(textNode) {
   return lines;
 }
 
+/**
+ * Generates exact A4 page-by-page preview images (matching the downloaded PDF 1:1)
+ * so users can inspect page breaks and adjust font size/spacing before downloading.
+ */
+export async function generatePdfPreview(elementId = 'resume-document') {
+  let element = document.getElementById(elementId);
+  if (!element) {
+    element = document.querySelector('#resume-document') || document.querySelector('.resume-canvas');
+  }
+  if (!element) {
+    throw new Error('Resume canvas element not found for preview.');
+  }
+
+  const origWinGetComputedStyle = window.getComputedStyle;
+  const convertColor = createColorConverter(document);
+
+  const wrapStyleDeclaration = (style) => {
+    return new Proxy(style, {
+      get(target, prop) {
+        const val = target[prop];
+        if (typeof val === 'function') {
+          if (prop === 'getPropertyValue') {
+            return (param) => convertColor(target.getPropertyValue(param));
+          }
+          return val.bind(target);
+        }
+        return convertColor(val);
+      }
+    });
+  };
+
+  window.getComputedStyle = function (el, pseudo) {
+    const style = origWinGetComputedStyle.call(window, el, pseudo);
+    return wrapStyleDeclaration(style);
+  };
+
+  try {
+    const { default: html2canvas } = await import('html2canvas');
+    const rootRect = element.getBoundingClientRect();
+    const unscaledWidth = element.offsetWidth || 820;
+    const zoomScale = rootRect.width > 0 ? rootRect.width / unscaledWidth : 1;
+    const totalHeightPx = element.scrollHeight || element.offsetHeight;
+
+    const atomicBlocks = [];
+    element.querySelectorAll('li, h1, h2, h3, .break-inside-avoid, div.rounded-lg, div.rounded-xl').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && r.height < 420) {
+        const tag = el.tagName.toLowerCase();
+        atomicBlocks.push({
+          top: (r.top - rootRect.top) / zoomScale,
+          bottom: (r.bottom - rootRect.top) / zoomScale,
+          isHeading: tag === 'h2' || tag === 'h3'
+        });
+      }
+    });
+
+    const fullColumnBgs = [];
+    const asideEl = element.querySelector('aside');
+    const mainEl = element.querySelector('main');
+    const rootBg = convertColor(origWinGetComputedStyle.call(window, element).backgroundColor);
+    if (rootBg && !/rgba?\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/i.test(rootBg)) {
+      fullColumnBgs.push({ xRatio: 0, wRatio: 1, color: rootBg });
+    }
+    if (asideEl) {
+      const aRect = asideEl.getBoundingClientRect();
+      const aBg = convertColor(origWinGetComputedStyle.call(window, asideEl).backgroundColor);
+      if (aBg && !/rgba?\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/i.test(aBg)) {
+        fullColumnBgs.push({
+          xRatio: ((aRect.left - rootRect.left) / zoomScale) / unscaledWidth,
+          wRatio: (aRect.width / zoomScale) / unscaledWidth,
+          color: aBg
+        });
+      }
+    }
+    if (mainEl) {
+      const mRect = mainEl.getBoundingClientRect();
+      const mBg = convertColor(origWinGetComputedStyle.call(window, mainEl).backgroundColor);
+      if (mBg && !/rgba?\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/i.test(mBg)) {
+        fullColumnBgs.push({
+          xRatio: ((mRect.left - rootRect.left) / zoomScale) / unscaledWidth,
+          wRatio: (mRect.width / zoomScale) / unscaledWidth,
+          color: mBg
+        });
+      }
+    }
+
+    const previewScale = 1.5;
+    const canvas = await html2canvas(element, {
+      scale: previewScale,
+      useCORS: true,
+      logging: false,
+      backgroundColor: '#ffffff',
+      onclone: (clonedDoc, clonedElement) => {
+        clonedDoc.body.style.zoom = '1';
+        clonedDoc.body.style.transform = 'none';
+        let curr = clonedElement;
+        while (curr && curr !== clonedDoc.body) {
+          curr.style.transform = 'none';
+          curr.style.zoom = '1';
+          curr = curr.parentElement;
+        }
+        clonedElement.style.width = `${unscaledWidth}px`;
+        clonedElement.style.maxWidth = `${unscaledWidth}px`;
+        clonedElement.style.minWidth = `${unscaledWidth}px`;
+        clonedElement.style.height = 'auto';
+        clonedElement.style.maxHeight = 'none';
+        clonedElement.style.margin = '0 auto';
+        clonedElement.style.boxShadow = 'none';
+        if (clonedDoc.defaultView) {
+          const origCloneGetComputedStyle = clonedDoc.defaultView.getComputedStyle;
+          clonedDoc.defaultView.getComputedStyle = function (el, pseudo) {
+            return wrapStyleDeclaration(origCloneGetComputedStyle.call(clonedDoc.defaultView, el, pseudo));
+          };
+        }
+      }
+    });
+
+    const PAGE_W_MM = 210;
+    const PAGE_H_MM = 297;
+    const BREATHING_BOTTOM_MM = 9;
+    const BREATHING_TOP_NEXT_MM = 9;
+    const pxToMm = PAGE_W_MM / unscaledWidth;
+    const page1UsablePx = (PAGE_H_MM - BREATHING_BOTTOM_MM) / pxToMm;
+    const nextPageUsablePx = (PAGE_H_MM - BREATHING_TOP_NEXT_MM - BREATHING_BOTTOM_MM) / pxToMm;
+
+    const pages = [];
+    let cursorPx = 0;
+    while (cursorPx < totalHeightPx - 2) {
+      const usablePx = pages.length === 0 ? page1UsablePx : nextPageUsablePx;
+      let endPx = cursorPx + usablePx;
+      if (endPx >= totalHeightPx - 2) {
+        pages.push({ startPx: cursorPx, endPx: totalHeightPx, topOffsetMm: pages.length === 0 ? 0 : BREATHING_TOP_NEXT_MM });
+        break;
+      }
+      let safeEndPx = endPx;
+      for (const blk of atomicBlocks) {
+        if (blk.top < endPx && blk.bottom > endPx && blk.top > cursorPx + usablePx * 0.45) {
+          if (blk.top - 2 < safeEndPx) safeEndPx = blk.top - 2;
+        }
+      }
+      for (const blk of atomicBlocks) {
+        if (blk.isHeading && blk.top >= safeEndPx - 65 && blk.top < safeEndPx && blk.top > cursorPx + usablePx * 0.45) {
+          safeEndPx = blk.top - 4;
+        }
+      }
+      pages.push({
+        startPx: cursorPx,
+        endPx: Math.max(cursorPx + 100, safeEndPx),
+        topOffsetMm: pages.length === 0 ? 0 : BREATHING_TOP_NEXT_MM
+      });
+      cursorPx = Math.max(cursorPx + 100, safeEndPx);
+    }
+    if (pages.length === 0) {
+      pages.push({ startPx: 0, endPx: totalHeightPx, topOffsetMm: 0 });
+    }
+
+    const fullA4HeightPx = Math.round(canvas.width * (PAGE_H_MM / PAGE_W_MM));
+    const pageDataUrls = pages.map(({ startPx, endPx, topOffsetMm }) => {
+      const sheet = document.createElement('canvas');
+      sheet.width = canvas.width;
+      sheet.height = fullA4HeightPx;
+      const ctx = sheet.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, sheet.width, sheet.height);
+
+      fullColumnBgs.forEach(bg => {
+        ctx.fillStyle = bg.color;
+        ctx.fillRect(bg.xRatio * sheet.width, 0, bg.wRatio * sheet.width, sheet.height);
+      });
+
+      const srcY = Math.round(startPx * previewScale);
+      const srcH = Math.min(Math.round((endPx - startPx) * previewScale), canvas.height - srcY);
+      const destY = Math.round((topOffsetMm / PAGE_H_MM) * fullA4HeightPx);
+      if (srcH > 0) {
+        ctx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, destY, sheet.width, srcH);
+      }
+
+      const sliceBottomPx = destY + srcH;
+      if (sliceBottomPx < fullA4HeightPx) {
+        fullColumnBgs.forEach(bg => {
+          if (!/rgb\(\s*255,\s*255,\s*255\s*\)/i.test(bg.color)) {
+            ctx.fillStyle = bg.color;
+            ctx.fillRect(bg.xRatio * sheet.width, sliceBottomPx - 1, bg.wRatio * sheet.width, fullA4HeightPx - sliceBottomPx + 2);
+          }
+        });
+      }
+
+      return sheet.toDataURL('image/jpeg', 0.92);
+    });
+
+    return { pages: pageDataUrls, totalPages: pageDataUrls.length };
+  } finally {
+    window.getComputedStyle = origWinGetComputedStyle;
+  }
+}
+
 export async function exportResumeToPdf(
   elementId = 'resume-document',
   candidateName = 'Candidate'

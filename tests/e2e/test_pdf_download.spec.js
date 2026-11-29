@@ -27,8 +27,12 @@ test('Debug PDF Download and Capture Console Errors', async ({ page }) => {
     return null;
   });
 
-  // Click Download PDF
+  // Click Download PDF to open Exact Download Preview Modal
   await page.click('button:has-text("Download PDF")');
+  await expect(page.locator('text=Exact Download Preview (A4)')).toBeVisible({ timeout: 10000 });
+
+  // Click Confirm & Download PDF
+  await page.click('button:has-text("Confirm & Download PDF")');
 
   const download = await downloadPromise;
   console.log('DOWNLOAD RESULT:', download ? await download.suggestedFilename() : 'NO DOWNLOAD');

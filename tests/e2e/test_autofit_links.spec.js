@@ -53,9 +53,18 @@ test.describe('Auto-Fit 1/2-Page Engine, Multicolor/Fonts & Vector PDF', () => {
     await page.click('button:has-text("Merriweather")');
     await expect(page.locator('#resume-document')).toHaveClass(/font-serif/);
 
-    // Verify Download PDF produces a preview-identical + ATS-selectable PDF with complete candidate details
-    const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
+    // Verify Download PDF opens Exact Download Preview Modal with Font Size (- / +) controls
     await page.getByRole('button', { name: /Download PDF/i }).click();
+    await expect(page.locator('text=Exact Download Preview (A4)')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('img[alt="Resume Page 1"]')).toBeVisible({ timeout: 15000 });
+
+    // Adjust font size smaller (-) in Download Preview Modal
+    await page.locator('button[title="Font chota karein (kam)"]').click();
+    await page.waitForTimeout(400);
+
+    // Click Confirm & Download PDF and verify selectable ATS text + details
+    const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
+    await page.getByRole('button', { name: /Confirm & Download PDF/i }).click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toMatch(/_ATS_Resume\.pdf$/);
 
@@ -66,6 +75,9 @@ test.describe('Auto-Fit 1/2-Page Engine, Multicolor/Fonts & Vector PDF', () => {
     // Verify complete candidate details are present as selectable text in the PDF
     expect(pdfRaw).toContain('ABC Technologies');
     expect(pdfRaw).toContain('Software Engineer');
+
+    // Close preview modal and verify Word DOCX export
+    await page.getByRole('button', { name: /Back to Editor/i }).click();
 
     // Verify Word DOCX export also downloads cleanly with Two-Column preview layout
     const docxPromise = page.waitForEvent('download', { timeout: 15000 });
