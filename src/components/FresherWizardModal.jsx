@@ -1,10 +1,22 @@
 import React, { useState } from 'react';
 import { 
-  Sparkles, User, GraduationCap, Code2, FolderGit2, Award, 
+  Sparkles, User, GraduationCap, Code2, FolderGit2, Award, Briefcase,
   ArrowRight, ArrowLeft, CheckCircle2, X, Plus, Trash2, Wand2 
 } from 'lucide-react';
 import { callGeminiApi } from '../services/geminiService.js';
 import { normalizeCvSchema } from '../utils/cvNormalizer.js';
+
+const cleanOptional = (val) => {
+  const trimmed = String(val || '').trim();
+  if (!trimmed || /^(none|n\/a|na|nil|-)$/i.test(trimmed)) return '';
+  return trimmed;
+};
+
+const parseListInput = (val) =>
+  String(val || '')
+    .split(/[,|\n]+/)
+    .map((item) => cleanOptional(item))
+    .filter(Boolean);
 
 export default function FresherWizardModal({ isOpen, onClose, onComplete }) {
   const [step, setStep] = useState(1);
@@ -19,16 +31,27 @@ export default function FresherWizardModal({ isOpen, onClose, onComplete }) {
     location: '',
     linkedin: '',
     github: '',
+    portfolio: '',
     degree: '',
     institution: '',
     passingYear: '',
     grade: '',
+    board12: '',
+    year12: '',
+    percent12: '',
+    board10: '',
+    year10: '',
+    percent10: '',
     skillsInput: '',
     skillsList: [],
     projects: [
-      { title: '', tech: '', description: '' }
+      { title: '', tech: '', description: '', result: '', link: '' }
+    ],
+    internships: [
+      { role: '', company: '', period: '', description: '' }
     ],
     certificationsInput: '',
+    achievementsInput: '',
     languagesInput: 'English, Hindi'
   });
 
@@ -68,7 +91,7 @@ export default function FresherWizardModal({ isOpen, onClose, onComplete }) {
     if (formData.projects.length < 3) {
       setFormData(prev => ({
         ...prev,
-        projects: [...prev.projects, { title: '', tech: '', description: '' }]
+        projects: [...prev.projects, { title: '', tech: '', description: '', result: '', link: '' }]
       }));
     }
   };
@@ -77,6 +100,30 @@ export default function FresherWizardModal({ isOpen, onClose, onComplete }) {
     setFormData(prev => ({
       ...prev,
       projects: prev.projects.filter((_, i) => i !== idx)
+    }));
+  };
+
+  const handleInternshipChange = (idx, field, val) => {
+    setFormData(prev => {
+      const updated = [...prev.internships];
+      updated[idx] = { ...updated[idx], [field]: val };
+      return { ...prev, internships: updated };
+    });
+  };
+
+  const handleAddInternship = () => {
+    if (formData.internships.length < 2) {
+      setFormData(prev => ({
+        ...prev,
+        internships: [...prev.internships, { role: '', company: '', period: '', description: '' }]
+      }));
+    }
+  };
+
+  const handleRemoveInternship = (idx) => {
+    setFormData(prev => ({
+      ...prev,
+      internships: prev.internships.filter((_, i) => i !== idx)
     }));
   };
 
@@ -89,43 +136,77 @@ export default function FresherWizardModal({ isOpen, onClose, onComplete }) {
       ...formData.skillsInput.split(/[,|]+/).map(s => s.trim()).filter(Boolean)
     ].filter((v, i, a) => a.indexOf(v) === i);
 
-    const validProjects = formData.projects.filter(p => p.title.trim().length > 0);
-    const validCerts = formData.certificationsInput.split(/[,|]+/).map(c => c.trim()).filter(Boolean);
-    const validLangs = formData.languagesInput.split(/[,|]+/).map(l => ({ name: l.trim(), level: "Proficient" })).filter(l => l.name);
+    const validProjects = formData.projects.filter(p => cleanOptional(p.title).length > 0);
+    const validInternships = formData.internships.filter(
+      (i) => cleanOptional(i.role).length > 0 || cleanOptional(i.company).length > 0
+    );
+    const validCerts = parseListInput(formData.certificationsInput);
+    const validAchievements = parseListInput(formData.achievementsInput).map((a) => `Achievement: ${a}`);
+    const validLangs = parseListInput(formData.languagesInput).map((l) => ({ name: l, level: "Proficient" }));
+
+    const educationList = [];
+    if (cleanOptional(formData.degree)) {
+      educationList.push({
+        degree: cleanOptional(formData.degree),
+        institution: cleanOptional(formData.institution),
+        year: cleanOptional(formData.passingYear),
+        details: cleanOptional(formData.grade) ? `Score/Grade: ${cleanOptional(formData.grade)}` : "",
+        grade: cleanOptional(formData.grade)
+      });
+    }
+    if (cleanOptional(formData.board12) || cleanOptional(formData.percent12)) {
+      educationList.push({
+        degree: "Class XII (Higher Secondary)",
+        institution: cleanOptional(formData.board12),
+        year: cleanOptional(formData.year12),
+        details: cleanOptional(formData.percent12) ? `Score: ${cleanOptional(formData.percent12)}` : "",
+        grade: cleanOptional(formData.percent12)
+      });
+    }
+    if (cleanOptional(formData.board10) || cleanOptional(formData.percent10)) {
+      educationList.push({
+        degree: "Class X (Secondary)",
+        institution: cleanOptional(formData.board10),
+        year: cleanOptional(formData.year10),
+        details: cleanOptional(formData.percent10) ? `Score: ${cleanOptional(formData.percent10)}` : "",
+        grade: cleanOptional(formData.percent10)
+      });
+    }
 
     const basicCv = {
       layoutType: "single-column",
       header: {
-        name: formData.name.trim() || "Candidate Name",
-        title: formData.title.trim() || "Aspiring Professional",
+        name: cleanOptional(formData.name) || "Candidate Name",
+        title: cleanOptional(formData.title) || "Aspiring Professional",
         summary: ""
       },
       contact: {
-        email: formData.email.trim(),
-        phone: formData.phone.trim(),
-        location: formData.location.trim(),
-        linkedin: formData.linkedin.trim(),
-        github: formData.github.trim(),
-        website: ""
+        email: cleanOptional(formData.email),
+        phone: cleanOptional(formData.phone),
+        location: cleanOptional(formData.location),
+        linkedin: cleanOptional(formData.linkedin),
+        github: cleanOptional(formData.github),
+        website: cleanOptional(formData.portfolio)
       },
       skills: rawSkills,
-      experiences: [],
-      education: formData.degree.trim() ? [
-        {
-          degree: formData.degree.trim(),
-          institution: formData.institution.trim(),
-          year: formData.passingYear.trim(),
-          details: formData.grade.trim() ? `Score/Grade: ${formData.grade.trim()}` : "",
-          grade: formData.grade.trim()
-        }
-      ] : [],
-      projects: validProjects.map(p => ({
-        title: p.title.trim(),
-        tech: p.tech.trim(),
-        description: p.description.trim(),
-        bullets: p.description.trim() ? [p.description.trim()] : []
+      experiences: validInternships.map((i) => ({
+        role: cleanOptional(i.role) || "Intern / Trainee",
+        company: cleanOptional(i.company),
+        period: cleanOptional(i.period),
+        bullets: cleanOptional(i.description) ? [cleanOptional(i.description)] : []
       })),
-      certifications: validCerts,
+      education: educationList,
+      projects: validProjects.map((p) => {
+        const bullets = [cleanOptional(p.description), cleanOptional(p.result)].filter(Boolean);
+        return {
+          title: cleanOptional(p.title),
+          tech: cleanOptional(p.tech),
+          description: cleanOptional(p.description),
+          link: cleanOptional(p.link),
+          bullets
+        };
+      }),
+      certifications: [...validCerts, ...validAchievements],
       languages: validLangs,
       styleProfile: {
         templateId: "modern-executive",
@@ -209,12 +290,13 @@ Return JSON in this exact structure:
         </div>
 
         {/* Step Indicator */}
-        <div className="flex items-center justify-between my-5 px-2">
+        <div className="flex items-center justify-between my-4 px-1 gap-1">
           {[
             { num: 1, label: 'Contact', icon: User },
             { num: 2, label: 'Education', icon: GraduationCap },
             { num: 3, label: 'Skills', icon: Code2 },
-            { num: 4, label: 'Projects', icon: FolderGit2 }
+            { num: 4, label: 'Projects', icon: FolderGit2 },
+            { num: 5, label: 'Extras', icon: Award }
           ].map((s) => {
             const Icon = s.icon;
             const isActive = step === s.num;
@@ -297,9 +379,9 @@ Return JSON in this exact structure:
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">LinkedIn Profile (optional)</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">LinkedIn (optional)</label>
                 <input
                   type="text"
                   value={formData.linkedin}
@@ -309,12 +391,22 @@ Return JSON in this exact structure:
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">GitHub / Portfolio (optional)</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">GitHub (optional)</label>
                 <input
                   type="text"
                   value={formData.github}
                   onChange={(e) => handleChange('github', e.target.value)}
                   placeholder="github.com/username"
+                  className="w-full text-xs px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:border-blue-500 focus:bg-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Portfolio / Website (optional)</label>
+                <input
+                  type="text"
+                  value={formData.portfolio}
+                  onChange={(e) => handleChange('portfolio', e.target.value)}
+                  placeholder="e.g. portfolio.dev (or None)"
                   className="w-full text-xs px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:border-blue-500 focus:bg-white outline-none"
                 />
               </div>
@@ -371,15 +463,57 @@ Return JSON in this exact structure:
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Certifications / Courses (optional)</label>
-              <input
-                type="text"
-                value={formData.certificationsInput}
-                onChange={(e) => handleChange('certificationsInput', e.target.value)}
-                placeholder="e.g. AWS Cloud Certified, Google Data Analytics (comma separated)"
-                className="w-full text-xs px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:border-blue-500 focus:bg-white outline-none"
-              />
+            {/* 12th & 10th Schooling (Optional) */}
+            <div className="p-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-3">
+              <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">
+                Schooling — 12th &amp; 10th (Optional, leave blank or type None to skip)
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input
+                  type="text"
+                  value={formData.board12}
+                  onChange={(e) => handleChange('board12', e.target.value)}
+                  placeholder="12th Board / School (e.g. CBSE)"
+                  className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                />
+                <input
+                  type="text"
+                  value={formData.year12}
+                  onChange={(e) => handleChange('year12', e.target.value)}
+                  placeholder="12th Year (e.g. 2020)"
+                  className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                />
+                <input
+                  type="text"
+                  value={formData.percent12}
+                  onChange={(e) => handleChange('percent12', e.target.value)}
+                  placeholder="12th % (e.g. 88%)"
+                  className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input
+                  type="text"
+                  value={formData.board10}
+                  onChange={(e) => handleChange('board10', e.target.value)}
+                  placeholder="10th Board / School (e.g. CBSE)"
+                  className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                />
+                <input
+                  type="text"
+                  value={formData.year10}
+                  onChange={(e) => handleChange('year10', e.target.value)}
+                  placeholder="10th Year (e.g. 2018)"
+                  className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                />
+                <input
+                  type="text"
+                  value={formData.percent10}
+                  onChange={(e) => handleChange('percent10', e.target.value)}
+                  placeholder="10th % (e.g. 91%)"
+                  className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                />
+              </div>
             </div>
           </div>
         )}
@@ -539,8 +673,124 @@ Return JSON in this exact structure:
                     className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none resize-none"
                   />
                 </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">Result / Impact (optional)</label>
+                    <input
+                      type="text"
+                      value={proj.result}
+                      onChange={(e) => handleProjectChange(pIdx, 'result', e.target.value)}
+                      placeholder="e.g. Reduced manual attendance effort by 70%"
+                      className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">Project / GitHub Link (optional)</label>
+                    <input
+                      type="text"
+                      value={proj.link}
+                      onChange={(e) => handleProjectChange(pIdx, 'link', e.target.value)}
+                      placeholder="e.g. github.com/user/project (or None)"
+                      className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                    />
+                  </div>
+                </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {/* STEP 5: Internships / Training, Certificates & Achievements */}
+        {step === 5 && (
+          <div className="space-y-4 py-2 max-h-[58vh] overflow-y-auto pr-1">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <Briefcase className="w-3.5 h-3.5 text-blue-600" />
+                  Internships / Industrial Training (Optional — skip if None)
+                </span>
+                {formData.internships.length < 2 && (
+                  <button
+                    type="button"
+                    onClick={handleAddInternship}
+                    className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Internship</span>
+                  </button>
+                )}
+              </div>
+
+              {formData.internships.map((intern, iIdx) => (
+                <div key={iIdx} className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-slate-600">Internship / Training #{iIdx + 1}</span>
+                    {formData.internships.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveInternship(iIdx)}
+                        className="text-slate-400 hover:text-rose-600 p-0.5 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input
+                      type="text"
+                      value={intern.role}
+                      onChange={(e) => handleInternshipChange(iIdx, 'role', e.target.value)}
+                      placeholder="Role (e.g. Web Dev Intern)"
+                      className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                    />
+                    <input
+                      type="text"
+                      value={intern.company}
+                      onChange={(e) => handleInternshipChange(iIdx, 'company', e.target.value)}
+                      placeholder="Company / Org (or None)"
+                      className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                    />
+                    <input
+                      type="text"
+                      value={intern.period}
+                      onChange={(e) => handleInternshipChange(iIdx, 'period', e.target.value)}
+                      placeholder="Duration (e.g. Jun – Aug 2024)"
+                      className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    value={intern.description}
+                    onChange={(e) => handleInternshipChange(iIdx, 'description', e.target.value)}
+                    placeholder="Key work done (e.g. Built responsive UI modules in React and fixed 15+ bugs)"
+                    className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Certifications / Courses (optional)</label>
+              <input
+                type="text"
+                value={formData.certificationsInput}
+                onChange={(e) => handleChange('certificationsInput', e.target.value)}
+                placeholder="e.g. AWS Cloud Certified, Google Data Analytics (or None)"
+                className="w-full text-xs px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:border-blue-500 focus:bg-white outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Achievements &amp; Activities (optional)</label>
+              <input
+                type="text"
+                value={formData.achievementsInput}
+                onChange={(e) => handleChange('achievementsInput', e.target.value)}
+                placeholder="e.g. Smart India Hackathon Finalist, College Coding Club Lead (or None)"
+                className="w-full text-xs px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:border-blue-500 focus:bg-white outline-none"
+              />
+            </div>
           </div>
         )}
 
@@ -568,7 +818,7 @@ Return JSON in this exact structure:
           </div>
 
           <div className="flex items-center gap-2">
-            {step < 4 ? (
+            {step < 5 ? (
               <button
                 type="button"
                 onClick={() => setStep(step + 1)}

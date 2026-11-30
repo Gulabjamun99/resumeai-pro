@@ -60,6 +60,9 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     await page.fill('input[placeholder*="B.Tech in Computer Science"]', 'B.Tech in Computer Science & Engineering');
     await page.fill('input[placeholder*="Delhi Technological University"]', 'COEP Technological University');
     await page.fill('input[placeholder*="2024"]', '2024');
+    await page.fill('input[placeholder*="12th Board"]', 'CBSE');
+    await page.fill('input[placeholder*="12th Year"]', '2020');
+    await page.fill('input[placeholder*="12th %"]', '92%');
 
     // Next to Step 3
     await page.click('button:has-text("Next Step")');
@@ -73,6 +76,14 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     await expect(page.locator('text=Project Title')).toBeVisible();
     await page.fill('input[placeholder*="Student Attendance"]', 'Real-Time Air Quality Monitoring System');
     await page.fill('input[placeholder*="Python, Django"]', 'Python, Apache Spark, PostgreSQL, Docker');
+    await page.fill('input[placeholder*="Reduced manual attendance"]', 'Processed 10k+ sensor events per minute with 99.2% uptime');
+
+    // Next to Step 5 (Internships, Certifications & Achievements)
+    await page.click('button:has-text("Next Step")');
+    await expect(page.locator('text=Internships / Industrial Training')).toBeVisible();
+    await page.fill('input[placeholder*="Company / Org"]', 'None');
+    await page.fill('input[placeholder*="AWS Cloud Certified"]', 'AWS Cloud Practitioner');
+    await page.fill('input[placeholder*="Smart India Hackathon"]', 'Smart India Hackathon Finalist');
 
     // Generate Resume
     await page.click('button:has-text("Generate 1-Page ATS Resume")');
@@ -82,12 +93,16 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     await expect(page.getByText('Junior Data Engineer', { exact: true })).toBeVisible();
     await expect(page.getByText('COEP Technological University', { exact: true })).toBeVisible();
 
-    // Verify ZERO fake companies exist on canvas
+    // Verify ZERO fake companies exist on canvas & new fresher details appear cleanly
     const canvasText = await page.locator('#resume-document').innerText();
     expect(canvasText).not.toContain('Innovation Systems');
     expect(canvasText).not.toContain('Premier University');
+    expect(canvasText).not.toContain('None');
     expect(canvasText.toLowerCase()).toContain('aarav patel');
     expect(canvasText).toContain('Python');
+    expect(canvasText).toContain('Class XII');
+    expect(canvasText).toContain('AWS Cloud Practitioner');
+    expect(canvasText).toContain('Smart India Hackathon Finalist');
   });
 
   test('75 ATS Templates Catalog, Categorization & Tile View Switching', async ({ page }) => {
