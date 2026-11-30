@@ -49,6 +49,76 @@ const HERO_SHOWCASE_SLIDES = [
   }
 ];
 
+// 8 Paired Light Cream + Slightly Deeper Cream Themes (rotates every 30s)
+const AMBIENT_THEMES = [
+  { name: 'Blush Pink Cream', light: '#FFFBF8', deep: '#FCE7F3', section: '#FFF5F8', doodle: '#E11D48' },
+  { name: 'Peach Apricot Cream', light: '#FFF9F5', deep: '#FFEDD5', section: '#FFF5ED', doodle: '#EA580C' },
+  { name: 'Vanilla Butter Cream', light: '#FEFDF5', deep: '#FEF3C7', section: '#FEF9E7', doodle: '#CA8A04' },
+  { name: 'Mint Sage Cream', light: '#F4FBF7', deep: '#D1FAE5', section: '#ECFDF5', doodle: '#059669' },
+  { name: 'Sky Mist Cream', light: '#F5F9FF', deep: '#DBEAFE', section: '#EFF6FF', doodle: '#2563EB' },
+  { name: 'Lavender Milk Cream', light: '#FAF7FF', deep: '#EDE9FE', section: '#F5F3FF', doodle: '#7C3AED' },
+  { name: 'Rose Quartz Cream', light: '#FFF5F7', deep: '#FFE4E6', section: '#FFF0F3', doodle: '#BE185D' },
+  { name: 'Warm Latte Cream', light: '#FAF8F5', deep: '#F3E8D8', section: '#F7F1E7', doodle: '#B45309' }
+];
+
+function CartoonResumeBackdrop({ accentColor }) {
+  return (
+    <div className="pointer-events-none select-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {/* Top-Left: Cute Cartoon Resume Card with Checkmark */}
+      <svg
+        className="hidden md:block absolute -top-4 left-4 w-36 h-36 opacity-[0.18] -rotate-12 transition-colors duration-[2000ms]"
+        viewBox="0 0 120 120"
+        fill="none"
+      >
+        <rect x="20" y="14" width="76" height="92" rx="14" fill="#FFFFFF" stroke={accentColor} strokeWidth="3" />
+        <circle cx="42" cy="36" r="10" fill={accentColor} fillOpacity="0.25" stroke={accentColor} strokeWidth="2.5" />
+        <rect x="58" y="30" width="26" height="5" rx="2.5" fill={accentColor} fillOpacity="0.65" />
+        <rect x="58" y="39" width="18" height="4" rx="2" fill={accentColor} fillOpacity="0.35" />
+        <rect x="32" y="56" width="52" height="5" rx="2.5" fill={accentColor} fillOpacity="0.3" />
+        <rect x="32" y="66" width="44" height="5" rx="2.5" fill={accentColor} fillOpacity="0.25" />
+        <rect x="32" y="76" width="48" height="5" rx="2.5" fill={accentColor} fillOpacity="0.25" />
+        <circle cx="88" cy="88" r="14" fill="#10B981" />
+        <path d="M82 88l4 4 8-8" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+
+      {/* Bottom-Left: Cartoon Graduation Cap & Sparkle */}
+      <svg
+        className="hidden lg:block absolute bottom-8 left-8 w-28 h-28 opacity-[0.16] rotate-6 transition-colors duration-[2000ms]"
+        viewBox="0 0 100 100"
+        fill="none"
+      >
+        <path d="M50 22L14 38l36 16 36-16-36-16z" fill={accentColor} fillOpacity="0.22" stroke={accentColor} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M26 44v18c0 6 11 12 24 12s24-6 24-12V44" stroke={accentColor} strokeWidth="3" strokeLinecap="round" />
+        <path d="M82 40v22" stroke={accentColor} strokeWidth="3" strokeLinecap="round" />
+        <circle cx="82" cy="65" r="4" fill={accentColor} />
+      </svg>
+
+      {/* Top-Right: Cartoon Briefcase */}
+      <svg
+        className="hidden md:block absolute top-6 right-6 w-28 h-28 opacity-[0.16] rotate-12 transition-colors duration-[2000ms]"
+        viewBox="0 0 100 100"
+        fill="none"
+      >
+        <rect x="16" y="32" width="68" height="48" rx="12" fill="#FFFFFF" stroke={accentColor} strokeWidth="3" />
+        <path d="M36 32v-6a8 8 0 018-8h12a8 8 0 018 8v6" stroke={accentColor} strokeWidth="3" />
+        <path d="M16 52h68" stroke={accentColor} strokeWidth="2.5" strokeOpacity="0.4" />
+        <rect x="44" y="46" width="12" height="10" rx="3" fill={accentColor} fillOpacity="0.35" stroke={accentColor} strokeWidth="2" />
+      </svg>
+
+      {/* Bottom-Right: Cartoon ATS Magnifying Glass */}
+      <svg
+        className="hidden lg:block absolute bottom-6 right-10 w-28 h-28 opacity-[0.16] -rotate-6 transition-colors duration-[2000ms]"
+        viewBox="0 0 100 100"
+        fill="none"
+      >
+        <circle cx="44" cy="44" r="24" fill="#FFFFFF" stroke={accentColor} strokeWidth="3" />
+        <path d="M62 62l20 20" stroke={accentColor} strokeWidth="5" strokeLinecap="round" />
+        <path d="M35 44l6 6 12-12" stroke="#10B981" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </div>
+  );
+}
+
 export default function App() {
   // App views: 'landing' | 'studio'
   const [view, setView] = useState('landing');
@@ -67,6 +137,7 @@ export default function App() {
   const [dragActive, setDragActive] = useState(false);
   const [tailorJdText, setTailorJdText] = useState('');
   const [heroSlide, setHeroSlide] = useState(0);
+  const [themeIdx, setThemeIdx] = useState(0);
   const fileInputRef = useRef(null);
 
   useEffect(() => {
@@ -75,6 +146,15 @@ export default function App() {
       setHeroSlide((prev) => (prev + 1) % HERO_SHOWCASE_SLIDES.length);
     }, 3200);
     return () => clearInterval(timer);
+  }, [view]);
+
+  // Rotate paired light/deep cream ambient theme every 30 seconds
+  useEffect(() => {
+    if (view !== 'landing') return undefined;
+    const themeTimer = setInterval(() => {
+      setThemeIdx((prev) => (prev + 1) % AMBIENT_THEMES.length);
+    }, 30000);
+    return () => clearInterval(themeTimer);
   }, [view]);
 
   // Push new CV version into history
@@ -255,10 +335,16 @@ export default function App() {
   }
 
   const activeShowcase = HERO_SHOWCASE_SLIDES[heroSlide];
+  const activeTheme = AMBIENT_THEMES[themeIdx];
 
-  // Otherwise, render FlowCV-inspired White, Cream & Blush Pink Website Landing Page
+  // Otherwise, render FlowCV-inspired Rotating Cream & Cartoon-Doodle Website Landing Page
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#FFFBF8] via-[#FFF6F2] to-[#FFFFFF] text-slate-900 font-sans flex flex-col">
+    <div
+      className="min-h-screen text-slate-900 font-sans flex flex-col transition-colors duration-[2000ms]"
+      style={{
+        background: `linear-gradient(180deg, ${activeTheme.light} 0%, ${activeTheme.section} 45%, #FFFFFF 100%)`
+      }}
+    >
       <Header
         onNewResume={null}
         onLoadCvToStudio={(parsedCv, label) => {
@@ -279,9 +365,15 @@ export default function App() {
       />
 
       <main className="flex-1 w-full">
-        {/* HERO SECTION — Split Website Hero with Live Auto-Playing Resume Showcase */}
-        <section className="relative overflow-hidden border-b border-rose-100/80 bg-[radial-gradient(circle_at_top_right,_rgba(251,207,232,0.35),_transparent_55%),radial-gradient(circle_at_bottom_left,_rgba(254,226,226,0.3),_transparent_50%)]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        {/* HERO SECTION — Split Website Hero with Cartoon Resume Doodles & Rotating Light/Deep Cream */}
+        <section
+          className="relative overflow-hidden border-b border-rose-100/80 transition-all duration-[2000ms]"
+          style={{
+            background: `radial-gradient(circle at top right, ${activeTheme.deep} 0%, transparent 58%), radial-gradient(circle at bottom left, ${activeTheme.deep} 0%, ${activeTheme.light} 65%)`
+          }}
+        >
+          <CartoonResumeBackdrop accentColor={activeTheme.doodle} />
+          <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             {/* Left Copy & CTAs */}
             <div className="lg:col-span-6 text-center lg:text-left">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-700 text-xs font-bold mb-5 shadow-2xs">
@@ -333,6 +425,15 @@ export default function App() {
                   <ShieldCheck className="w-3.5 h-3.5 text-rose-600" />
                   <span>Zero Data Retention</span>
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setThemeIdx((prev) => (prev + 1) % AMBIENT_THEMES.length)}
+                  title="Click to preview next cream theme (auto-rotates every 30s)"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/80 border border-slate-200/80 text-[11px] font-semibold text-slate-600 hover:bg-white transition cursor-pointer"
+                >
+                  <span className="w-2.5 h-2.5 rounded-full border border-slate-300" style={{ backgroundColor: activeTheme.deep }} />
+                  <span>{activeTheme.name}</span>
+                </button>
               </div>
             </div>
 
@@ -669,7 +770,10 @@ export default function App() {
         </section>
 
         {/* HOW IT WORKS — 3 Simple Steps */}
-        <section className="bg-[#FFF7F4] border-y border-rose-100/80 py-12 sm:py-16">
+        <section
+          className="border-y border-rose-100/80 py-12 sm:py-16 transition-colors duration-[2000ms]"
+          style={{ backgroundColor: activeTheme.section }}
+        >
           <div className="max-w-5xl mx-auto px-4 sm:px-6">
             <div className="text-center max-w-xl mx-auto mb-10">
               <span className="text-[11px] font-bold uppercase tracking-widest text-rose-600">Simple Workflow</span>
