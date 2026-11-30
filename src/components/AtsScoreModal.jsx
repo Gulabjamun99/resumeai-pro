@@ -1,188 +1,13 @@
 import React, { useState, useRef } from 'react';
 import {
   X, Upload, ShieldCheck, AlertCircle,
-  CheckCircle2, AlertTriangle, Sparkles, TrendingUp, ArrowRight,
+  CheckCircle2, AlertTriangle, Sparkles, ArrowRight,
   Award, Zap, FileSearch
 } from 'lucide-react';
 import { parseDocumentFile } from '../services/documentParser.js';
-import { normalizeCvSchema } from '../utils/cvNormalizer.js';
-import { analyzeCvJdMatch } from '../services/geminiService.js';
+import { evaluateCvAtsScore } from '../utils/atsScorer.js';
 
-const STRONG_ACTION_VERBS = new Set([
-  'engineered', 'built', 'developed', 'designed', 'architected', 'implemented', 'led', 'spearheaded',
-  'optimized', 'automated', 'reduced', 'increased', 'improved', 'launched', 'delivered', 'deployed',
-  'managed', 'analyzed', 'created', 'integrated', 'streamlined', 'accelerated', 'resolved', 'scaled',
-  'mentored', 'collaborated', 'orchestrated', 'configured', 'migrated', 'tested', 'verified', 'established'
-]);
-
-/**
- * World-Class Deterministic ATS Resume Auditor (0-100) across 6 recruiter/ATS pillars.
- * Optional JD text adds JD keyword match analysis alongside general ATS health.
- */
-export function evaluateCvAtsScore(rawCv, jdText = '') {
-  const cv = normalizeCvSchema(rawCv || {});
-  const header = cv.header || {};
-  const contact = cv.contact || {};
-  const skills = Array.isArray(cv.skills) ? cv.skills.filter(Boolean) : [];
-  const experiences = Array.isArray(cv.experiences) ? cv.experiences : [];
-  const projects = Array.isArray(cv.projects) ? cv.projects : [];
-  const education = Array.isArray(cv.education) ? cv.education : [];
-  const certifications = Array.isArray(cv.certifications) ? cv.certifications : [];
-
-  const strengths = [];
-  const improvements = [];
-
-  // 1. Contact & Links (15 pts)
-  let contactScore = 0;
-  if (header.name && header.name !== 'Candidate Name') contactScore += 3;
-  else improvements.push('Full Name clearly top header mein add karein.');
-  if (contact.email) contactScore += 4;
-  else improvements.push('Valid Email ID missing hai — ATS contact parsing ke liye zaroori hai.');
-  if (contact.phone) contactScore += 4;
-  else improvements.push('Phone Number add karein taaki recruiters turant reach kar sakein.');
-  if (contact.location) contactScore += 2;
-  if (contact.linkedin || contact.github || contact.website) contactScore += 2;
-  else improvements.push('LinkedIn ya GitHub/Portfolio link add karne se recruiter trust badhta hai.');
-  if (contactScore >= 13) strengths.push('Contact details aur professional links ATS-verified hain.');
-
-  // 2. Role Headline & Summary (15 pts)
-  let summaryScore = 0;
-  if (header.title && header.title !== 'Aspiring Professional') summaryScore += 5;
-  else improvements.push('Target Job Role / Headline clear likhein (e.g., Software Engineer / Data Analyst).');
-  const summaryWords = (header.summary || '').trim().split(/\s+/).filter(Boolean).length;
-  if (summaryWords >= 20 && summaryWords <= 85) {
-    summaryScore += 10;
-    strengths.push('Executive Summary crisp aur ATS-ideal length (20–85 words) mein hai.');
-  } else if (summaryWords > 0) {
-    summaryScore += 6;
-    improvements.push('Summary ko 2–3 crisp lines (25–60 words) mein strong domain keywords ke saath rakhein.');
-  } else {
-    improvements.push('Professional Summary missing hai — 2–3 line executive summary add karein.');
-  }
-
-  // 3. Skills & Keywords Density (20 pts)
-  let skillsScore = 0;
-  if (skills.length >= 8) {
-    skillsScore = 20;
-    strengths.push(`${skills.length} distinct skills listed hain — strong ATS keyword density.`);
-  } else if (skills.length >= 4) {
-    skillsScore = 14;
-    improvements.push(`Abhi sirf ${skills.length} skills hain; 8–12 role-relevant tools & skills add karein.`);
-  } else if (skills.length > 0) {
-    skillsScore = 8;
-    improvements.push('Skills section kaafi chhota hai — apni core technical aur domain skills list karein.');
-  } else {
-    improvements.push('Skills section missing hai — ATS sabse pehle Skills keywords scan karta hai.');
-  }
-
-  // 4. Experience / Projects & Measurable Impact (25 pts)
-  let impactScore = 0;
-  const allBullets = [
-    ...experiences.flatMap(e => (Array.isArray(e.bullets) ? e.bullets : [])),
-    ...projects.flatMap(p => (Array.isArray(p.bullets) && p.bullets.length > 0 ? p.bullets : p.description ? [p.description] : []))
-  ].filter(Boolean);
-
-  if (experiences.length > 0 || projects.length > 0) {
-    impactScore += 10;
-  } else {
-    improvements.push('Work Experience ya Key Projects add karein — bina proof ke ATS score low rehta hai.');
-  }
-
-  if (allBullets.length >= 4) {
-    impactScore += 6;
-  } else if (allBullets.length > 0) {
-    impactScore += 3;
-    improvements.push('Har role/project mein kam se kam 2–3 crisp bullet points likhein.');
-  }
-
-  const metricBullets = allBullets.filter(b => /\d+%|\d+\+|\$\d+|₹\d+|\b\d+\s*(users|clients|ms|sec|hours|days|projects|students|records|x|k|m)\b/i.test(b));
-  if (metricBullets.length >= 2) {
-    impactScore += 9;
-    strengths.push(`${metricBullets.length} bullets mein measurable numbers/metrics maujood hain.`);
-  } else if (metricBullets.length === 1) {
-    impactScore += 4;
-    improvements.push('Aur bullets mein quantified impact add karein (e.g., "Reduced load time by 35%").');
-  } else if (allBullets.length > 0) {
-    improvements.push('Bullets mein quantified results (%, numbers, scale) missing hain — metrics add karein.');
-  }
-
-  // 5. Action Verbs & ATS Readability (10 pts)
-  let readabilityScore = 0;
-  const verbBullets = allBullets.filter((b) => {
-    const firstWord = String(b).trim().split(/\s+/)[0]?.toLowerCase().replace(/[^a-z]/g, '');
-    return STRONG_ACTION_VERBS.has(firstWord);
-  });
-  const hasFirstPerson = /\b(i|my|me|mine|myself)\b/i.test([header.summary || '', ...allBullets].join(' '));
-  if (verbBullets.length >= 2) {
-    readabilityScore += 6;
-    strengths.push(`${verbBullets.length} bullets strong action verbs se start hote hain.`);
-  } else if (allBullets.length > 0) {
-    readabilityScore += 2;
-    improvements.push('Bullets ko strong action verbs ("Engineered", "Built", "Optimized", "Led") se start karein.');
-  }
-  if (!hasFirstPerson) {
-    readabilityScore += 4;
-  } else {
-    improvements.push('First-person words ("I", "my", "me") hatayein — corporate ATS resumes third-person tone use karte hain.');
-  }
-
-  // 6. Education & Certifications (15 pts)
-  let eduScore = 0;
-  if (education.length > 0) {
-    eduScore += 10;
-    const hasYearOrGrade = education.some(e => e.year || e.grade || e.details);
-    if (hasYearOrGrade) eduScore += 2;
-    strengths.push('Education history cleanly structured hai.');
-  } else {
-    improvements.push('Education details (Degree, College, Passing Year) add karein.');
-  }
-  if (certifications.length > 0) eduScore += 3;
-
-  const generalScore = Math.min(100, contactScore + summaryScore + skillsScore + impactScore + readabilityScore + eduScore);
-
-  let jdMatch = null;
-  let finalScore = generalScore;
-  if (jdText && jdText.trim().length >= 15) {
-    jdMatch = analyzeCvJdMatch(cv, jdText);
-    finalScore = Math.round(generalScore * 0.5 + jdMatch.currentMatchScore * 0.5);
-  }
-
-  const grade =
-    finalScore >= 90 ? 'A+' :
-    finalScore >= 80 ? 'A' :
-    finalScore >= 70 ? 'B+' :
-    finalScore >= 60 ? 'B' :
-    finalScore >= 45 ? 'C' : 'D';
-
-  const passProbability =
-    finalScore >= 80 ? 'High ATS Pass Rate (Top 15%)' :
-    finalScore >= 60 ? 'Moderate Pass Rate — Polish Recommended' : 'At Risk — Needs ATS Optimization';
-
-  return {
-    overallScore: finalScore,
-    generalScore,
-    grade,
-    passProbability,
-    jdMatch,
-    stats: {
-      skillsCount: skills.length,
-      bulletsCount: allBullets.length,
-      metricBulletsCount: metricBullets.length,
-      actionVerbBulletsCount: verbBullets.length
-    },
-    breakdown: [
-      { label: 'Contact & Links', score: contactScore, max: 15 },
-      { label: 'Role & Summary', score: summaryScore, max: 15 },
-      { label: 'Skills & Keywords', score: skillsScore, max: 20 },
-      { label: 'Impact & Metrics', score: impactScore, max: 25 },
-      { label: 'Action Verbs & Tone', score: readabilityScore, max: 10 },
-      { label: 'Education & Certs', score: eduScore, max: 15 }
-    ],
-    strengths,
-    improvements,
-    parsedCv: cv
-  };
-}
+export { evaluateCvAtsScore };
 
 export default function AtsScoreModal({ isOpen, onClose, currentCv = null, onLoadCvToStudio = null }) {
   const [jdText, setJdText] = useState('');
@@ -201,7 +26,7 @@ export default function AtsScoreModal({ isOpen, onClose, currentCv = null, onLoa
     setError('');
     setIsAnalyzing(true);
     setFileName(file.name);
-    setStatusText('Reading and auditing CV structure...');
+    setStatusText('Running deep ATS parseability & content audit...');
 
     try {
       const parsed = await parseDocumentFile(file, (msg) => setStatusText(msg));
@@ -255,11 +80,11 @@ export default function AtsScoreModal({ isOpen, onClose, currentCv = null, onLoa
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-black text-slate-900">AI ATS Score &amp; Audit</h2>
                 <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
-                  6-Pillar Check
+                  Deep Recruiter Audit
                 </span>
               </div>
               <p className="text-xs text-slate-500">
-                Apna CV upload karein — instant ATS Score, Grade aur actionable fixes dekhein
+                Parseability, Word/Page Fit, Skills Proof, Impact Metrics &amp; Weighted JD Match
               </p>
             </div>
           </div>
@@ -278,13 +103,13 @@ export default function AtsScoreModal({ isOpen, onClose, currentCv = null, onLoa
             <>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Target Job Description (Optional — JD-specific match score ke liye)
+                  Target Job Description (Optional — JD-specific weighted score ke liye)
                 </label>
                 <textarea
                   rows={3}
                   value={jdText}
                   onChange={(e) => setJdText(e.target.value)}
-                  placeholder="Optional: Agar kisi specific job ke liye ATS score check karna ho toh JD yahan paste karein..."
+                  placeholder="Optional: Agar kisi specific job ke liye Hard Skills + Role Match score check karna ho toh JD yahan paste karein..."
                   className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 outline-none focus:border-emerald-500 focus:bg-white resize-none"
                 />
               </div>
@@ -321,7 +146,7 @@ export default function AtsScoreModal({ isOpen, onClose, currentCv = null, onLoa
                   Drag &amp; Drop or Upload Your CV (PDF, DOCX, TXT, Image)
                 </div>
                 <p className="text-[11px] text-slate-500 mt-1">
-                  Instant 6-pillar ATS audit report milegi • 0% data storage
+                  Parseability, Skills Proof, Weak Phrases, Metrics &amp; Dates audit • 0% data storage
                 </p>
               </div>
 
@@ -388,17 +213,20 @@ export default function AtsScoreModal({ isOpen, onClose, currentCv = null, onLoa
                   <h3 className="text-base font-black text-slate-900">{result.passProbability}</h3>
                   {result.jdMatch && (
                     <p className="text-[11px] text-slate-600 mt-0.5">
-                      General ATS Health: <strong>{result.generalScore}%</strong> • JD Keyword Match: <strong>{result.jdMatch.currentMatchScore}%</strong>
+                      General ATS Health: <strong>{result.generalScore}/100</strong> • Weighted JD Match: <strong>{result.jdMatch.jdScore}%</strong>
                     </p>
                   )}
 
-                  {/* Quick Signal Chips */}
+                  {/* Deep Signal Chips */}
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 mt-2.5">
                     <span className="text-[10.5px] font-semibold bg-white border border-slate-200 px-2 py-0.5 rounded-md text-slate-700">
-                      Skills: <strong>{result.stats.skillsCount}</strong>
+                      Words: <strong>{result.stats.wordCount}</strong> (~{result.stats.estimatedPages}p)
                     </span>
                     <span className="text-[10.5px] font-semibold bg-white border border-slate-200 px-2 py-0.5 rounded-md text-slate-700">
-                      Quantified Bullets: <strong>{result.stats.metricBulletsCount}/{result.stats.bulletsCount}</strong>
+                      Proven Skills: <strong>{result.stats.provenSkillsCount}/{result.stats.skillsCount}</strong>
+                    </span>
+                    <span className="text-[10.5px] font-semibold bg-white border border-slate-200 px-2 py-0.5 rounded-md text-slate-700">
+                      Metrics: <strong>{result.stats.metricBulletsCount}/{result.stats.bulletsCount}</strong>
                     </span>
                     <span className="text-[10.5px] font-semibold bg-white border border-slate-200 px-2 py-0.5 rounded-md text-slate-700">
                       Action Verbs: <strong>{result.stats.actionVerbBulletsCount}</strong>
@@ -407,7 +235,37 @@ export default function AtsScoreModal({ isOpen, onClose, currentCv = null, onLoa
                 </div>
               </div>
 
-              {/* 6-Pillar Breakdown */}
+              {/* Weighted JD Match Breakdown (when JD provided) */}
+              {result.jdMatch && (
+                <div className="p-3.5 bg-blue-50/60 border border-blue-200 rounded-2xl space-y-2.5">
+                  <div className="flex items-center justify-between text-xs font-bold text-blue-950">
+                    <span>Weighted Target JD Match Breakdown</span>
+                    <span>
+                      Hard: {result.jdMatch.hardPts}/40 • Role: {result.jdMatch.rolePts}/20 • Soft: {result.jdMatch.softPts}/10
+                    </span>
+                  </div>
+                  {result.jdMatch.matchedHard.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {result.jdMatch.matchedHard.map((kw) => (
+                        <span key={kw} className="text-[10px] font-semibold bg-white border border-emerald-300 text-emerald-800 px-2 py-0.5 rounded-md">
+                          ✓ {kw}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {result.jdMatch.missingHard.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {result.jdMatch.missingHard.map((kw) => (
+                        <span key={kw} className="text-[10px] font-semibold bg-rose-50 border border-rose-200 text-rose-800 px-2 py-0.5 rounded-md">
+                          Missing (High Priority): {kw}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 5-Pillar Score Bars */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {result.breakdown.map((item) => {
                   const pct = Math.round((item.score / item.max) * 100);
@@ -427,6 +285,19 @@ export default function AtsScoreModal({ isOpen, onClose, currentCv = null, onLoa
                   );
                 })}
               </div>
+
+              {/* Warnings (Keyword Stuffing / Verb Repetition / Bullet Length) */}
+              {result.warnings?.length > 0 && (
+                <div className="p-3.5 bg-rose-50/70 border border-rose-200 rounded-2xl">
+                  <h4 className="text-xs font-bold text-rose-900 flex items-center gap-1.5 mb-2">
+                    <AlertCircle className="w-4 h-4 text-rose-600" />
+                    <span>ATS Red Flags &amp; Quality Warnings</span>
+                  </h4>
+                  <ul className="space-y-1 text-xs text-rose-800 list-disc pl-4">
+                    {result.warnings.map((w, i) => <li key={i}>{w}</li>)}
+                  </ul>
+                </div>
+              )}
 
               {/* Strengths & Improvements */}
               {result.strengths.length > 0 && (
