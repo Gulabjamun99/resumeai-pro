@@ -81,11 +81,11 @@ export default function ResumeCanvas({
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-[10px] text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-0.5 font-mono ml-2 font-medium"
+        className="text-[10px] text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-0.5 font-mono ml-2 font-medium shrink-0"
         onClick={e => e.stopPropagation()}
       >
         <span>{label}</span>
-        <ExternalLink className="w-2.5 h-2.5 inline" />
+        <ExternalLink className="w-2.5 h-2.5 inline mt-[1.5px]" />
       </a>
     );
   };
@@ -710,44 +710,44 @@ export default function ResumeCanvas({
             >
               Contact
             </h3>
-            <div className={`flex flex-col gap-1.5 text-[11.5px] font-medium ${sidebarText}`}>
+            <div className={`flex flex-col gap-1.5 text-[11.5px] leading-snug font-medium ${sidebarText}`}>
               {contact.email && (
-                <div className="flex items-center gap-2 break-words">
-                  <Mail className="w-3.5 h-3.5 shrink-0" style={{ color: sidebarHeadingColor }} />
+                <div className="flex items-start gap-2 break-words">
+                  <Mail className="w-3 h-3 shrink-0 mt-[2.5px]" style={{ color: sidebarHeadingColor }} />
                   <a href={`mailto:${contact.email}`} className="hover:underline break-words">{contact.email}</a>
                 </div>
               )}
               {contact.phone && (
-                <div className="flex items-center gap-2">
-                  <Phone className="w-3.5 h-3.5 shrink-0" style={{ color: sidebarHeadingColor }} />
+                <div className="flex items-start gap-2">
+                  <Phone className="w-3 h-3 shrink-0 mt-[2.5px]" style={{ color: sidebarHeadingColor }} />
                   <span>{contact.phone}</span>
                 </div>
               )}
               {contact.location && (
-                <div className="flex items-center gap-2">
-                  <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: sidebarHeadingColor }} />
+                <div className="flex items-start gap-2">
+                  <MapPin className="w-3 h-3 shrink-0 mt-[2.5px]" style={{ color: sidebarHeadingColor }} />
                   <span>{contact.location}</span>
                 </div>
               )}
               {cleanLinkedinHandle && (
-                <div className="flex items-center gap-2 break-words">
-                  <Globe className="w-3.5 h-3.5 shrink-0" style={{ color: sidebarHeadingColor }} />
+                <div className="flex items-start gap-2 break-words">
+                  <Globe className="w-3 h-3 shrink-0 mt-[2.5px]" style={{ color: sidebarHeadingColor }} />
                   <a href={contact.linkedin} target="_blank" rel="noreferrer" className="hover:underline">
                     {cleanLinkedinHandle}
                   </a>
                 </div>
               )}
               {cleanGithubLabel && (
-                <div className="flex items-center gap-2 break-words">
-                  <Code className="w-3.5 h-3.5 shrink-0" style={{ color: sidebarHeadingColor }} />
+                <div className="flex items-start gap-2 break-words">
+                  <Code className="w-3 h-3 shrink-0 mt-[2.5px]" style={{ color: sidebarHeadingColor }} />
                   <a href={contact.github} target="_blank" rel="noreferrer" className="hover:underline">
                     {cleanGithubLabel}
                   </a>
                 </div>
               )}
               {cleanPortfolioLabel && (
-                <div className="flex items-center gap-2 break-words">
-                  <ExternalLink className="w-3.5 h-3.5 shrink-0" style={{ color: sidebarHeadingColor }} />
+                <div className="flex items-start gap-2 break-words">
+                  <ExternalLink className="w-3 h-3 shrink-0 mt-[2.5px]" style={{ color: sidebarHeadingColor }} />
                   <a href={contact.portfolio} target="_blank" rel="noreferrer" className="hover:underline">
                     {cleanPortfolioLabel}
                   </a>
@@ -874,7 +874,7 @@ export default function ResumeCanvas({
                   style={isTimelineMain ? { borderColor: `${activeAccent}55` } : undefined}
                 >
                   {isTimelineMain && (
-                    <span className="w-2 h-2 rounded-full absolute -left-[5px] top-1.5" style={{ backgroundColor: activeAccent }} />
+                    <span className="w-2 h-2 rounded-full absolute -left-[5px] top-[7px]" style={{ backgroundColor: activeAccent }} />
                   )}
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5">
                     <div className="flex flex-wrap items-baseline gap-x-1.5">
