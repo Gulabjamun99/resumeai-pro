@@ -60,6 +60,9 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     await page.fill('input[placeholder*="B.Tech in Computer Science"]', 'B.Tech in Computer Science & Engineering');
     await page.fill('input[placeholder*="Delhi Technological University"]', 'COEP Technological University');
     await page.fill('input[placeholder*="2024"]', '2024');
+    await page.click('button:has-text("Add Degree (PG / Diploma)")');
+    await page.fill('input[placeholder*="PG / Diploma"]', 'MCA (Master of Computer Applications)');
+    await page.fill('input[placeholder="University / Institute Name"]', 'Pune University');
     await page.fill('input[placeholder*="12th Board"]', 'CBSE');
     await page.fill('input[placeholder*="12th Year"]', '2020');
     await page.fill('input[placeholder*="12th %"]', '92%');
@@ -101,6 +104,7 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     expect(canvasText.toLowerCase()).toContain('aarav patel');
     expect(canvasText).toContain('Python');
     expect(canvasText).toContain('Class XII');
+    expect(canvasText).toContain('MCA (Master of Computer Applications)');
     expect(canvasText).toContain('AWS Cloud Practitioner');
     expect(canvasText).toContain('Smart India Hackathon Finalist');
   });

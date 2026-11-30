@@ -36,6 +36,7 @@ export default function FresherWizardModal({ isOpen, onClose, onComplete }) {
     institution: '',
     passingYear: '',
     grade: '',
+    extraDegrees: [],
     board12: '',
     year12: '',
     percent12: '',
@@ -127,6 +128,30 @@ export default function FresherWizardModal({ isOpen, onClose, onComplete }) {
     }));
   };
 
+  const handleAddDegree = () => {
+    if (formData.extraDegrees.length < 2) {
+      setFormData(prev => ({
+        ...prev,
+        extraDegrees: [...prev.extraDegrees, { degree: '', institution: '', passingYear: '', grade: '' }]
+      }));
+    }
+  };
+
+  const handleExtraDegreeChange = (idx, field, val) => {
+    setFormData(prev => {
+      const updated = [...prev.extraDegrees];
+      updated[idx] = { ...updated[idx], [field]: val };
+      return { ...prev, extraDegrees: updated };
+    });
+  };
+
+  const handleRemoveExtraDegree = (idx) => {
+    setFormData(prev => ({
+      ...prev,
+      extraDegrees: prev.extraDegrees.filter((_, i) => i !== idx)
+    }));
+  };
+
   // Build the Fresher Resume from User's authentic input
   const handleSynthesizeResume = async () => {
     setIsGenerating(true);
@@ -154,6 +179,17 @@ export default function FresherWizardModal({ isOpen, onClose, onComplete }) {
         grade: cleanOptional(formData.grade)
       });
     }
+    formData.extraDegrees.forEach((d) => {
+      if (cleanOptional(d.degree) || cleanOptional(d.institution)) {
+        educationList.push({
+          degree: cleanOptional(d.degree) || "Post-Graduation / Diploma",
+          institution: cleanOptional(d.institution),
+          year: cleanOptional(d.passingYear),
+          details: cleanOptional(d.grade) ? `Score/Grade: ${cleanOptional(d.grade)}` : "",
+          grade: cleanOptional(d.grade)
+        });
+      }
+    });
     if (cleanOptional(formData.board12) || cleanOptional(formData.percent12)) {
       educationList.push({
         degree: "Class XII (Higher Secondary)",
@@ -416,7 +452,21 @@ Return JSON in this exact structure:
 
         {/* STEP 2: Education */}
         {step === 2 && (
-          <div className="space-y-4 py-2">
+          <div className="space-y-4 py-2 max-h-[58vh] overflow-y-auto pr-1">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-800">Higher Education (Graduation / PG / Diploma)</span>
+              {formData.extraDegrees.length < 2 && (
+                <button
+                  type="button"
+                  onClick={handleAddDegree}
+                  className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Degree (PG / Diploma)</span>
+                </button>
+              )}
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Degree / Course *</label>
@@ -462,6 +512,54 @@ Return JSON in this exact structure:
                 />
               </div>
             </div>
+
+            {/* Extra Degrees (PG / Masters / Diploma) */}
+            {formData.extraDegrees.map((deg, dIdx) => (
+              <div key={dIdx} className="p-3.5 bg-blue-50/40 border border-blue-200/80 rounded-2xl space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-blue-900">Additional Degree / PG / Diploma #{dIdx + 2}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveExtraDegree(dIdx)}
+                    className="text-slate-400 hover:text-rose-600 p-0.5 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    value={deg.degree}
+                    onChange={(e) => handleExtraDegreeChange(dIdx, 'degree', e.target.value)}
+                    placeholder="PG / Diploma (e.g. MCA / MBA / M.Tech)"
+                    className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={deg.institution}
+                    onChange={(e) => handleExtraDegreeChange(dIdx, 'institution', e.target.value)}
+                    placeholder="University / Institute Name"
+                    className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    value={deg.passingYear}
+                    onChange={(e) => handleExtraDegreeChange(dIdx, 'passingYear', e.target.value)}
+                    placeholder="Passing Year (e.g. 2026)"
+                    className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={deg.grade}
+                    onChange={(e) => handleExtraDegreeChange(dIdx, 'grade', e.target.value)}
+                    placeholder="CGPA / % (optional)"
+                    className="w-full text-xs px-3 py-2 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  />
+                </div>
+              </div>
+            ))}
 
             {/* 12th & 10th Schooling (Optional) */}
             <div className="p-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-3">
