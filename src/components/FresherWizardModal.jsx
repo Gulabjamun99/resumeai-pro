@@ -315,7 +315,7 @@ Return JSON in this exact structure:
             </div>
             <div>
               <h2 className="text-lg font-black text-slate-900">Fresher 1-Page Resume Wizard</h2>
-              <p className="text-xs text-slate-500">Apni authentic details bharein — 100% ATS Ready 1-Page CV banega</p>
+              <p className="text-xs text-slate-500">Enter your authentic details — 100% ATS-ready 1-page CV generated</p>
             </div>
           </div>
           <button 
@@ -711,7 +711,7 @@ Return JSON in this exact structure:
           <div className="space-y-4 py-2">
             <div className="flex items-center justify-between">
               <p className="text-xs text-slate-600">
-                Freshers ke liye projects sabse important hote hain. Apne 1 ya 2 academic/personal projects add karein.
+                Projects are key for freshers. Add 1–3 academic, internship, or personal projects.
               </p>
               {formData.projects.length < 3 && (
                 <button
@@ -733,7 +733,7 @@ Return JSON in this exact structure:
                 className="w-4 h-4 accent-blue-600 rounded cursor-pointer"
               />
               <span className="text-xs font-semibold text-slate-800">
-                Show Key Projects in Boxed Cards <span className="font-normal text-slate-500">(Untick karein clean, bina-box format ke liye)</span>
+                Show Key Projects in Boxed Cards <span className="font-normal text-slate-500">(Uncheck for a clean borderless list)</span>
               </span>
             </label>
 

@@ -33,7 +33,7 @@ export default function AtsScoreModal({ isOpen, onClose, currentCv = null, onLoa
       const evaluation = evaluateCvAtsScore(parsed, jdText);
       setResult(evaluation);
     } catch (err) {
-      setError(err.message || 'CV analyze karne mein error aaya. Please PDF, DOCX, ya TXT try karein.');
+      setError(err.message || 'Failed to analyze CV. Please try a valid PDF, DOCX, or TXT file.');
     } finally {
       setIsAnalyzing(false);
       setStatusText('');
@@ -103,13 +103,13 @@ export default function AtsScoreModal({ isOpen, onClose, currentCv = null, onLoa
             <>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Target Job Description (Optional — JD-specific weighted score ke liye)
+                  Target Job Description (Optional — for JD-specific weighted scoring)
                 </label>
                 <textarea
                   rows={3}
                   value={jdText}
                   onChange={(e) => setJdText(e.target.value)}
-                  placeholder="Optional: Agar kisi specific job ke liye Hard Skills + Role Match score check karna ho toh JD yahan paste karein..."
+                  placeholder="Optional: Paste a Target Job Description here to check Hard Skills and Role Title match..."
                   className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 outline-none focus:border-emerald-500 focus:bg-white resize-none"
                 />
               </div>
@@ -146,7 +146,7 @@ export default function AtsScoreModal({ isOpen, onClose, currentCv = null, onLoa
                   Drag &amp; Drop or Upload Your CV (PDF, DOCX, TXT, Image)
                 </div>
                 <p className="text-[11px] text-slate-500 mt-1">
-                  Parseability, Skills Proof, Weak Phrases, Metrics &amp; Dates audit • 0% data storage
+                  Instant parseability, skills proof, weak phrases, metrics &amp; dates audit • 0% data storage
                 </p>
               </div>
 
@@ -316,7 +316,7 @@ export default function AtsScoreModal({ isOpen, onClose, currentCv = null, onLoa
                 <div className="p-3.5 bg-amber-50/80 border border-amber-200 rounded-2xl">
                   <h4 className="text-xs font-bold text-amber-900 flex items-center gap-1.5 mb-2">
                     <AlertTriangle className="w-4 h-4 text-amber-600" />
-                    <span>Kya Improve Karna Chahiye (Actionable Fixes)</span>
+                    <span>Recommended Improvements (Actionable Fixes)</span>
                   </h4>
                   <ul className="space-y-1 text-xs text-amber-900 list-disc pl-4">
                     {result.improvements.map((imp, i) => <li key={i}>{imp}</li>)}

@@ -31,7 +31,7 @@ export default function DownloadPreviewModal({
             <div>
               <h3 className="text-sm font-bold text-slate-900">Exact Download Preview (A4)</h3>
               <p className="text-[11px] text-slate-500">
-                Download hone se pehle exact page layout dekhein — zaroorat ho to font chota/bada karke fit karein
+                Inspect your exact page layout before downloading — fine-tune font size or spacing to fit cleanly
               </p>
             </div>
             <span
@@ -44,7 +44,7 @@ export default function DownloadPreviewModal({
               {fitsTarget ? <CheckCircle2 className="w-3.5 h-3.5" /> : <AlertTriangle className="w-3.5 h-3.5" />}
               <span>
                 {totalPages} {totalPages === 1 ? 'Page' : 'Pages'}
-                {!fitsTarget ? ` (Target: ${pageMode} Page — Font '-' se fit karein)` : ' (Fits Cleanly)'}
+                {!fitsTarget ? ` (Target: ${pageMode} Page — use '-' to fit)` : ' (Fits Cleanly)'}
               </span>
             </span>
           </div>
@@ -70,7 +70,7 @@ export default function DownloadPreviewModal({
                 onClick={() => onAdjustScale(Math.max(0.74, +(fontScale - 0.01).toFixed(2)), lineHeight)}
                 disabled={isGeneratingPreview || fontScale <= 0.74}
                 className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
-                title="Font chota karein (1% kam)"
+                title="Decrease font size (1%)"
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
@@ -80,7 +80,7 @@ export default function DownloadPreviewModal({
                 onClick={() => onAdjustScale(Math.min(1.16, +(fontScale + 0.01).toFixed(2)), lineHeight)}
                 disabled={isGeneratingPreview || fontScale >= 1.16}
                 className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
-                title="Font bada karein (1% zyada)"
+                title="Increase font size (1%)"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -94,7 +94,7 @@ export default function DownloadPreviewModal({
                 onClick={() => onAdjustScale(fontScale, Math.max(1.08, +(lineHeight - 0.02).toFixed(2)))}
                 disabled={isGeneratingPreview || lineHeight <= 1.08}
                 className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
-                title="Line spacing kam karein"
+                title="Decrease line spacing"
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
@@ -104,7 +104,7 @@ export default function DownloadPreviewModal({
                 onClick={() => onAdjustScale(fontScale, Math.min(1.50, +(lineHeight + 0.02).toFixed(2)))}
                 disabled={isGeneratingPreview || lineHeight >= 1.50}
                 className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
-                title="Line spacing badhayein"
+                title="Increase line spacing"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>

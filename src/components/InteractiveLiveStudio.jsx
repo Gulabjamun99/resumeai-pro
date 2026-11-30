@@ -28,11 +28,11 @@ const ACCENT_COLORS = [
 ];
 
 const QUICK_PROMPTS = [
-  "Summary ko executive impact ke sath aur strong banao",
-  "Work experience me metrics aur % achievements add karo",
-  "Designation change karke Senior Specialist karo",
-  "Is resume ko strictly 1 page me compact fit karo",
-  "Skills ko high-priority ATS keywords se enrich karo"
+  "Strengthen the executive summary for higher impact",
+  "Add measurable metrics and % achievements to experience",
+  "Update designation to Senior Specialist",
+  "Compact this resume to fit strictly on 1 page",
+  "Enrich skills with high-priority ATS keywords"
 ];
 
 /**
@@ -281,10 +281,10 @@ export default function InteractiveLiveStudio({
       id: 'msg-welcome',
       sender: 'ai',
       text: initialMode === 'fresh'
-        ? "👋 Welcome! Main aapka AI Career Architect hoon. ChatGPT ya Gemini ki tarah kisi bhi bhasha (Hindi, Hinglish, English) me mujhe apne baare me batayein — aapka target role, education, projects ya skills. Main real-time me aapka 1-page ATS resume update karta jaunga!"
-        : initialMode === 'jd'
-        ? "🎯 Job Description (JD) Mode Active: Aap jis job ke liye apply kar rahe hain, uski Job Description yahan paste karein. AI aapke resume ko 95%+ ATS semantic match ke sath optimize kar dega!"
-        : "✅ Aapka resume live canvas par loaded hai! ChatGPT/Gemini ki tarah kisi bhi bhasha (Hindi, Hinglish, English) me batayein — kya improve karna hai, kya add karna hai, ya kaisa ATS impact chahiye. Canvas par 100% Corporate English me real-time updates honge!",
+        ? "👋 Welcome! I am your AI Career Architect. Tell me about your target role, education, projects, or skills in any language (English, Hinglish, or Hindi), and I will build your 1-page ATS resume in real time."
+        : initialMode === 'jd' || initialMode === 'tailor'
+        ? "🎯 Job Description (JD) Mode Active: Paste the target Job Description to see your current match score and optimize your resume for a 95%+ ATS match."
+        : "✅ Your resume is loaded on the live canvas! Describe what you want to improve, add, or tailor (in English or Hinglish) — all resume updates are rendered in 100% Corporate English.",
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     }
   ]);
@@ -428,7 +428,7 @@ export default function InteractiveLiveStudio({
         const aiMsg = {
           id: `msg-ai-${Date.now()}`,
           sender: 'ai',
-          text: result.explanation || result.message || "Aapke bataye gaye badlav resume me 100% Corporate English me successfully apply kar diye gaye hain!",
+          text: result.explanation || result.message || "Your requested updates have been applied to the resume in polished Corporate English.",
           planSummary: result.planSummary,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         };
@@ -438,7 +438,7 @@ export default function InteractiveLiveStudio({
         const errorMsg = {
           id: `msg-err-${Date.now()}`,
           sender: 'ai',
-          text: "⚠️ Instruction process karne me dikkat aayi. Kripya instruction dobara likhein ya thoda specific batayein (jaise: 'Designation change karke Senior Specialist karo' ya 'Add Python to skills').",
+          text: "⚠️ Could not process that instruction. Please rephrase with a bit more detail (e.g., 'Update title to Senior Specialist' or 'Add Python to skills').",
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         };
         setChatMessages(prev => [...prev, errorMsg]);
@@ -500,7 +500,7 @@ export default function InteractiveLiveStudio({
         const aiMsg = {
           id: `msg-jd-${Date.now()}`,
           sender: 'ai',
-          text: `🎯 Aapka resume target Job Description ke liye optimize ho gaya hai! ATS Semantic Match Score: ${result.matchScore || 95}%. Check live preview!`,
+          text: `🎯 Your resume has been optimized for the target Job Description! ATS Semantic Match Score: ${result.matchScore || 95}%. Check the live preview!`,
           planSummary: `JD ATS Score: ${result.matchScore || 95}%`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         };
@@ -517,7 +517,7 @@ export default function InteractiveLiveStudio({
 
   // Inject Missing Keyword from JD into Skills & Bullets
   const handleInjectKeyword = (keyword) => {
-    handleSendMessage(`Skills me "${keyword}" add kar dijiye aur relevance according ek experience bullet me natural tarike se integrate karein bina fake facts create kiye.`);
+    handleSendMessage(`Add "${keyword}" to Skills and naturally integrate it into a relevant experience or project bullet without inventing fake facts.`);
   };
 
   const refreshDownloadPreview = async () => {
@@ -738,7 +738,7 @@ export default function InteractiveLiveStudio({
                   type="text"
                   value={promptInput}
                   onChange={(e) => setPromptInput(e.target.value)}
-                  placeholder="Kisi bhi language (Hindi, Hinglish, English) me bol sakte hain..."
+                  placeholder="Ask in any language (English, Hinglish, or Hindi) — e.g., Add Python to skills..."
                   disabled={isAiProcessing}
                   className="flex-1 bg-transparent px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 outline-none"
                 />
@@ -857,7 +857,7 @@ export default function InteractiveLiveStudio({
             <div>
               {filteredTemplates.length === 0 ? (
                 <div className="text-center py-8 text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                  Koi template match nahi hua. Search query clear karein.
+                  No templates matched your search. Clear the search query to view all templates.
                 </div>
               ) : templateViewMode === 'tile' ? (
                 /* 1. TILE GRID VIEW (Miniature Wireframes) */
@@ -1048,7 +1048,7 @@ export default function InteractiveLiveStudio({
                       handleUpdateStyle(selectedTemplate, selectedAccent, selectedFont, selectedTextColor, col, selectedNameColor, col, col);
                     }}
                     className="text-[10px] font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2 py-1 rounded-lg transition cursor-pointer"
-                    title="Dono columns aur boxes ko same color me karein"
+                    title="Apply the same color to both columns and card boxes"
                   >
                     Same Color Both
                   </button>
@@ -1174,7 +1174,7 @@ export default function InteractiveLiveStudio({
               <div>
                 <span className="font-bold block">Strict Max 1–2 Page Guarantee Across All 75 Templates</span>
                 <span className="text-[11px] text-emerald-700 leading-tight">
-                  Har ek layout standard A4 proportions (210mm x 297mm) me calibrated hai. Chahe template switch karein ya content badhein, zero data loss ke sath 1-2 page ke andar hi fit rahega.
+                  Every layout is calibrated to standard A4 proportions (210mm x 297mm), preserving 100% of your data within 1–2 pages across template switches.
                 </span>
               </div>
             </div>
@@ -1193,7 +1193,7 @@ export default function InteractiveLiveStudio({
                     <TrendingUp className="w-5 h-5 text-amber-600" />
                     <div>
                       <span className="text-xs font-bold text-slate-900 block">Current CV vs JD Match</span>
-                      <span className="text-[10px] text-amber-700 font-medium">Abhi aapka CV is JD se itna match karta hai</span>
+                      <span className="text-[10px] text-amber-700 font-medium">Current match score against this JD</span>
                     </div>
                   </div>
                   <div className="flex items-baseline gap-0.5 text-amber-700">
@@ -1249,7 +1249,7 @@ export default function InteractiveLiveStudio({
 
                 <div className="bg-white/80 p-3 rounded-xl border border-amber-200/60">
                   <span className="text-[10.5px] font-bold text-slate-800 uppercase tracking-wider block mb-1.5">
-                    Hum Kya Karenge (Optimization Plan):
+                    Optimization Plan:
                   </span>
                   <ul className="space-y-1 text-[11px] text-slate-700 list-disc pl-4">
                     {jdAnalysis.optimizationPlan.map((stepText, idx) => (
@@ -1341,7 +1341,7 @@ export default function InteractiveLiveStudio({
                 </h3>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Jis job ke liye apply karna chahte hain, uski Job Description yahan paste karein. AI authentic facts ko target JD keywords ke sath align karega bina koi fake experience invent kiye.
+                Paste the Job Description for your target role. AI will align your authentic experience and projects with JD keywords without inventing fake history.
               </p>
 
               <textarea

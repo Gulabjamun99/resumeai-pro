@@ -188,7 +188,7 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
 
     // Should open Studio with Tailor to JD tab active & Current Match % + Plan visible
     await expect(page.locator('text=Current CV vs JD Match')).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('text=Hum Kya Karenge (Optimization Plan)')).toBeVisible();
+    await expect(page.locator('text=Optimization Plan:')).toBeVisible();
     await expect(page.locator('text=Target Job Description (JD)')).toBeVisible();
     await expect(page.locator('button:has-text("Tailor Resume for 95%+ ATS Match")')).toBeVisible();
   });

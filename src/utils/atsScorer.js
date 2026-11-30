@@ -118,13 +118,13 @@ export function evaluateCvAtsScore(rawCv, jdText = '') {
   const hasValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(contact.email || '').trim());
   const hasValidPhone = String(contact.phone || '').replace(/\D/g, '').length >= 8;
   if (header.name && header.name !== 'Candidate Name') parseScore += 2;
-  else improvements.push('Full Name top header mein clearly mention karein.');
+  else improvements.push('Include your full name clearly in the top header.');
   if (hasValidEmail) parseScore += 3;
-  else improvements.push('Valid Email ID missing ya malformed hai — ATS contact parsing fail ho sakti hai.');
+  else improvements.push('Valid email address is missing or malformed — ATS contact parsing may fail.');
   if (hasValidPhone) parseScore += 2;
-  else improvements.push('Valid Phone Number (8+ digits) add karein.');
+  else improvements.push('Add a valid phone number (8+ digits) so recruiters can reach you.');
   if (contact.linkedin || contact.github || contact.website) parseScore += 1;
-  else improvements.push('LinkedIn ya GitHub/Portfolio link add karein — recruiter verification fast hoti hai.');
+  else improvements.push('Add a LinkedIn, GitHub, or Portfolio link to strengthen recruiter verification.');
 
   // Word Count & Page Budget (7 pts)
   if (wordCount >= 280 && wordCount <= 920) {
@@ -132,16 +132,16 @@ export function evaluateCvAtsScore(rawCv, jdText = '') {
     strengths.push(`Optimal ATS length (${wordCount} words, ~${estimatedPages} page) — clean 1–2 page fit.`);
   } else if (wordCount >= 160 && wordCount < 280) {
     parseScore += 4;
-    improvements.push(`CV thoda short hai (${wordCount} words). Ideal ATS range 300–850 words hoti hai.`);
+    improvements.push(`Resume is slightly brief (${wordCount} words). Target 300–850 words for stronger ATS coverage.`);
   } else if (wordCount > 920 && wordCount <= 1250) {
     parseScore += 4;
-    improvements.push(`CV thoda lengthy hai (${wordCount} words). Crisp 1–2 page ATS format ke liye trim karein.`);
+    improvements.push(`Resume is slightly lengthy (${wordCount} words). Trim to fit cleanly within 1–2 A4 pages.`);
   } else {
     parseScore += 1;
     improvements.push(
       wordCount < 160
-        ? `Content bahut kam hai (${wordCount} words) — ATS aur recruiters ko enough proof nahi milega.`
-        : `CV bahut lamba hai (${wordCount} words, ~${estimatedPages} pages) — strictly 1–2 pages mein compact karein.`
+        ? `Content is too sparse (${wordCount} words) — add more project, experience, and skill details.`
+        : `Resume is too long (${wordCount} words, ~${estimatedPages} pages) — compact it to 1–2 pages.`
     );
   }
 
@@ -153,11 +153,11 @@ export function evaluateCvAtsScore(rawCv, jdText = '') {
       parseScore += 5;
     } else {
       parseScore += 2;
-      improvements.push('Education mein Passing Year add karein — ATS graduation timeline check karta hai.');
+      improvements.push('Include passing year in Education — ATS engines check graduation timelines.');
     }
   } else {
     parseScore += 2;
-    improvements.push('Har Work Experience / Internship mein start & end year (e.g., "Jun 2023 – Present") zaroor likhein.');
+    improvements.push('Add start and end dates (e.g., "Jun 2023 – Present") to every experience entry.');
   }
 
   // Core Section Completeness (5 pts)
@@ -173,12 +173,12 @@ export function evaluateCvAtsScore(rawCv, jdText = '') {
   // ==========================================================
   let impactScore = 0;
   if (experiences.length > 0 || projects.length > 0) impactScore += 7;
-  else improvements.push('Work Experience ya Key Projects add karein — bina practical proof ke ATS score low rehta hai.');
+  else improvements.push('Add Work Experience or Key Projects to demonstrate practical execution.');
 
   if (allBullets.length >= 5) impactScore += 5;
   else if (allBullets.length >= 2) {
     impactScore += 3;
-    improvements.push('Har role/project mein 2–4 crisp achievement bullets likhein.');
+    improvements.push('Write 2–4 concise achievement bullets for each role or project.');
   }
 
   const metricBullets = allBullets.filter((b) =>
@@ -187,14 +187,14 @@ export function evaluateCvAtsScore(rawCv, jdText = '') {
   const metricRatio = allBullets.length > 0 ? metricBullets.length / allBullets.length : 0;
   if (metricBullets.length >= 3 || metricRatio >= 0.4) {
     impactScore += 9;
-    strengths.push(`${metricBullets.length}/${allBullets.length} bullets mein quantified metrics/results maujood hain.`);
+    strengths.push(`${metricBullets.length}/${allBullets.length} bullets include quantified metrics and measurable results.`);
   } else if (metricBullets.length >= 1) {
     impactScore += 4;
     improvements.push(
-      `Sirf ${metricBullets.length} bullet mein numbers/metrics hain. Kam se kam 40% bullets mein %, scale, ya time saved dikhayein.`
+      `Only ${metricBullets.length} bullet(s) include metrics. Aim for at least 40% of bullets to show %, scale, or time saved.`
     );
   } else if (allBullets.length > 0) {
-    improvements.push('Bullets mein zero metrics hain — quantified impact add karein (e.g., "Reduced API latency by 35%").');
+    improvements.push('No quantified metrics found in bullets — add measurable impact (e.g., "Reduced API latency by 35%").');
   }
 
   // Bullet length hygiene (4 pts)
@@ -205,10 +205,10 @@ export function evaluateCvAtsScore(rawCv, jdText = '') {
   } else {
     impactScore += 2;
     if (bloatedBullets.length > 0) {
-      warnings.push(`${bloatedBullets.length} bullet(s) bahut lambe hain (>38 words) — 1–2 line crisp bullets rakhein.`);
+      warnings.push(`${bloatedBullets.length} bullet(s) exceed 38 words — keep bullets concise (1–2 lines).`);
     }
     if (tinyBullets.length > 0) {
-      warnings.push(`${tinyBullets.length} bullet(s) bahut chhote hain (<5 words) — context aur result add karein.`);
+      warnings.push(`${tinyBullets.length} bullet(s) are under 5 words — add context and measurable outcomes.`);
     }
   }
 
@@ -219,12 +219,12 @@ export function evaluateCvAtsScore(rawCv, jdText = '') {
   if (skills.length >= 8) skillsScore += 10;
   else if (skills.length >= 4) {
     skillsScore += 6;
-    improvements.push(`Abhi ${skills.length} skills listed hain — 8–12 role-relevant tools & skills add karein.`);
+    improvements.push(`Only ${skills.length} skills listed — add 8–12 role-relevant tools and competencies.`);
   } else if (skills.length > 0) {
     skillsScore += 3;
-    improvements.push('Skills section kaafi chhota hai — core technical & domain skills add karein.');
+    improvements.push('Skills section is sparse — list your core technical and domain skills.');
   } else {
-    improvements.push('Skills section missing hai — ATS sabse pehle Skills keywords index karta hai.');
+    improvements.push('Skills section is missing — ATS engines index skills keywords first.');
   }
 
   // Proof Check: Do listed skills actually appear in Experience / Projects / Summary?
@@ -242,14 +242,14 @@ export function evaluateCvAtsScore(rawCv, jdText = '') {
 
   if (skills.length > 0 && proofRatio >= 0.5) {
     skillsScore += 10;
-    strengths.push(`${provenSkills.length}/${skills.length} listed skills Experience/Projects mein proven hain (no keyword stuffing).`);
+    strengths.push(`${provenSkills.length}/${skills.length} listed skills are proven inside Experience or Projects (no keyword stuffing).`);
   } else if (skills.length > 0 && provenSkills.length > 0) {
     skillsScore += 5;
     warnings.push(
-      `Keyword Stuffing Alert: ${unprovenSkills.slice(0, 4).join(', ')} Skills list mein hain par Experience/Projects bullets mein mention nahi hain.`
+      `Keyword Stuffing Alert: ${unprovenSkills.slice(0, 4).join(', ')} appear in Skills but are not demonstrated in Experience/Project bullets.`
     );
   } else if (skills.length > 0) {
-    warnings.push('Skills list ke keywords Experience ya Projects mein kahin prove nahi ho rahe — bullets mein unka usage dikhayein.');
+    warnings.push('Listed skills are not demonstrated in Experience or Project bullets — reference how you used them.');
   }
 
   // ==========================================================
@@ -263,10 +263,10 @@ export function evaluateCvAtsScore(rawCv, jdText = '') {
 
   if (strongVerbCount >= 3 || (allBullets.length > 0 && strongVerbCount / allBullets.length >= 0.5)) {
     toneScore += 6;
-    strengths.push(`${strongVerbCount} bullets strong action verbs se start hote hain.`);
+    strengths.push(`${strongVerbCount} bullets open with strong action verbs.`);
   } else if (allBullets.length > 0) {
     toneScore += 2;
-    improvements.push('Bullets ko strong action verbs ("Engineered", "Built", "Optimized", "Led") se start karein.');
+    improvements.push('Start bullets with strong action verbs ("Engineered", "Built", "Optimized", "Led").');
   }
 
   // Weak phrases detection (4 pts)
@@ -277,7 +277,7 @@ export function evaluateCvAtsScore(rawCv, jdText = '') {
   } else {
     toneScore += 1;
     improvements.push(
-      `Weak/passive phrases hatayein (${foundWeakPhrases.slice(0, 3).map((w) => `"${w}"`).join(', ')}) — direct action verbs use karein.`
+      `Replace weak/passive phrases (${foundWeakPhrases.slice(0, 3).map((w) => `"${w}"`).join(', ')}) with direct action verbs.`
     );
   }
 
@@ -286,7 +286,7 @@ export function evaluateCvAtsScore(rawCv, jdText = '') {
   if (!hasFirstPerson) {
     toneScore += 3;
   } else {
-    improvements.push('First-person words ("I", "my", "me") hatayein — ATS resumes third-person tone use karte hain.');
+    improvements.push('Remove first-person pronouns ("I", "my", "me") — ATS resumes use an objective third-person tone.');
   }
 
   // Repeated starting verb check (2 pts)
@@ -300,7 +300,7 @@ export function evaluateCvAtsScore(rawCv, jdText = '') {
   if (repeatedVerbs.length === 0) {
     toneScore += 2;
   } else {
-    warnings.push(`Action verb "${repeatedVerbs[0]}" ${verbCounts[repeatedVerbs[0]]} baar repeat hua hai — variety use karein.`);
+    warnings.push(`Action verb "${repeatedVerbs[0]}" is repeated ${verbCounts[repeatedVerbs[0]]} times — vary your opening verbs.`);
   }
 
   // ==========================================================
@@ -310,7 +310,7 @@ export function evaluateCvAtsScore(rawCv, jdText = '') {
   if (header.title && !/^(aspiring professional|candidate|resume)$/i.test(header.title.trim())) {
     profileScore += 4;
   } else {
-    improvements.push('Clear Target Job Title / Headline likhein (e.g., "Associate Software Engineer").');
+    improvements.push('Add a clear Target Job Title / Headline (e.g., "Associate Software Engineer").');
   }
 
   const summaryWords = (header.summary || '').trim().split(/\s+/).filter(Boolean).length;
@@ -318,15 +318,15 @@ export function evaluateCvAtsScore(rawCv, jdText = '') {
     profileScore += 5;
   } else if (summaryWords > 0) {
     profileScore += 3;
-    improvements.push('Summary ko 2–3 crisp lines (25–65 words) mein rakhein.');
+    improvements.push('Keep your Executive Summary concise (2–3 lines, 25–65 words).');
   } else {
-    improvements.push('Executive Summary missing hai — 2–3 line impact summary add karein.');
+    improvements.push('Executive Summary is missing — add a 2–3 line impact summary.');
   }
 
   if (education.length > 0) {
     profileScore += 4;
   } else {
-    improvements.push('Education details (Degree, College, Passing Year) add karein.');
+    improvements.push('Add Education details (Degree, Institution, Passing Year).');
   }
   if (certifications.length > 0) profileScore += 2;
 

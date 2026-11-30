@@ -35,7 +35,7 @@ test.describe('Auto-Fit 1/2-Page Engine, Multicolor/Fonts & Vector PDF', () => {
     await page.waitForTimeout(200);
 
     // Verify Chat small removal instruction ("usme se Python hataye")
-    const chatInput = page.locator('input[placeholder*="Hindi, Hinglish, English"]');
+    const chatInput = page.locator('input[placeholder*="Ask in any language"]');
     await chatInput.fill('usme se Python hataye');
     await chatInput.press('Enter');
     await expect(page.locator('#resume-document')).not.toContainText('Python', { timeout: 10000 });
@@ -59,7 +59,7 @@ test.describe('Auto-Fit 1/2-Page Engine, Multicolor/Fonts & Vector PDF', () => {
     await expect(page.locator('img[alt="Resume Page 1"]')).toBeVisible({ timeout: 15000 });
 
     // Adjust font size smaller (-) in Download Preview Modal
-    await page.locator('button[title="Font chota karein (1% kam)"]').click();
+    await page.locator('button[title="Decrease font size (1%)"]').click();
     await page.waitForTimeout(400);
 
     // Click Confirm & Download PDF and verify selectable ATS text + details

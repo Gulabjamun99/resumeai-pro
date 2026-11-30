@@ -1195,13 +1195,13 @@ export function analyzeCvJdMatch(currentCv, jdText) {
 
   const optimizationPlan = [
     hasSummary
-      ? 'Executive Summary ko target JD ke core role aur priorities ke hisaab se sharpen karenge.'
-      : 'Target JD ke mutabik ek punchy 2-3 line Executive Summary generate karenge.',
-    'Aapke existing Experience aur Projects bullets ko JD ki exact ATS terminology se reframe karenge (0% fake data).',
+      ? 'Sharpen the Executive Summary to match the target role and JD priorities.'
+      : 'Generate a concise 2–3 line Executive Summary aligned with the target JD.',
+    'Reframe existing Experience and Project bullets using exact ATS terminology from the JD (0% invented facts).',
     missingKeywords.length > 0
-      ? `Missing JD keywords (${missingKeywords.slice(0, 5).join(', ')}) ko highlight kiya hai — jo skills aapke paas hain unhe ek click me add kar sakte hain.`
-      : 'Saare key JD keywords already CV me maujood hain; unki placement aur impact verbs ko boost karenge.',
-    '1-2 page ATS layout aur readability verify karenge taaki recruiter scan me CV perfect dikhe.'
+      ? `Highlight missing high-priority JD keywords (${missingKeywords.slice(0, 5).join(', ')}) so you can add any genuine skills in one click.`
+      : 'All key JD keywords are already present; boost placement and action-verb impact.',
+    'Verify 1–2 page A4 layout and recruiter scan readability.'
   ];
 
   return {
@@ -1287,7 +1287,7 @@ JSON RESPONSE FORMAT:
     matchScore: afterScore,
     matchedKeywords: baselineAnalysis.matchedKeywords.length > 0 ? baselineAnalysis.matchedKeywords : ['Core Domain Keywords'],
     missingKeywords: baselineAnalysis.missingKeywords,
-    explanation: `Current match ${baselineAnalysis.currentMatchScore}% se optimize karke ${afterScore}% par align kiya gaya hai (0% fake data). Jo missing JD keywords aapke paas genuinely hain, neeche click karke add kar sakte hain.`,
+    explanation: `Optimized from ${baselineAnalysis.currentMatchScore}% to ${afterScore}% ATS alignment (0% invented data). Click any missing JD keyword below if you have that skill.`,
     message: `Resume aligned with target JD (${baselineAnalysis.currentMatchScore}% -> ${afterScore}%).`,
     planSummary: `Tailored resume to target Job Description (${afterScore}% ATS Match)`
   };

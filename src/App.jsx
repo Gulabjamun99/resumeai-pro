@@ -358,21 +358,21 @@ export default function App() {
             </div>
             <h3 className="font-bold text-slate-900 text-xl">1-Page ATS Fresher Resume Builder</h3>
             <p className="text-slate-600 text-xs sm:text-sm mt-2 max-w-md mx-auto leading-relaxed">
-              Fresher hain aur CV nahi hai? Koi fake data nahi bharenge — hamara guided wizard aapki actual education, skills aur projects ko 1-page ATS resume me synthesize kar dega.
+              Starting fresh with no CV? Zero dummy data — our guided wizard synthesizes your real education, skills, and projects into a clean 1-page ATS resume.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-6 text-left">
               <div className="p-3.5 bg-slate-50 border border-slate-200/70 rounded-xl">
                 <div className="font-bold text-xs text-slate-800">1. Guided Form Wizard</div>
-                <p className="text-[11px] text-slate-500 mt-1">Apna target role, degree, skills aur projects share karein.</p>
+                <p className="text-[11px] text-slate-500 mt-1">Enter your target role, education, skills, and projects.</p>
               </div>
               <div className="p-3.5 bg-slate-50 border border-slate-200/70 rounded-xl">
                 <div className="font-bold text-xs text-slate-800">2. Strict 1-Page Synthesis</div>
-                <p className="text-[11px] text-slate-500 mt-1">Quantified STAR bullets action verbs ke sath generate honge.</p>
+                <p className="text-[11px] text-slate-500 mt-1">Quantified STAR bullets generated with strong action verbs.</p>
               </div>
               <div className="p-3.5 bg-slate-50 border border-slate-200/70 rounded-xl">
                 <div className="font-bold text-xs text-slate-800">3. Live Studio Refinement</div>
-                <p className="text-[11px] text-slate-500 mt-1">Chat karke koi bhi change karein ya template switch karein.</p>
+                <p className="text-[11px] text-slate-500 mt-1">Chat in any language to refine content or switch templates.</p>
               </div>
             </div>
 
@@ -407,7 +407,7 @@ export default function App() {
               </div>
               <h3 className="font-bold text-slate-900 text-xl">Targeted Job Description Optimizer</h3>
               <p className="text-slate-500 text-xs mt-1">
-                Pehle apna existing CV upload karein aur Target JD paste karein — hum dikhayenge aapka CV abhi kitna % match karta hai aur use perfect banane ke liye kya optimize karenge.
+                Paste your Target Job Description and upload your existing CV — see your current match score and our exact optimization plan before tailoring.
               </p>
             </div>
 
