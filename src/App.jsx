@@ -205,9 +205,9 @@ export default function App() {
     );
   }
 
-  // Otherwise, render Modern Light Landing Screen with 3 Personas
+  // Otherwise, render World-Class SaaS Landing Screen
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 text-slate-900 font-sans flex flex-col">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-50/60 via-white to-slate-50 text-slate-900 font-sans flex flex-col">
       <Header
         onNewResume={null}
         onLoadCvToStudio={(parsedCv, label) => {
@@ -227,30 +227,29 @@ export default function App() {
         }}
       />
 
-      <main className="flex-1 max-w-5xl mx-auto px-4 py-8 sm:py-12 w-full flex flex-col items-center justify-center">
-        {/* Hero Title */}
-        <div className="text-center max-w-2xl mb-8 sm:mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-semibold mb-4 shadow-2xs">
+      <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 w-full flex flex-col items-center justify-center">
+        {/* Executive Hero */}
+        <div className="text-center max-w-2xl mb-7 sm:mb-9">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50/90 border border-blue-200/80 text-blue-700 text-xs font-semibold mb-4 shadow-2xs">
             <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-            <span>Universal AI Resume Studio • 0% Data Leakage</span>
+            <span>75+ ATS Templates • Live A4 Preview • PDF &amp; Word Export</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-slate-900 leading-[1.15]">
-            Craft Your Perfect <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">2-Page ATS Resume</span> with AI
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-slate-900 leading-[1.12]">
+            Build a <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Recruiter-Ready Resume</span> in Minutes
           </h1>
           <p className="mt-3.5 text-slate-600 text-sm sm:text-base leading-relaxed">
-            Upload any resume across any domain — Engineering, Medicine, Finance, Law, or Fresh Graduate. 
-            AI mirrors your exact layout, fits everything within 2 pages, and lets you refine everything in real-time.
+            Import your current resume, start fresh with our guided builder, or tailor directly to a job description — all in one live workspace.
           </p>
         </div>
 
         {/* Persona Selector Tabs */}
-        <div className="w-full max-w-xl bg-slate-100/80 p-1.5 rounded-2xl flex items-center gap-1 mb-6 border border-slate-200/70 shadow-2xs">
+        <div className="w-full max-w-2xl bg-slate-100/90 p-1.5 rounded-2xl flex items-center gap-1.5 mb-5 border border-slate-200/80 shadow-2xs">
           <button
             type="button"
             onClick={() => setActivePersona('upload')}
             className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-1.5 ${
               activePersona === 'upload'
-                ? 'bg-white text-blue-700 shadow-2xs border border-slate-200/60'
+                ? 'bg-white text-blue-700 shadow-sm border border-slate-200/70'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -262,7 +261,7 @@ export default function App() {
             onClick={() => setActivePersona('fresh')}
             className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-1.5 ${
               activePersona === 'fresh'
-                ? 'bg-white text-blue-700 shadow-2xs border border-slate-200/60'
+                ? 'bg-white text-blue-700 shadow-sm border border-slate-200/70'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -274,7 +273,7 @@ export default function App() {
             onClick={() => setActivePersona('tailor')}
             className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-1.5 ${
               activePersona === 'tailor'
-                ? 'bg-white text-blue-700 shadow-2xs border border-slate-200/60'
+                ? 'bg-white text-emerald-700 shadow-sm border border-slate-200/70'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -285,17 +284,17 @@ export default function App() {
 
         {/* Persona 1: Upload Existing CV */}
         {activePersona === 'upload' && (
-          <div className="w-full max-w-2xl bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+          <div className="w-full max-w-2xl bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xl shadow-slate-200/50">
             <div
               onDragEnter={handleDrag}
               onDragLeave={handleDrag}
               onDragOver={handleDrag}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center transition cursor-pointer flex flex-col items-center justify-center ${
+              className={`border-2 border-dashed rounded-2xl p-8 sm:p-11 text-center transition cursor-pointer flex flex-col items-center justify-center ${
                 dragActive
                   ? 'border-blue-500 bg-blue-50/50'
-                  : 'border-slate-300 hover:border-blue-400 bg-slate-50/50 hover:bg-white'
+                  : 'border-slate-300 hover:border-blue-400 bg-slate-50/60 hover:bg-white'
               }`}
             >
               <input
@@ -318,21 +317,21 @@ export default function App() {
 
               {isParsing ? (
                 <div className="space-y-2">
-                  <h3 className="font-bold text-slate-800 text-base">Processing Document...</h3>
+                  <h3 className="font-bold text-slate-800 text-base">Importing Your Resume...</h3>
                   <p className="text-xs text-blue-600 font-medium animate-pulse">{parsingStep}</p>
-                  <p className="text-[11px] text-slate-400">Extracting facts, preserving layout, and checking ATS constraints</p>
+                  <p className="text-[11px] text-slate-400">Preparing your live editable studio</p>
                 </div>
               ) : (
                 <>
-                  <h3 className="font-bold text-slate-800 text-base sm:text-lg">
-                    Click to upload or drag & drop your CV
+                  <h3 className="font-bold text-slate-900 text-base sm:text-lg">
+                    Click to upload or drag &amp; drop your CV
                   </h3>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Supports PDF (scanned & digital), DOCX, TXT, PNG & JPG
+                  <p className="text-xs text-slate-500 mt-1.5">
+                    Supports PDF (digital &amp; scanned), Word (.docx), TXT, PNG &amp; JPG
                   </p>
-                  <div className="mt-4 inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-slate-200 rounded-full text-[11px] font-semibold text-slate-600 shadow-2xs">
+                  <div className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1 bg-white border border-slate-200 rounded-full text-[11px] font-semibold text-slate-600 shadow-2xs">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Layout mirrored • 0% Mock Data • Strictly 1-2 Pages</span>
+                    <span>Private &amp; Secure • Instant Live Preview</span>
                   </div>
                 </>
               )}
@@ -468,35 +467,35 @@ export default function App() {
           </div>
         )}
 
-        {/* Feature Highlights Footer */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-12 w-full max-w-4xl text-center sm:text-left">
-          <div className="p-4 bg-white/70 border border-slate-200/80 rounded-2xl shadow-2xs">
-            <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center mb-2 mx-auto sm:mx-0">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <h4 className="font-bold text-xs text-slate-800">100% Truth & Zero Hallucination</h4>
-            <p className="text-[11px] text-slate-500 mt-1">
-              Your real company names, job titles, and dates are locked. Zero dummy names or mock data.
-            </p>
-          </div>
-
-          <div className="p-4 bg-white/70 border border-slate-200/80 rounded-2xl shadow-2xs">
-            <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center mb-2 mx-auto sm:mx-0">
-              <Zap className="w-4 h-4" />
-            </div>
-            <h4 className="font-bold text-xs text-slate-800">Strict 1-2 Page Compounding</h4>
-            <p className="text-[11px] text-slate-500 mt-1">
-              Even 10-page CVs are synthesized into high-density ATS bullets fitting strictly within 2 A4 pages.
-            </p>
-          </div>
-
-          <div className="p-4 bg-white/70 border border-slate-200/80 rounded-2xl shadow-2xs">
-            <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center mb-2 mx-auto sm:mx-0">
+        {/* Product Value Highlights */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-10 w-full max-w-4xl text-center sm:text-left">
+          <div className="p-4 bg-white/90 border border-slate-200/80 rounded-2xl shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center mb-2.5 mx-auto sm:mx-0">
               <FileText className="w-4 h-4" />
             </div>
-            <h4 className="font-bold text-xs text-slate-800">True Hubahu Layout Mirror</h4>
-            <p className="text-[11px] text-slate-500 mt-1">
-              Single-column resumes stay single-column. Multi-column stays multi-column. Vector PDF & DOCX export.
+            <h4 className="font-bold text-xs text-slate-900">75+ Recruiter-Approved Templates</h4>
+            <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+              Switch between Executive, Two-Column, Tech, and Academic layouts in one click without re-typing.
+            </p>
+          </div>
+
+          <div className="p-4 bg-white/90 border border-slate-200/80 rounded-2xl shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center mb-2.5 mx-auto sm:mx-0">
+              <Zap className="w-4 h-4" />
+            </div>
+            <h4 className="font-bold text-xs text-slate-900">Exact A4 Preview &amp; Export</h4>
+            <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+              Inspect page breaks, adjust font size or line spacing by 1%, and export crisp PDF or Word files.
+            </p>
+          </div>
+
+          <div className="p-4 bg-white/90 border border-slate-200/80 rounded-2xl shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center mb-2.5 mx-auto sm:mx-0">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+            <h4 className="font-bold text-xs text-slate-900">Instant ATS Score &amp; JD Match</h4>
+            <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+              Run a 100-point ATS audit, identify missing keywords, and tailor your resume to any Job Description.
             </p>
           </div>
         </div>
