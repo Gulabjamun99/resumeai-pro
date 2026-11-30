@@ -120,8 +120,12 @@ export default function ResumeCanvas({
     return (
       <style>{`
         ${hasCustomScale ? `
-          #${id} p, #${id} li, #${id} a, #${id} span {
+          #${id} p, #${id} li {
             font-size: calc(11.5px * ${customFontScale}) !important;
+            line-height: ${customLineHeight} !important;
+          }
+          #${id} a {
+            font-size: calc(11px * ${customFontScale}) !important;
             line-height: ${customLineHeight} !important;
           }
           #${id} h1 {
@@ -728,25 +732,25 @@ export default function ResumeCanvas({
             <div className={`flex flex-col gap-1.5 text-[11.5px] leading-snug font-medium ${sidebarText}`}>
               {contact.email && (
                 <div className="flex items-start gap-2 break-words">
-                  <Mail className="w-3 h-3 shrink-0 mt-[2.5px]" style={{ color: sidebarHeadingColor }} />
+                  <Mail className="w-[1em] h-[1em] shrink-0 mt-[0.16em]" style={{ color: sidebarHeadingColor }} />
                   <a href={`mailto:${contact.email}`} className="hover:underline break-words">{contact.email}</a>
                 </div>
               )}
               {contact.phone && (
                 <div className="flex items-start gap-2">
-                  <Phone className="w-3 h-3 shrink-0 mt-[2.5px]" style={{ color: sidebarHeadingColor }} />
+                  <Phone className="w-[1em] h-[1em] shrink-0 mt-[0.16em]" style={{ color: sidebarHeadingColor }} />
                   <span>{contact.phone}</span>
                 </div>
               )}
               {contact.location && (
                 <div className="flex items-start gap-2">
-                  <MapPin className="w-3 h-3 shrink-0 mt-[2.5px]" style={{ color: sidebarHeadingColor }} />
+                  <MapPin className="w-[1em] h-[1em] shrink-0 mt-[0.16em]" style={{ color: sidebarHeadingColor }} />
                   <span>{contact.location}</span>
                 </div>
               )}
               {cleanLinkedinHandle && (
                 <div className="flex items-start gap-2 break-words">
-                  <Globe className="w-3 h-3 shrink-0 mt-[2.5px]" style={{ color: sidebarHeadingColor }} />
+                  <Globe className="w-[1em] h-[1em] shrink-0 mt-[0.16em]" style={{ color: sidebarHeadingColor }} />
                   <a href={contact.linkedin} target="_blank" rel="noreferrer" className="hover:underline">
                     {cleanLinkedinHandle}
                   </a>
@@ -754,7 +758,7 @@ export default function ResumeCanvas({
               )}
               {cleanGithubLabel && (
                 <div className="flex items-start gap-2 break-words">
-                  <Code className="w-3 h-3 shrink-0 mt-[2.5px]" style={{ color: sidebarHeadingColor }} />
+                  <Code className="w-[1em] h-[1em] shrink-0 mt-[0.16em]" style={{ color: sidebarHeadingColor }} />
                   <a href={contact.github} target="_blank" rel="noreferrer" className="hover:underline">
                     {cleanGithubLabel}
                   </a>
@@ -762,7 +766,7 @@ export default function ResumeCanvas({
               )}
               {cleanPortfolioLabel && (
                 <div className="flex items-start gap-2 break-words">
-                  <ExternalLink className="w-3 h-3 shrink-0 mt-[2.5px]" style={{ color: sidebarHeadingColor }} />
+                  <ExternalLink className="w-[1em] h-[1em] shrink-0 mt-[0.16em]" style={{ color: sidebarHeadingColor }} />
                   <a href={contact.portfolio} target="_blank" rel="noreferrer" className="hover:underline">
                     {cleanPortfolioLabel}
                   </a>
@@ -889,7 +893,7 @@ export default function ResumeCanvas({
                   style={isTimelineMain ? { borderColor: `${activeAccent}55` } : undefined}
                 >
                   {isTimelineMain && (
-                    <span className="w-2 h-2 rounded-full absolute -left-[5px] top-[7px]" style={{ backgroundColor: activeAccent }} />
+                    <span className="w-2 h-2 rounded-full absolute -left-[5px] top-[0.42em]" style={{ backgroundColor: activeAccent }} />
                   )}
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5">
                     <div className="flex flex-wrap items-baseline gap-x-1.5">
@@ -1082,7 +1086,7 @@ export default function ResumeCanvas({
                     {exp.location && <span className="text-[10px] text-slate-400 block">{exp.location}</span>}
                   </div>
                   <div className="flex-1 pl-4 border-l-2 relative pb-1" style={{ borderColor: `${activeAccent}44` }}>
-                    <span className="w-2.5 h-2.5 rounded-full absolute -left-[6px] top-[6px] border-2 border-white" style={{ backgroundColor: activeAccent }} />
+                    <span className="w-2.5 h-2.5 rounded-full absolute -left-[6px] top-[0.38em] border-2 border-white" style={{ backgroundColor: activeAccent }} />
                     <div className="text-xs font-bold text-slate-900">
                       {exp.role} <span className="font-semibold text-slate-600">@ {exp.company}</span>
                     </div>
@@ -1634,25 +1638,25 @@ export default function ResumeCanvas({
         <div className="flex flex-wrap items-start gap-x-4 gap-y-1.5 mt-2 text-xs leading-snug text-slate-600 font-medium">
           {contact.email && (
             <span className="inline-flex items-start gap-1.5">
-              <Mail className="w-3 h-3 text-slate-400 shrink-0 mt-[2.5px]" />
+              <Mail className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
               <span>{contact.email}</span>
             </span>
           )}
           {contact.phone && (
             <span className="inline-flex items-start gap-1.5">
-              <Phone className="w-3 h-3 text-slate-400 shrink-0 mt-[2.5px]" />
+              <Phone className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
               <span>{contact.phone}</span>
             </span>
           )}
           {contact.location && (
             <span className="inline-flex items-start gap-1.5">
-              <MapPin className="w-3 h-3 text-slate-400 shrink-0 mt-[2.5px]" />
+              <MapPin className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
               <span>{contact.location}</span>
             </span>
           )}
           {contact.linkedin && (
             <span className="inline-flex items-start gap-1.5">
-              <Globe className="w-3 h-3 text-slate-400 shrink-0 mt-[2.5px]" />
+              <Globe className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
               <a href={contact.linkedin} target="_blank" rel="noreferrer" className="text-slate-600 hover:text-blue-600 hover:underline">
                 {contact.linkedin.replace(/^https?:\/\/(www\.|[a-z]{2}\.)?linkedin\.com\/in\//i, 'in/').replace(/\/+$/, '')}
               </a>
@@ -1660,7 +1664,7 @@ export default function ResumeCanvas({
           )}
           {contact.github && contact.github.replace(/^https?:\/\/(www\.)?github\.com\/?/i, '').replace(/\/+$/, '') && (
             <span className="inline-flex items-start gap-1.5">
-              <Code className="w-3 h-3 text-slate-400 shrink-0 mt-[2.5px]" />
+              <Code className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
               <a href={contact.github} target="_blank" rel="noreferrer" className="text-slate-600 hover:text-blue-600 hover:underline">
                 {`github.com/${contact.github.replace(/^https?:\/\/(www\.)?github\.com\/?/i, '').replace(/\/+$/, '')}`}
               </a>
@@ -1668,7 +1672,7 @@ export default function ResumeCanvas({
           )}
           {contact.portfolio && (
             <span className="inline-flex items-start gap-1.5">
-              <Globe className="w-3 h-3 text-slate-400 shrink-0 mt-[2.5px]" />
+              <Globe className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
               <a href={contact.portfolio} target="_blank" rel="noreferrer" className="text-slate-600 hover:text-blue-600 hover:underline">
                 {contact.portfolio.replace(/^https?:\/\//i, '').replace(/\/+$/, '')}
               </a>

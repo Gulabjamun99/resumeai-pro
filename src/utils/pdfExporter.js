@@ -192,6 +192,20 @@ function extractVisualLines(textNode) {
  * Generates exact A4 page-by-page preview images (matching the downloaded PDF 1:1)
  * so users can inspect page breaks and adjust font size/spacing before downloading.
  */
+function injectHtml2CanvasCalibration(clonedDoc) {
+  try {
+    const cal = clonedDoc.createElement('style');
+    cal.textContent = `
+      .resume-canvas svg { position: relative !important; top: 0.22em !important; }
+      .resume-canvas span.rounded-full.absolute { top: 0.50em !important; }
+      .resume-canvas li > span:first-child { position: relative !important; top: 0.05em !important; }
+    `;
+    clonedDoc.head.appendChild(cal);
+  } catch {
+    // ignore
+  }
+}
+
 export async function generatePdfPreview(elementId = 'resume-document') {
   let element = document.getElementById(elementId);
   if (!element) {
@@ -296,6 +310,7 @@ export async function generatePdfPreview(elementId = 'resume-document') {
         clonedElement.style.maxHeight = 'none';
         clonedElement.style.margin = '0 auto';
         clonedElement.style.boxShadow = 'none';
+        injectHtml2CanvasCalibration(clonedDoc);
         if (clonedDoc.defaultView) {
           const origCloneGetComputedStyle = clonedDoc.defaultView.getComputedStyle;
           clonedDoc.defaultView.getComputedStyle = function (el, pseudo) {
@@ -514,6 +529,7 @@ export async function exportResumeToPdf(
         clonedElement.style.maxHeight = 'none';
         clonedElement.style.margin = '0 auto';
         clonedElement.style.boxShadow = 'none';
+        injectHtml2CanvasCalibration(clonedDoc);
 
         if (clonedDoc.defaultView) {
           const origCloneGetComputedStyle = clonedDoc.defaultView.getComputedStyle;
