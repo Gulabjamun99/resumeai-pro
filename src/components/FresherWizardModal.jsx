@@ -53,7 +53,8 @@ export default function FresherWizardModal({ isOpen, onClose, onComplete }) {
     ],
     certificationsInput: '',
     achievementsInput: '',
-    languagesInput: 'English, Hindi'
+    languagesInput: 'English, Hindi',
+    showProjectBoxes: true
   });
 
   if (!isOpen) return null;
@@ -248,7 +249,8 @@ export default function FresherWizardModal({ isOpen, onClose, onComplete }) {
         templateId: "modern-executive",
         layoutType: "single-column",
         accentColor: "#2563eb",
-        fontFamily: "font-sans"
+        fontFamily: "font-sans",
+        projectBoxStyle: formData.showProjectBoxes
       }
     };
 
@@ -722,6 +724,18 @@ Return JSON in this exact structure:
                 </button>
               )}
             </div>
+
+            <label className="flex items-center gap-2.5 p-2.5 bg-blue-50/60 border border-blue-200/80 rounded-xl cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={formData.showProjectBoxes}
+                onChange={(e) => handleChange('showProjectBoxes', e.target.checked)}
+                className="w-4 h-4 accent-blue-600 rounded cursor-pointer"
+              />
+              <span className="text-xs font-semibold text-slate-800">
+                Show Key Projects in Boxed Cards <span className="font-normal text-slate-500">(Untick karein clean, bina-box format ke liye)</span>
+              </span>
+            </label>
 
             {formData.projects.map((proj, pIdx) => (
               <div key={pIdx} className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3 relative">

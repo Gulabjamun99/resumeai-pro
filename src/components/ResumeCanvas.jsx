@@ -53,6 +53,12 @@ export default function ResumeCanvas({
   const activeFont = resolvedFont.baseClass;
   const activeNameColor = nameColor || cv.styleProfile?.nameColor || "";
   const activeTextColor = textColor || cv.styleProfile?.textColor || "";
+  const useProjectBoxes = cv.styleProfile?.projectBoxStyle !== false;
+  const projectGridClass = useProjectBoxes ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' : 'space-y-2.5';
+  const projectCardClass = useProjectBoxes
+    ? 'p-2.5 bg-slate-50 border border-slate-200 rounded-lg break-inside-avoid'
+    : 'border-l-2 pl-3 py-0.5 break-inside-avoid';
+  const projectCardStyle = useProjectBoxes ? undefined : { borderColor: activeAccent };
   const activeSidebarBg = sidebarBgColor || cv.styleProfile?.sidebarBg || "";
   const activeMainBg = mainBgColor || cv.styleProfile?.mainBg || "";
   const activeCardBg = cardBgColor || cv.styleProfile?.cardBg || "";
@@ -465,9 +471,9 @@ export default function ResumeCanvas({
             <h2 className="text-[11px] font-mono font-bold uppercase tracking-widest text-slate-500 mb-2">
               // Technical Projects
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className={projectGridClass}>
               {projects.map((proj, idx) => (
-                <div key={idx} className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg">
+                <div key={idx} className={projectCardClass} style={projectCardStyle}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-900">{proj.title}</span>
                     {renderProjectLink(proj)}
@@ -927,9 +933,9 @@ export default function ResumeCanvas({
             <h2 className="text-xs font-bold text-slate-950 uppercase tracking-wider border-b border-slate-200 pb-1 mb-2">
               Key Projects
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className={projectGridClass}>
               {projects.map((proj, idx) => (
-                <div key={idx} className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg break-inside-avoid">
+                <div key={idx} className={projectCardClass} style={projectCardStyle}>
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-[11.5px] font-bold text-slate-900 leading-tight">{proj.title}</span>
                     {renderProjectLink(proj)}
@@ -1112,9 +1118,9 @@ export default function ResumeCanvas({
             <h2 className="text-xs font-bold uppercase tracking-widest mb-2.5" style={{ color: activeAccent }}>
               Key Projects
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className={projectGridClass}>
               {projects.map((proj, idx) => (
-                <div key={idx} className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg break-inside-avoid">
+                <div key={idx} className={projectCardClass} style={projectCardStyle}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-900">{proj.title}</span>
                     {renderProjectLink(proj)}
@@ -1217,9 +1223,9 @@ export default function ResumeCanvas({
             <h2 className="text-[10.5px] font-mono font-bold uppercase tracking-widest text-slate-500 mb-1.5">
               &lt;Shipped_Products_&_Projects /&gt;
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className={projectGridClass}>
               {projects.map((proj, idx) => (
-                <div key={idx} className="p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 break-inside-avoid">
+                <div key={idx} className={projectCardClass} style={projectCardStyle}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-900">{proj.title}</span>
                     {renderProjectLink(proj)}
@@ -1344,9 +1350,9 @@ export default function ResumeCanvas({
             <h2 className="text-[11px] font-bold uppercase tracking-wider border-b pb-0.5 mb-1.5" style={{ color: activeAccent, borderColor: '#e2e8f0' }}>
               Academic & Personal Projects (2x2 Matrix)
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className={projectGridClass}>
               {projects.map((proj, idx) => (
-                <div key={idx} className="p-2.5 bg-slate-50/80 border border-slate-200 rounded-lg break-inside-avoid">
+                <div key={idx} className={projectCardClass} style={projectCardStyle}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-900">{proj.title}</span>
                     {renderProjectLink(proj)}
@@ -1800,9 +1806,9 @@ export default function ResumeCanvas({
       {projects.length > 0 && (
         <section className={`${sectionMarginMap[density] || 'mb-3.5'} ${getHighlightClass('projects')}`}>
           {renderDivider("Key Projects & Initiatives")}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className={projectGridClass}>
             {projects.map((proj, idx) => (
-              <div key={idx} className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg break-inside-avoid">
+              <div key={idx} className={projectCardClass} style={projectCardStyle}>
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-900">{proj.title}</span>
                   {renderProjectLink(proj)}

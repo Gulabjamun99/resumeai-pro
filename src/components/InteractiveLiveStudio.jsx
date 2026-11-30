@@ -244,6 +244,7 @@ export default function InteractiveLiveStudio({
   const [selectedSidebarBg, setSelectedSidebarBg] = useState(resume?.styleProfile?.sidebarBg || '');
   const [selectedMainBg, setSelectedMainBg] = useState(resume?.styleProfile?.mainBg || '');
   const [selectedCardBg, setSelectedCardBg] = useState(resume?.styleProfile?.cardBg || '');
+  const [selectedProjectBoxStyle, setSelectedProjectBoxStyle] = useState(resume?.styleProfile?.projectBoxStyle !== false);
   const [jdInputText, setJdInputText] = useState(initialJdText || '');
   const [jdAnalysis, setJdAnalysis] = useState(() =>
     initialJdText?.trim() ? analyzeCvJdMatch(resume, initialJdText) : null
@@ -332,7 +333,8 @@ export default function InteractiveLiveStudio({
     newSidebarBg = selectedSidebarBg,
     newNameColor = selectedNameColor,
     newMainBg = selectedMainBg,
-    newCardBg = selectedCardBg
+    newCardBg = selectedCardBg,
+    newProjectBoxStyle = selectedProjectBoxStyle
   ) => {
     const templateToUse = newTemplate || selectedTemplate;
     const accentToUse = newAccent || selectedAccent;
@@ -342,6 +344,7 @@ export default function InteractiveLiveStudio({
     const nameColorToUse = newNameColor !== undefined ? newNameColor : selectedNameColor;
     const mainBgToUse = newMainBg !== undefined ? newMainBg : selectedMainBg;
     const cardBgToUse = newCardBg !== undefined ? newCardBg : selectedCardBg;
+    const projectBoxStyleToUse = newProjectBoxStyle !== undefined ? newProjectBoxStyle : selectedProjectBoxStyle;
 
     setSelectedTemplate(templateToUse);
     setSelectedAccent(accentToUse);
@@ -351,6 +354,7 @@ export default function InteractiveLiveStudio({
     setSelectedNameColor(nameColorToUse);
     setSelectedMainBg(mainBgToUse);
     setSelectedCardBg(cardBgToUse);
+    setSelectedProjectBoxStyle(projectBoxStyleToUse);
 
     const tplMeta = getTemplateById(templateToUse);
     const resolvedLayout = tplMeta?.layout || 'single-column';
@@ -369,6 +373,7 @@ export default function InteractiveLiveStudio({
         sidebarBg: sidebarBgToUse,
         mainBg: mainBgToUse,
         cardBg: cardBgToUse,
+        projectBoxStyle: projectBoxStyleToUse,
         layoutType: resolvedLayout
       }
     };
@@ -1110,6 +1115,31 @@ export default function InteractiveLiveStudio({
                   </button>
                 ))}
               </div>
+
+              <label className="flex items-center gap-2.5 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer select-none hover:border-blue-400 transition">
+                <input
+                  type="checkbox"
+                  checked={selectedProjectBoxStyle}
+                  onChange={(e) =>
+                    handleUpdateStyle(
+                      selectedTemplate,
+                      selectedAccent,
+                      selectedFont,
+                      selectedTextColor,
+                      selectedSidebarBg,
+                      selectedNameColor,
+                      selectedMainBg,
+                      selectedCardBg,
+                      e.target.checked
+                    )
+                  }
+                  className="w-4 h-4 accent-blue-600 rounded cursor-pointer"
+                />
+                <div className="text-[11px] leading-tight">
+                  <span className="font-bold text-slate-800 block">Key Projects in Boxed Cards</span>
+                  <span className="text-[10px] text-slate-500">Default: With Box • Untick for clean borderless list</span>
+                </div>
+              </label>
             </div>
 
             {/* 4. 19 Professional Resume Fonts */}

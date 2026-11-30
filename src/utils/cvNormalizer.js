@@ -122,13 +122,15 @@ export function normalizeCvSchema(rawCv) {
   cv.layoutType = layout;
   cv.templateId = templateId;
   cv.styleProfile = {
+    ...(cv.styleProfile || {}),
     templateId,
     layoutType: layout,
     accentColor: cv.styleProfile?.accentColor || "#2563eb",
     sidebarBg: cv.styleProfile?.sidebarBg || (layout === 'two-column-sidebar' ? "#f8fafc" : "#ffffff"),
     sidebarTextColor: cv.styleProfile?.sidebarTextColor || "#0f172a",
     fontFamily: cv.styleProfile?.fontFamily || "font-sans",
-    headerAlignment: cv.styleProfile?.headerAlignment || "left"
+    headerAlignment: cv.styleProfile?.headerAlignment || "left",
+    projectBoxStyle: cv.styleProfile?.projectBoxStyle !== false
   };
 
   return cv;

@@ -77,6 +77,7 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     // Next to Step 4
     await page.click('button:has-text("Next Step")');
     await expect(page.locator('text=Project Title')).toBeVisible();
+    await expect(page.locator('label:has-text("Show Key Projects in Boxed Cards") input[type="checkbox"]')).toBeChecked();
     await page.fill('input[placeholder*="Student Attendance"]', 'Real-Time Air Quality Monitoring System');
     await page.fill('input[placeholder*="Python, Django"]', 'Python, Apache Spark, PostgreSQL, Docker');
     await page.fill('input[placeholder*="Reduced manual attendance"]', 'Processed 10k+ sensor events per minute with 99.2% uptime');
@@ -107,6 +108,13 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     expect(canvasText).toContain('MCA (Master of Computer Applications)');
     expect(canvasText).toContain('AWS Cloud Practitioner');
     expect(canvasText).toContain('Smart India Hackathon Finalist');
+
+    // Toggle Key Projects With Box -> Without Box in Templates & Styles tab
+    await page.click('button:has-text("Templates & Styles")');
+    const boxToggle = page.locator('label:has-text("Key Projects in Boxed Cards") input[type="checkbox"]');
+    await expect(boxToggle).toBeChecked();
+    await boxToggle.uncheck();
+    await expect(page.locator('#resume-document .border-l-2')).toBeVisible();
   });
 
   test('75 ATS Templates Catalog, Categorization & Tile View Switching', async ({ page }) => {
