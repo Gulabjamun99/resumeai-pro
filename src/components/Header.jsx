@@ -63,20 +63,6 @@ export default function Header({
           </div>
         </div>
 
-        {/* Middle Status Pill / AI Key Trigger */}
-        <button
-          type="button"
-          onClick={() => setShowKeyModal(true)}
-          title="Click to configure Gemini API Key"
-          className="hidden md:flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1 rounded-full text-xs text-slate-600 font-medium transition cursor-pointer"
-        >
-          <span className={`w-2 h-2 rounded-full ${hasKey ? 'bg-emerald-500 animate-pulse' : 'bg-blue-500'}`}></span>
-          <span>{hasKey ? 'Gemini 2.5 Flash Active' : 'AI Engine Ready'}</span>
-          <Key className="w-3 h-3 text-slate-400 ml-0.5" />
-          <span className="text-slate-300">•</span>
-          <span className="font-mono text-slate-500">v{currentVersion}</span>
-        </button>
-
         {/* Actions */}
         <div className="flex items-center gap-2">
           {/* Blinking ATS Score Checker CTA */}
@@ -92,16 +78,6 @@ export default function Header({
             </span>
             <TrendingUp className="w-3.5 h-3.5" />
             <span className="animate-pulse">Check Your CV ATS Score</span>
-          </button>
-
-          {/* Mobile AI Key button */}
-          <button
-            type="button"
-            onClick={() => setShowKeyModal(true)}
-            className="md:hidden p-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 bg-white"
-            title="Configure AI API Key"
-          >
-            <Key className="w-3.5 h-3.5 text-blue-600" />
           </button>
 
           {onUndo && (

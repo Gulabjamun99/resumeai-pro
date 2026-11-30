@@ -49,16 +49,24 @@ const HERO_SHOWCASE_SLIDES = [
   }
 ];
 
-// 8 Paired Light Cream + Slightly Deeper Cream Themes (rotates every 30s)
+// 16 Light Cream & Pastel Gradient Waves (rotates every 30s, alternating Top-Left->Bottom-Right and Bottom-Right->Top-Left)
 const AMBIENT_THEMES = [
-  { name: 'Blush Pink Cream', light: '#FFFBF8', deep: '#FCE7F3', section: '#FFF5F8', doodle: '#E11D48' },
-  { name: 'Peach Apricot Cream', light: '#FFF9F5', deep: '#FFEDD5', section: '#FFF5ED', doodle: '#EA580C' },
-  { name: 'Vanilla Butter Cream', light: '#FEFDF5', deep: '#FEF3C7', section: '#FEF9E7', doodle: '#CA8A04' },
-  { name: 'Mint Sage Cream', light: '#F4FBF7', deep: '#D1FAE5', section: '#ECFDF5', doodle: '#059669' },
-  { name: 'Sky Mist Cream', light: '#F5F9FF', deep: '#DBEAFE', section: '#EFF6FF', doodle: '#2563EB' },
-  { name: 'Lavender Milk Cream', light: '#FAF7FF', deep: '#EDE9FE', section: '#F5F3FF', doodle: '#7C3AED' },
-  { name: 'Rose Quartz Cream', light: '#FFF5F7', deep: '#FFE4E6', section: '#FFF0F3', doodle: '#BE185D' },
-  { name: 'Warm Latte Cream', light: '#FAF8F5', deep: '#F3E8D8', section: '#F7F1E7', doodle: '#B45309' }
+  { name: 'Blush Cream', light: '#FFFDFB', mid: '#FFF1F5', deep: '#FCE7F3', doodle: '#E11D48' },
+  { name: 'Peach Silk', light: '#FFFCF9', mid: '#FFF3EB', deep: '#FFEDD5', doodle: '#EA580C' },
+  { name: 'Vanilla Butter', light: '#FEFEF8', mid: '#FEF9E7', deep: '#FEF3C7', doodle: '#CA8A04' },
+  { name: 'Mint Mist', light: '#F8FDFA', mid: '#ECFDF5', deep: '#D1FAE5', doodle: '#059669' },
+  { name: 'Sky Cloud', light: '#F8FBFF', mid: '#EFF6FF', deep: '#DBEAFE', doodle: '#2563EB' },
+  { name: 'Lavender Milk', light: '#FCF9FF', mid: '#F5F3FF', deep: '#EDE9FE', doodle: '#7C3AED' },
+  { name: 'Rose Petal', light: '#FFF9FA', mid: '#FFF0F3', deep: '#FFE4E6', doodle: '#BE185D' },
+  { name: 'Warm Latte', light: '#FCFBF8', mid: '#F8F3EB', deep: '#F3E8D8', doodle: '#B45309' },
+  { name: 'Apricot Glow', light: '#FFFAF7', mid: '#FFEDE3', deep: '#FED7AA', doodle: '#C2410C' },
+  { name: 'Sage Meadow', light: '#F7FBF8', mid: '#ECFDF3', deep: '#DCFCE7', doodle: '#15803D' },
+  { name: 'Periwinkle Mist', light: '#F8FAFF', mid: '#EEF2FF', deep: '#E0E7FF', doodle: '#4338CA' },
+  { name: 'Orchid Cream', light: '#FDF8FF', mid: '#FAE8FF', deep: '#F5D0FE', doodle: '#A21CAF' },
+  { name: 'Aqua Pearl', light: '#F6FEFD', mid: '#ECFEFF', deep: '#CFFAFE', doodle: '#0E7490' },
+  { name: 'Honey Cream', light: '#FFFDF5', mid: '#FEFCE8', deep: '#FEF08A', doodle: '#A16207' },
+  { name: 'Coral Blush', light: '#FFF8F7', mid: '#FFF1F0', deep: '#FECDD3', doodle: '#E11D48' },
+  { name: 'Almond Ivory', light: '#FCFBF9', mid: '#F5F2EB', deep: '#EAE2D3', doodle: '#78716C' }
 ];
 
 function CartoonResumeBackdrop({ accentColor }) {
@@ -336,15 +344,28 @@ export default function App() {
 
   const activeShowcase = HERO_SHOWCASE_SLIDES[heroSlide];
   const activeTheme = AMBIENT_THEMES[themeIdx];
+  const nextTheme = AMBIENT_THEMES[(themeIdx + 1) % AMBIENT_THEMES.length];
+  // Alternate diagonal direction: even = Top-Left -> Bottom-Right (135deg), odd = Bottom-Right -> Top-Left (315deg)
+  const gradientAngle = themeIdx % 2 === 0 ? '135deg' : '315deg';
 
-  // Otherwise, render FlowCV-inspired Rotating Cream & Cartoon-Doodle Website Landing Page
+  // Otherwise, render FlowCV-inspired Seamless Rotating Cream & Cartoon-Doodle Website Landing Page
   return (
-    <div
-      className="min-h-screen text-slate-900 font-sans flex flex-col transition-colors duration-[2000ms]"
-      style={{
-        background: `linear-gradient(180deg, ${activeTheme.light} 0%, ${activeTheme.section} 45%, #FFFFFF 100%)`
-      }}
-    >
+    <div className="min-h-screen text-slate-900 font-sans flex flex-col relative isolate">
+      {/* Seamless Full-Page Diagonal Gradient Canvas (No mid-page breaks) */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 -z-10 pointer-events-none transition-all duration-[2500ms] ease-in-out"
+        style={{
+          backgroundImage: `linear-gradient(${gradientAngle}, ${activeTheme.light} 0%, ${activeTheme.mid} 48%, ${activeTheme.deep} 100%)`
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 -z-20 pointer-events-none"
+        style={{
+          backgroundImage: `linear-gradient(${gradientAngle === '135deg' ? '315deg' : '135deg'}, ${nextTheme.light} 0%, ${nextTheme.mid} 50%, ${nextTheme.deep} 100%)`
+        }}
+      />
       <Header
         onNewResume={null}
         onLoadCvToStudio={(parsedCv, label) => {
@@ -365,13 +386,8 @@ export default function App() {
       />
 
       <main className="flex-1 w-full">
-        {/* HERO SECTION — Split Website Hero with Cartoon Resume Doodles & Rotating Light/Deep Cream */}
-        <section
-          className="relative overflow-hidden border-b border-rose-100/80 transition-all duration-[2000ms]"
-          style={{
-            background: `radial-gradient(circle at top right, ${activeTheme.deep} 0%, transparent 58%), radial-gradient(circle at bottom left, ${activeTheme.deep} 0%, ${activeTheme.light} 65%)`
-          }}
-        >
+        {/* HERO SECTION — Split Website Hero with Cartoon Resume Doodles over Seamless Canvas */}
+        <section className="relative overflow-hidden">
           <CartoonResumeBackdrop accentColor={activeTheme.doodle} />
           <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             {/* Left Copy & CTAs */}
@@ -769,11 +785,8 @@ export default function App() {
         )}
         </section>
 
-        {/* HOW IT WORKS — 3 Simple Steps */}
-        <section
-          className="border-y border-rose-100/80 py-12 sm:py-16 transition-colors duration-[2000ms]"
-          style={{ backgroundColor: activeTheme.section }}
-        >
+        {/* HOW IT WORKS — 3 Simple Steps (Seamless over unified background) */}
+        <section className="py-10 sm:py-14">
           <div className="max-w-5xl mx-auto px-4 sm:px-6">
             <div className="text-center max-w-xl mx-auto mb-10">
               <span className="text-[11px] font-bold uppercase tracking-widest text-rose-600">Simple Workflow</span>
@@ -865,7 +878,7 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="border-t border-rose-100 bg-white/80 py-5 px-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-rose-200/40 bg-white/50 backdrop-blur-xs py-5 px-4 text-center text-xs text-slate-500">
         ResumeAI Pro Studio • Crafted for ATS Compatibility &amp; Instant PDF / Word Export
       </footer>
 
