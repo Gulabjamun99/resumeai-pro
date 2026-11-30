@@ -25,6 +25,7 @@ export default function App() {
   const [parsingStep, setParsingStep] = useState('');
   const [parseError, setParseError] = useState(null);
   const [dragActive, setDragActive] = useState(false);
+  const [tailorJdText, setTailorJdText] = useState('');
   const fileInputRef = useRef(null);
 
   // Push new CV version into history
@@ -192,6 +193,7 @@ export default function App() {
             currentVersion={historyIndex + 1}
             onRollback={handleUndo}
             initialMode={activePersona}
+            initialJdText={activePersona === 'tailor' ? tailorJdText : ''}
           />
         </main>
       </div>
@@ -377,56 +379,70 @@ export default function App() {
         {/* Persona 3: Tailor to Job Description */}
         {activePersona === 'tailor' && (
           <div className="w-full max-w-2xl bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
-            <div className="text-center mb-6">
+            <div className="text-center mb-5">
               <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-3 shadow-2xs">
                 <Briefcase className="w-6 h-6" />
               </div>
               <h3 className="font-bold text-slate-900 text-xl">Targeted Job Description Optimizer</h3>
               <p className="text-slate-500 text-xs mt-1">
-                Upload your resume first, then our AI will align your experience to achieve a 95%+ ATS semantic match.
+                Pehle apna existing CV upload karein aur Target JD paste karein — hum dikhayenge aapka CV abhi kitna % match karta hai aur use perfect banane ke liye kya optimize karenge.
               </p>
             </div>
 
-            <div
-              onDragEnter={handleDrag}
-              onDragLeave={handleDrag}
-              onDragOver={handleDrag}
-              onDrop={handleDrop}
-              onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/30 rounded-2xl p-6 text-center transition cursor-pointer flex flex-col items-center justify-center mb-4"
-            >
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".pdf,.docx,.doc,.txt,image/png,image/jpeg"
-                className="hidden"
-                onChange={(e) => {
-                  if (e.target.files?.[0]) handleProcessFile(e.target.files[0]);
-                }}
+            <div className="mb-4">
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                Step 1: Paste Target Job Description (JD)
+              </label>
+              <textarea
+                rows={4}
+                value={tailorJdText}
+                onChange={(e) => setTailorJdText(e.target.value)}
+                placeholder="Paste the Job Description (JD) here first, then upload your CV below to see your current Match % & optimization plan..."
+                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 outline-none focus:border-emerald-500 focus:bg-white resize-none"
               />
-              <FileCheck className="w-8 h-8 text-emerald-600 mb-2" />
-              <div className="font-bold text-slate-800 text-sm">
-                Upload your existing CV to begin JD Tailoring
+            </div>
+
+            <div className="mb-2">
+              <span className="block text-xs font-bold text-slate-700 mb-1.5">
+                Step 2: Upload Your Existing CV
+              </span>
+              <div
+                onDragEnter={handleDrag}
+                onDragLeave={handleDrag}
+                onDragOver={handleDrag}
+                onDrop={handleDrop}
+                onClick={() => fileInputRef.current?.click()}
+                className="border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/30 rounded-2xl p-6 text-center transition cursor-pointer flex flex-col items-center justify-center"
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".pdf,.docx,.doc,.txt,image/png,image/jpeg"
+                  className="hidden"
+                  onChange={(e) => {
+                    if (e.target.files?.[0]) handleProcessFile(e.target.files[0]);
+                  }}
+                />
+                <FileCheck className="w-8 h-8 text-emerald-600 mb-2" />
+                <div className="font-bold text-slate-800 text-sm">
+                  Upload your existing CV to check Match % &amp; Tailor
+                </div>
+                <p className="text-[11px] text-slate-500 mt-1">PDF, DOCX, or scanned images</p>
               </div>
-              <p className="text-[11px] text-slate-500 mt-1">PDF, DOCX, or scanned images</p>
             </div>
 
             {isParsing && (
-              <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-center text-xs text-blue-700 font-medium animate-pulse mb-3">
+              <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-center text-xs text-blue-700 font-medium animate-pulse mt-3">
                 {parsingStep}
               </div>
             )}
 
-            <div className="text-center">
-              <span className="text-xs text-slate-400">or</span>
-              <button
-                type="button"
-                onClick={() => handleLaunchFresh('jd')}
-                className="block mx-auto mt-2 text-xs font-semibold text-emerald-700 hover:underline cursor-pointer"
-              >
-                Start with a blank canvas and paste JD directly &rarr;
-              </button>
-            </div>
+            {parseError && (
+              <div className="mt-3 p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-2 text-rose-700 text-xs">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{parseError}</span>
+              </div>
+            )}
           </div>
         )}
 

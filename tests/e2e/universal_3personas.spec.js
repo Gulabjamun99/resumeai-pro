@@ -162,9 +162,21 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
 
   test('Persona 3: Target JD Tailoring & ATS Score Display', async ({ page }) => {
     await page.click('button:has-text("3. Tailor to JD")');
-    await page.click('button:has-text("Start with a blank canvas and paste JD directly")');
+    await expect(page.locator('text=Start with a blank canvas and paste JD directly')).toHaveCount(0);
 
-    // Should open Studio with Tailor to JD tab active
+    // Step 1: Paste Target JD
+    await page.fill(
+      'textarea[placeholder*="Paste the Job Description"]',
+      'Looking for a Software Engineer skilled in Python, SQL, React, Docker, AWS, and System Design.'
+    );
+
+    // Step 2: Upload Existing CV
+    const fileInput = page.locator('input[type="file"]');
+    await fileInput.setInputFiles('tests/fixtures/e2e_test_candidate.txt');
+
+    // Should open Studio with Tailor to JD tab active & Current Match % + Plan visible
+    await expect(page.locator('text=Current CV vs JD Match')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('text=Hum Kya Karenge (Optimization Plan)')).toBeVisible();
     await expect(page.locator('text=Target Job Description (JD)')).toBeVisible();
     await expect(page.locator('button:has-text("Tailor Resume for 95%+ ATS Match")')).toBeVisible();
   });

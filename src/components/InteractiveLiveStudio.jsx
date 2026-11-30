@@ -10,7 +10,7 @@ import DownloadPreviewModal from './DownloadPreviewModal.jsx';
 import { CATEGORIES, TEMPLATES, getTemplateById } from '../data/templateCatalog.js';
 import { exportResumeToPdf, generatePdfPreview } from '../utils/pdfExporter.js';
 import { exportResumeToDocx } from '../utils/docxExporter.js';
-import { refineCvWithAi, tailorCvToJd } from '../services/geminiService.js';
+import { refineCvWithAi, tailorCvToJd, analyzeCvJdMatch } from '../services/geminiService.js';
 import { calculateAutoFitTokens } from '../utils/autoFitEngine.js';
 import { RESUME_FONTS, ACCENT_PALETTE, TEXT_COLOR_PALETTE, COLUMN_BG_PALETTE } from '../utils/resumeStyles.js';
 import confetti from 'canvas-confetti';
@@ -225,9 +225,12 @@ export default function InteractiveLiveStudio({
   versionHistory = [],
   currentVersion = 1,
   onRollback,
-  initialMode = 'upload'
+  initialMode = 'upload',
+  initialJdText = ''
 }) {
-  const [activeTab, setActiveTab] = useState(initialMode === 'jd' ? 'jd' : 'chat');
+  const [activeTab, setActiveTab] = useState(
+    initialMode === 'jd' || initialMode === 'tailor' ? 'jd' : 'chat'
+  );
   const [promptInput, setPromptInput] = useState('');
   const [isAiProcessing, setIsAiProcessing] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(85);
@@ -241,7 +244,10 @@ export default function InteractiveLiveStudio({
   const [selectedSidebarBg, setSelectedSidebarBg] = useState(resume?.styleProfile?.sidebarBg || '');
   const [selectedMainBg, setSelectedMainBg] = useState(resume?.styleProfile?.mainBg || '');
   const [selectedCardBg, setSelectedCardBg] = useState(resume?.styleProfile?.cardBg || '');
-  const [jdInputText, setJdInputText] = useState('');
+  const [jdInputText, setJdInputText] = useState(initialJdText || '');
+  const [jdAnalysis, setJdAnalysis] = useState(() =>
+    initialJdText?.trim() ? analyzeCvJdMatch(resume, initialJdText) : null
+  );
   const [jdMatchResult, setJdMatchResult] = useState(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isExportingDocx, setIsExportingDocx] = useState(false);
@@ -448,6 +454,18 @@ export default function InteractiveLiveStudio({
     }
   };
 
+  // Re-evaluate current CV vs JD match percentage & optimization plan whenever JD or resume changes
+  useEffect(() => {
+    if (!jdInputText.trim() || jdInputText.trim().length < 15) {
+      setJdAnalysis(null);
+      return;
+    }
+    const t = setTimeout(() => {
+      setJdAnalysis(analyzeCvJdMatch(resume, jdInputText));
+    }, 200);
+    return () => clearTimeout(t);
+  }, [jdInputText, resume]);
+
   // Handle JD Tailoring
   const handleTailorToJd = async () => {
     if (!jdInputText.trim() || isAiProcessing) return;
@@ -459,6 +477,7 @@ export default function InteractiveLiveStudio({
       if (updatedCv) {
         onUpdateResume(updatedCv, `Target JD Tailoring: ${result.matchScore || 95}% ATS Match`);
         setJdMatchResult({
+          beforeScore: result.beforeScore ?? jdAnalysis?.currentMatchScore ?? null,
           matchScore: result.matchScore || 95,
           matchedKeywords: result.matchedKeywords || [],
           missingKeywords: result.missingKeywords || [],
@@ -1135,8 +1154,83 @@ export default function InteractiveLiveStudio({
         {/* TAB 3: JOB DESCRIPTION TAILOR */}
         {activeTab === 'jd' && (
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
-            
-            {/* If Tailored ATS Result Exists, Show Score Card */}
+
+            {/* Pre-Tailor Current Match % & Optimization Plan */}
+            {jdAnalysis && !jdMatchResult && (
+              <div className="p-4 bg-gradient-to-br from-amber-50/80 to-slate-50 border border-amber-200/90 rounded-2xl shadow-2xs space-y-3">
+                <div className="flex items-center justify-between pb-2.5 border-b border-amber-200/70">
+                  <div className="flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5 text-amber-600" />
+                    <div>
+                      <span className="text-xs font-bold text-slate-900 block">Current CV vs JD Match</span>
+                      <span className="text-[10px] text-amber-700 font-medium">Abhi aapka CV is JD se itna match karta hai</span>
+                    </div>
+                  </div>
+                  <div className="flex items-baseline gap-0.5 text-amber-700">
+                    <span className="text-2xl font-black">{jdAnalysis.currentMatchScore}</span>
+                    <span className="text-xs font-bold">%</span>
+                  </div>
+                </div>
+
+                <div className="w-full bg-amber-200/60 h-2 rounded-full overflow-hidden">
+                  <div
+                    className="bg-amber-500 h-full rounded-full transition-all duration-500"
+                    style={{ width: `${jdAnalysis.currentMatchScore}%` }}
+                  />
+                </div>
+
+                {jdAnalysis.matchedKeywords?.length > 0 && (
+                  <div>
+                    <span className="text-[10.5px] font-bold text-emerald-800 uppercase tracking-wider block mb-1">
+                      Already Matched ({jdAnalysis.matchedKeywords.length}):
+                    </span>
+                    <div className="flex flex-wrap gap-1">
+                      {jdAnalysis.matchedKeywords.map((kw, idx) => (
+                        <span key={idx} className="inline-flex items-center gap-1 text-[10.5px] bg-white border border-emerald-200 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                          <span>{kw}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {jdAnalysis.missingKeywords?.length > 0 && (
+                  <div>
+                    <span className="text-[10.5px] font-bold text-rose-700 uppercase tracking-wider block mb-1">
+                      Missing from CV ({jdAnalysis.missingKeywords.length}):
+                    </span>
+                    <div className="flex flex-wrap gap-1">
+                      {jdAnalysis.missingKeywords.map((kw, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => handleInjectKeyword(kw)}
+                          disabled={isAiProcessing}
+                          className="inline-flex items-center gap-1 text-[10.5px] bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 px-2 py-0.5 rounded-md font-medium transition cursor-pointer"
+                          title="Click to add if you have this skill"
+                        >
+                          <span>+ {kw}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="bg-white/80 p-3 rounded-xl border border-amber-200/60">
+                  <span className="text-[10.5px] font-bold text-slate-800 uppercase tracking-wider block mb-1.5">
+                    Hum Kya Karenge (Optimization Plan):
+                  </span>
+                  <ul className="space-y-1 text-[11px] text-slate-700 list-disc pl-4">
+                    {jdAnalysis.optimizationPlan.map((stepText, idx) => (
+                      <li key={idx}>{stepText}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {/* If Tailored ATS Result Exists, Show Before -> After Score Card */}
             {jdMatchResult && (
               <div className="p-4 bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl shadow-2xs">
                 <div className="flex items-center justify-between pb-3 border-b border-emerald-200/80">
@@ -1144,7 +1238,9 @@ export default function InteractiveLiveStudio({
                     <Award className="w-5 h-5 text-emerald-600" />
                     <div>
                       <span className="text-xs font-bold text-slate-900 block">ATS Semantic Match</span>
-                      <span className="text-[10px] text-emerald-700 font-medium">Ready for Top Enterprise ATS</span>
+                      <span className="text-[10px] text-emerald-700 font-medium">
+                        {jdMatchResult.beforeScore ? `Improved from ${jdMatchResult.beforeScore}% → ${jdMatchResult.matchScore}%` : 'Ready for Top Enterprise ATS'}
+                      </span>
                     </div>
                   </div>
                   <div className="flex items-baseline gap-0.5 text-emerald-700">
