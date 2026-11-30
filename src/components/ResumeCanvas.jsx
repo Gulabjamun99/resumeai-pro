@@ -278,9 +278,12 @@ export default function ResumeCanvas({
                   </div>
 
                   {Array.isArray(exp.bullets) && exp.bullets.length > 0 && (
-                    <ul className="list-disc list-outside pl-4 space-y-1 text-xs text-slate-800 font-sans leading-relaxed">
+                    <ul className="space-y-1 text-xs text-slate-800 font-sans leading-relaxed">
                       {exp.bullets.map((b, bIdx) => (
-                        <li key={bIdx} className="pl-0.5">{b}</li>
+                        <li key={bIdx} className="flex items-start gap-1.5">
+                          <span className="shrink-0 text-slate-400 font-bold select-none">•</span>
+                          <span className="flex-1">{b}</span>
+                        </li>
                       ))}
                     </ul>
                   )}
@@ -306,9 +309,12 @@ export default function ResumeCanvas({
                     {proj.tech && <span className="text-[10.5px] text-slate-500 italic">{proj.tech}</span>}
                   </div>
                   {Array.isArray(proj.bullets) && proj.bullets.length > 0 ? (
-                    <ul className="list-disc list-outside pl-4 space-y-0.5 mt-1 text-[11px] text-slate-700 leading-snug">
+                    <ul className="space-y-0.5 mt-1 text-[11px] text-slate-700 leading-snug">
                       {proj.bullets.map((b, bIdx) => (
-                        <li key={bIdx}>{b}</li>
+                        <li key={bIdx} className="flex items-start gap-1.5">
+                          <span className="shrink-0 text-slate-400 font-bold select-none">•</span>
+                          <span className="flex-1">{b}</span>
+                        </li>
                       ))}
                     </ul>
                   ) : proj.description ? (
@@ -435,9 +441,12 @@ export default function ResumeCanvas({
                   </div>
 
                   {Array.isArray(exp.bullets) && exp.bullets.length > 0 && (
-                    <ul className="list-disc list-outside pl-4 space-y-1 text-xs text-slate-700 leading-relaxed mt-1">
+                    <ul className="space-y-1 text-xs text-slate-700 leading-relaxed mt-1">
                       {exp.bullets.map((b, bIdx) => (
-                        <li key={bIdx} className="pl-0.5">{b}</li>
+                        <li key={bIdx} className="flex items-start gap-1.5">
+                          <span className="shrink-0 text-slate-400 font-bold select-none">•</span>
+                          <span className="flex-1">{b}</span>
+                        </li>
                       ))}
                     </ul>
                   )}
@@ -461,9 +470,12 @@ export default function ResumeCanvas({
                   </div>
                   {proj.tech && <span className="text-[10px] font-mono text-slate-500 block mt-0.5">{proj.tech}</span>}
                   {Array.isArray(proj.bullets) && proj.bullets.length > 0 ? (
-                    <ul className="list-disc list-outside pl-3.5 space-y-0.5 mt-1 text-[11px] text-slate-600 leading-snug">
+                    <ul className="space-y-0.5 mt-1 text-[11px] text-slate-600 leading-snug">
                       {proj.bullets.map((b, bIdx) => (
-                        <li key={bIdx}>{b}</li>
+                        <li key={bIdx} className="flex items-start gap-1.5">
+                          <span className="shrink-0 text-slate-400 font-bold select-none">•</span>
+                          <span className="flex-1">{b}</span>
+                        </li>
                       ))}
                     </ul>
                   ) : proj.description ? (
@@ -572,9 +584,12 @@ export default function ResumeCanvas({
                   </div>
 
                   {Array.isArray(exp.bullets) && exp.bullets.length > 0 && (
-                    <ul className="list-disc list-outside pl-4 space-y-0.5 text-[11px] text-slate-700 leading-snug mt-0.5">
+                    <ul className="space-y-0.5 text-[11px] text-slate-700 leading-snug mt-0.5">
                       {exp.bullets.map((b, bIdx) => (
-                        <li key={bIdx}>{b}</li>
+                        <li key={bIdx} className="flex items-start gap-1.5">
+                          <span className="shrink-0 text-slate-400 font-bold select-none">•</span>
+                          <span className="flex-1">{b}</span>
+                        </li>
                       ))}
                     </ul>
                   )}
@@ -1067,7 +1082,7 @@ export default function ResumeCanvas({
                     {exp.location && <span className="text-[10px] text-slate-400 block">{exp.location}</span>}
                   </div>
                   <div className="flex-1 pl-4 border-l-2 relative pb-1" style={{ borderColor: `${activeAccent}44` }}>
-                    <span className="w-2.5 h-2.5 rounded-full absolute -left-[6px] top-1 border-2 border-white" style={{ backgroundColor: activeAccent }} />
+                    <span className="w-2.5 h-2.5 rounded-full absolute -left-[6px] top-[6px] border-2 border-white" style={{ backgroundColor: activeAccent }} />
                     <div className="text-xs font-bold text-slate-900">
                       {exp.role} <span className="font-semibold text-slate-600">@ {exp.company}</span>
                     </div>
@@ -1616,46 +1631,46 @@ export default function ResumeCanvas({
             {header.title}
           </p>
         )}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2 text-xs text-slate-600 font-medium">
+        <div className="flex flex-wrap items-start gap-x-4 gap-y-1.5 mt-2 text-xs leading-snug text-slate-600 font-medium">
           {contact.email && (
-            <span className="flex items-center gap-1">
-              <Mail className="w-3.5 h-3.5 text-slate-400" />
+            <span className="inline-flex items-start gap-1.5">
+              <Mail className="w-3 h-3 text-slate-400 shrink-0 mt-[2.5px]" />
               <span>{contact.email}</span>
             </span>
           )}
           {contact.phone && (
-            <span className="flex items-center gap-1">
-              <Phone className="w-3.5 h-3.5 text-slate-400" />
+            <span className="inline-flex items-start gap-1.5">
+              <Phone className="w-3 h-3 text-slate-400 shrink-0 mt-[2.5px]" />
               <span>{contact.phone}</span>
             </span>
           )}
           {contact.location && (
-            <span className="flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-slate-400" />
+            <span className="inline-flex items-start gap-1.5">
+              <MapPin className="w-3 h-3 text-slate-400 shrink-0 mt-[2.5px]" />
               <span>{contact.location}</span>
             </span>
           )}
           {contact.linkedin && (
-            <span className="flex items-center gap-1">
-              <Globe className="w-3.5 h-3.5 text-slate-400" />
+            <span className="inline-flex items-start gap-1.5">
+              <Globe className="w-3 h-3 text-slate-400 shrink-0 mt-[2.5px]" />
               <a href={contact.linkedin} target="_blank" rel="noreferrer" className="text-slate-600 hover:text-blue-600 hover:underline">
-                {contact.linkedin.replace(/^https?:\/\/(www\.)?linkedin\.com\/in\//i, 'in/')}
+                {contact.linkedin.replace(/^https?:\/\/(www\.|[a-z]{2}\.)?linkedin\.com\/in\//i, 'in/').replace(/\/+$/, '')}
               </a>
             </span>
           )}
-          {contact.github && (
-            <span className="flex items-center gap-1">
-              <Code className="w-3.5 h-3.5 text-slate-400" />
+          {contact.github && contact.github.replace(/^https?:\/\/(www\.)?github\.com\/?/i, '').replace(/\/+$/, '') && (
+            <span className="inline-flex items-start gap-1.5">
+              <Code className="w-3 h-3 text-slate-400 shrink-0 mt-[2.5px]" />
               <a href={contact.github} target="_blank" rel="noreferrer" className="text-slate-600 hover:text-blue-600 hover:underline">
-                {contact.github.replace(/^https?:\/\/(www\.)?github\.com\//i, 'github.com/')}
+                {`github.com/${contact.github.replace(/^https?:\/\/(www\.)?github\.com\/?/i, '').replace(/\/+$/, '')}`}
               </a>
             </span>
           )}
           {contact.portfolio && (
-            <span className="flex items-center gap-1">
-              <Globe className="w-3.5 h-3.5 text-slate-400" />
+            <span className="inline-flex items-start gap-1.5">
+              <Globe className="w-3 h-3 text-slate-400 shrink-0 mt-[2.5px]" />
               <a href={contact.portfolio} target="_blank" rel="noreferrer" className="text-slate-600 hover:text-blue-600 hover:underline">
-                {contact.portfolio.replace(/^https?:\/\//i, '')}
+                {contact.portfolio.replace(/^https?:\/\//i, '').replace(/\/+$/, '')}
               </a>
             </span>
           )}
@@ -1790,11 +1805,14 @@ export default function ResumeCanvas({
                 </div>
                 {proj.tech && <span className="text-[10px] font-mono block mt-0.5" style={{ color: activeAccent }}>{proj.tech}</span>}
                 {Array.isArray(proj.bullets) && proj.bullets.length > 0 ? (
-                  <ul className="list-disc list-outside pl-3.5 space-y-0.5 mt-1 text-[11px] text-slate-600 leading-snug">
-                    {proj.bullets.map((b, bIdx) => (
-                      <li key={bIdx}>{b}</li>
-                    ))}
-                  </ul>
+                  <ul className="space-y-0.5 mt-1 text-[11px] text-slate-600 leading-snug">
+                      {proj.bullets.map((b, bIdx) => (
+                        <li key={bIdx} className="flex items-start gap-1.5">
+                          <span className="shrink-0 text-slate-400 font-bold select-none">•</span>
+                          <span className="flex-1">{b}</span>
+                        </li>
+                      ))}
+                    </ul>
                 ) : proj.description ? (
                   <p className="text-[11px] text-slate-600 mt-1 leading-snug">{proj.description}</p>
                 ) : null}
