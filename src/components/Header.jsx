@@ -1,9 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, PlusCircle, RotateCcw, RotateCw, Key, Check, X } from 'lucide-react';
+import { Sparkles, PlusCircle, RotateCcw, RotateCw, Key, Check, X, TrendingUp } from 'lucide-react';
 import { getUserGeminiKey, saveUserGeminiKey, hasActiveGeminiKey } from '../services/geminiService.js';
+import AtsScoreModal from './AtsScoreModal.jsx';
 
-export default function Header({ onNewResume, canUndo = false, canRedo = false, onUndo, onRedo, currentVersion = 1 }) {
+export default function Header({
+  onNewResume,
+  canUndo = false,
+  canRedo = false,
+  onUndo,
+  onRedo,
+  currentVersion = 1,
+  currentCv = null,
+  onLoadCvToStudio = null
+}) {
   const [showKeyModal, setShowKeyModal] = useState(false);
+  const [showAtsModal, setShowAtsModal] = useState(false);
   const [inputKey, setInputKey] = useState('');
   const [isKeySaved, setIsKeySaved] = useState(false);
   const [hasKey, setHasKey] = useState(false);
@@ -68,6 +79,21 @@ export default function Header({ onNewResume, canUndo = false, canRedo = false, 
 
         {/* Actions */}
         <div className="flex items-center gap-2">
+          {/* Blinking ATS Score Checker CTA */}
+          <button
+            type="button"
+            onClick={() => setShowAtsModal(true)}
+            className="relative inline-flex items-center gap-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm shadow-emerald-500/25 transition cursor-pointer"
+            title="Upload your CV to check instant ATS Score"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-90"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-300"></span>
+            </span>
+            <TrendingUp className="w-3.5 h-3.5" />
+            <span className="animate-pulse">Check Your CV ATS Score</span>
+          </button>
+
           {/* Mobile AI Key button */}
           <button
             type="button"
@@ -203,6 +229,13 @@ export default function Header({ onNewResume, canUndo = false, canRedo = false, 
           </div>
         </div>
       )}
+
+      <AtsScoreModal
+        isOpen={showAtsModal}
+        onClose={() => setShowAtsModal(false)}
+        currentCv={currentCv}
+        onLoadCvToStudio={onLoadCvToStudio}
+      />
     </>
   );
 }

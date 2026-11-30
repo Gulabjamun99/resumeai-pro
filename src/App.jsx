@@ -184,6 +184,11 @@ export default function App() {
           onUndo={handleUndo}
           onRedo={handleRedo}
           currentVersion={historyIndex + 1}
+          currentCv={cvData}
+          onLoadCvToStudio={(parsedCv, label) => {
+            handleUpdateCv(parsedCv, `Imported from ATS Checker (${label || 'CV'})`);
+            setView('studio');
+          }}
         />
         <main className="flex-1 flex flex-col overflow-hidden">
           <InteractiveLiveStudio
@@ -203,7 +208,24 @@ export default function App() {
   // Otherwise, render Modern Light Landing Screen with 3 Personas
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 text-slate-900 font-sans flex flex-col">
-      <Header onNewResume={null} />
+      <Header
+        onNewResume={null}
+        onLoadCvToStudio={(parsedCv, label) => {
+          const normalized = normalizeCvSchema(parsedCv);
+          setCvData(normalized);
+          setVersionHistory([
+            {
+              version: 1,
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              note: `Imported from ATS Checker (${label || 'CV'})`,
+              data: JSON.parse(JSON.stringify(normalized))
+            }
+          ]);
+          setHistoryIndex(0);
+          setActivePersona('upload');
+          setView('studio');
+        }}
+      />
 
       <main className="flex-1 max-w-5xl mx-auto px-4 py-8 sm:py-12 w-full flex flex-col items-center justify-center">
         {/* Hero Title */}

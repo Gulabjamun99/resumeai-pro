@@ -193,4 +193,20 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     await expect(page.locator('button:has-text("Tailor Resume for 95%+ ATS Match")')).toBeVisible();
   });
 
+  test('Header Blinking ATS Score Checker & 6-Pillar Audit Modal', async ({ page }) => {
+    const atsBtn = page.locator('header button:has-text("Check Your CV ATS Score")');
+    await expect(atsBtn).toBeVisible();
+    await atsBtn.click();
+
+    await expect(page.locator('text=AI ATS Score & Audit')).toBeVisible();
+    const modalFileInput = page.locator('div.fixed input[type="file"]');
+    await modalFileInput.setInputFiles('tests/fixtures/e2e_test_candidate.txt');
+
+    await expect(page.locator('text=/Grade [A-D][+]?/')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('text=Contact & Links')).toBeVisible();
+    await expect(page.locator('text=Impact & Metrics')).toBeVisible();
+    await expect(page.locator('text=Action Verbs & Tone')).toBeVisible();
+    await expect(page.locator('button:has-text("Open in Studio & Fix with AI")')).toBeVisible();
+  });
+
 });
