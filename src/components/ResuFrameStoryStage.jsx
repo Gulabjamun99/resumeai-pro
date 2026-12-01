@@ -4,31 +4,35 @@ import { Clock, Lightbulb, Sparkles, CheckCircle2, Users, Share2 } from 'lucide-
 const SCENES = [
   {
     id: 'struggle',
-    pill: '1. Struggle',
+    label: 'Scene 1: Before ResuFrame',
     durationMs: 11000,
-    badge: '3+ Hours Wasted',
-    badgeColor: 'bg-rose-600'
+    badge: 'Before ResuFrame',
+    badgeColor: 'bg-rose-600',
+    caption: 'Hours lost fixing broken Word margins and ATS rejections'
   },
   {
     id: 'bike',
-    pill: '2. Friend on Bike',
+    label: 'Scene 2: Smart Switch',
     durationMs: 10000,
-    badge: 'Help Arrives!',
-    badgeColor: 'bg-amber-500'
+    badge: 'Smart Switch',
+    badgeColor: 'bg-amber-500',
+    caption: 'Switch to ResuFrame — structured, clean, and effortless'
   },
   {
     id: 'build',
-    pill: '3. 2-Min Build',
+    label: 'Scene 3: 96% ATS Ready',
     durationMs: 8000,
-    badge: '96% ATS Score ✓',
-    badgeColor: 'bg-blue-600'
+    badge: '96% ATS Ready ✓',
+    badgeColor: 'bg-blue-600',
+    caption: 'AI formats your CV for a 96% ATS match in under 2 minutes'
   },
   {
     id: 'share',
-    pill: '4. Share!',
+    label: 'Scene 4: 2-Min Export',
     durationMs: 9000,
-    badge: 'Spreading the Word',
-    badgeColor: 'bg-emerald-600'
+    badge: '2-Min Export',
+    badgeColor: 'bg-emerald-600',
+    caption: 'Export crisp PDF & Word — ready to apply and recommend'
   }
 ];
 
@@ -228,27 +232,6 @@ export default function ResuFrameStoryStage() {
 
   const current = SCENES[sceneIdx];
 
-  const dynamicCaption =
-    sceneIdx === 0
-      ? beat === 0
-        ? 'Searching everywhere, struggling for hours with broken resume layouts...'
-        : beat === 1
-        ? 'Text keeps overflowing to 3 pages — ATS keeps rejecting the format!'
-        : 'Exhausted and worried before tomorrow’s big interview...'
-      : sceneIdx === 1
-      ? beat === 0
-        ? 'A friend rides up on his bike and spots him stressed out...'
-        : beat === 1
-        ? 'He hops off the bike: "Hey! Why so worried about your resume?"'
-        : 'Friend shows ResuFrame: "Relax — build a clean ATS CV in 2 minutes!"'
-      : sceneIdx === 2
-      ? beat === 0
-        ? 'He opens ResuFrame — AI formats sections, bullets & A4 fit automatically...'
-        : 'Done in under 2 minutes! 96% ATS Score & crisp PDF/Word ready.'
-      : beat === 0
-      ? 'Overjoyed, he rushes over to show his friends...'
-      : 'Everyone celebrates: "I built my CV in 2 mins on ResuFrame too!"';
-
   return (
     <div className="relative bg-white/95 backdrop-blur border border-indigo-200/80 rounded-3xl p-4 sm:p-5 shadow-2xl shadow-indigo-200/40 overflow-hidden">
       <style>{`
@@ -282,29 +265,29 @@ export default function ResuFrameStoryStage() {
         }
       `}</style>
 
-      {/* Top Window Controls + Scene Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+      {/* Clean SaaS Top Bar — Minimal Dots instead of Storyboard Pills */}
+      <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
           <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-          <span className="ml-1.5 text-[11px] font-bold text-slate-500">2-Min Story</span>
+          <span className="ml-1.5 text-[11px] font-bold text-slate-600">ResuFrame in Action</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex items-center gap-1.5">
           {SCENES.map((s, idx) => (
             <button
               key={s.id}
               type="button"
+              aria-label={s.label}
+              title={s.label}
               onClick={() => setSceneIdx(idx)}
-              className={`px-2 py-1 rounded-full text-[10px] font-bold transition cursor-pointer ${
+              className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                 sceneIdx === idx
-                  ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-2xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-indigo-50'
+                  ? 'w-6 bg-gradient-to-r from-blue-600 to-purple-600'
+                  : 'w-2 bg-slate-200 hover:bg-indigo-300'
               }`}
-            >
-              {s.pill}
-            </button>
+            />
           ))}
         </div>
       </div>
@@ -451,7 +434,7 @@ export default function ResuFrameStoryStage() {
 
         {/* Story Caption + Smooth Scene Progress Bar */}
         <div className="mt-2 pt-2 border-t border-slate-200/70 space-y-1.5">
-          <p className="text-[11px] font-semibold text-slate-700 text-center">{dynamicCaption}</p>
+          <p className="text-[11px] font-semibold text-slate-600 text-center">{current.caption}</p>
           <div className="w-full h-1 bg-slate-200/70 rounded-full overflow-hidden">
             <div
               key={sceneIdx}

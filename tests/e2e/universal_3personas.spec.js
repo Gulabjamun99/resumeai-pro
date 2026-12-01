@@ -11,7 +11,8 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
   test('Persona Navigation & Landing Screen Verification', async ({ page }) => {
     await expect(page).toHaveTitle(/ResuFrame/i);
     await expect(page.locator('header img[alt*="ResuFrame"]')).toBeVisible();
-    await expect(page.locator('button:has-text("1. Struggle")')).toBeVisible();
+    await expect(page.locator('text=ResuFrame in Action')).toBeVisible();
+    await expect(page.locator('button[aria-label*="Scene 1"]')).toBeVisible();
     
     // Check 3 Persona Tabs
     await expect(page.locator('button:has-text("1. Upload Existing CV")')).toBeVisible();
