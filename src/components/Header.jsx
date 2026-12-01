@@ -93,13 +93,6 @@ export default function Header({
           </button>
           <button
             type="button"
-            onClick={() => navigateToSection('pricing')}
-            className="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
-          >
-            Pricing
-          </button>
-          <button
-            type="button"
             onClick={() => setSiteModalTab('contact')}
             className="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
           >
