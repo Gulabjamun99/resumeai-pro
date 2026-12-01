@@ -36,6 +36,69 @@ const QUICK_PROMPTS = [
 ];
 
 /**
+ * Real Scaled Live Miniature of ResumeCanvas inside each Template Tile Card.
+ * Lets users see the exact final design (with their own CV data) before clicking!
+ */
+function LiveMiniTemplatePreview({ resume, tpl, accentColor, fontFamily }) {
+  const boxRef = useRef(null);
+  const [scale, setScale] = useState(0.22);
+
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return undefined;
+    const updateScale = () => {
+      if (el.clientWidth > 0) {
+        setScale(el.clientWidth / 794);
+      }
+    };
+    updateScale();
+    const ro = new ResizeObserver(updateScale);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const hasContent = Boolean(
+    resume?.header?.name && resume.header.name !== 'Candidate Name'
+  ) || (resume?.experiences?.length || 0) > 0 || (resume?.projects?.length || 0) > 0;
+
+  const previewCv = hasContent
+    ? resume
+    : {
+        header: { name: 'Alex Morgan', title: 'Software Engineer', summary: 'Results-driven engineer building scalable web applications and cloud APIs.' },
+        contact: { email: 'alex@example.com', phone: '+91 98765 43210', location: 'Bengaluru, IN' },
+        skills: ['React', 'TypeScript', 'Node.js', 'SQL', 'AWS', 'Docker'],
+        experiences: [
+          { role: 'Software Engineer', company: 'Apex Tech', period: '2022 – Present', bullets: ['Improved API throughput by 40% across core microservices.'] }
+        ],
+        education: [{ degree: 'B.Tech Computer Science', institution: 'NIT Institute', year: '2022' }],
+        projects: [{ title: 'Cloud Analytics Hub', tech: 'React, Node.js', bullets: ['Built real-time metrics dashboard for 50k+ users.'] }]
+      };
+
+  return (
+    <div
+      ref={boxRef}
+      className="w-full aspect-[210/250] rounded-xl border border-slate-200 bg-white overflow-hidden relative pointer-events-none select-none shadow-2xs"
+    >
+      <div
+        style={{
+          width: '794px',
+          transform: `scale(${scale})`,
+          transformOrigin: 'top left'
+        }}
+      >
+        <ResumeCanvas
+          id={`mini-tpl-${tpl.id}`}
+          resume={previewCv}
+          templateId={tpl.id}
+          accentColor={accentColor}
+          fontFamily={fontFamily}
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
  * Visual Template Thumbnail Component
  * Renders an exact miniature SVG/CSS blueprint pattern of the template layout.
  */
@@ -899,7 +962,7 @@ export default function InteractiveLiveStudio({
                   No templates matched your search. Clear the search query to view all templates.
                 </div>
               ) : templateViewMode === 'tile' ? (
-                /* 1. TILE GRID VIEW (Miniature Wireframes) */
+                /* 1. LIVE MINIATURE TILE GRID VIEW (Real Scaled ResumeCanvas Preview) */
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {filteredTemplates.map((tpl) => {
                     const isSelected = selectedTemplate === tpl.id;
@@ -908,15 +971,21 @@ export default function InteractiveLiveStudio({
                         key={tpl.id}
                         type="button"
                         onClick={() => handleUpdateStyle(tpl.id, tpl.accentColor || selectedAccent, tpl.fontFamily || selectedFont)}
-                        className={`group p-3 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between gap-2.5 relative ${
+                        style={{ contentVisibility: 'auto', containIntrinsicSize: '180px 245px' }}
+                        className={`group p-2.5 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between gap-2 relative ${
                           isSelected
                             ? 'border-blue-600 bg-blue-50/50 shadow-sm ring-2 ring-blue-600'
-                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                            : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-xs'
                         }`}
                       >
-                        {/* Mini Blueprint Pattern */}
+                        {/* Real Scaled Template Preview */}
                         <div className="relative w-full">
-                          <TemplateThumbnail tpl={tpl} isSelected={isSelected} accentColor={tpl.accentColor || selectedAccent} />
+                          <LiveMiniTemplatePreview
+                            resume={resume}
+                            tpl={tpl}
+                            accentColor={tpl.accentColor || selectedAccent}
+                            fontFamily={tpl.fontFamily || selectedFont}
+                          />
                           {isSelected && (
                             <span className="absolute top-2 right-2 bg-blue-600 text-white p-1 rounded-full shadow-sm">
                               <Check className="w-3 h-3" />
