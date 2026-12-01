@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import Header from './components/Header.jsx';
 import InteractiveLiveStudio from './components/InteractiveLiveStudio.jsx';
 import FresherWizardModal from './components/FresherWizardModal.jsx';
+import ResuFrameStoryStage from './components/ResuFrameStoryStage.jsx';
 import { parseDocumentFile } from './services/documentParser.js';
 import { createEmptyCv, normalizeCvSchema } from './utils/cvNormalizer.js';
 import { 
@@ -453,99 +454,9 @@ export default function App() {
               </div>
             </div>
 
-            {/* Right Interactive Auto-Playing Resume Showcase */}
+            {/* Right ZooZoo-Style 4-Scene Animated Story Stage */}
             <div className="lg:col-span-6">
-              <div className="relative bg-white/90 backdrop-blur border border-rose-200/80 rounded-3xl p-4 sm:p-5 shadow-2xl shadow-rose-200/40">
-                {/* Top Window Controls + Slide Switcher */}
-                <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-rose-100">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                    <span className="ml-2 text-[11px] font-bold text-slate-500">Live Preview</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    {HERO_SHOWCASE_SLIDES.map((s, idx) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => setHeroSlide(idx)}
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition cursor-pointer ${
-                          heroSlide === idx
-                            ? 'bg-rose-600 text-white shadow-2xs'
-                            : 'bg-rose-50 text-slate-600 hover:bg-rose-100'
-                        }`}
-                      >
-                        {s.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Live Animated A4 Card Preview */}
-                <div className="relative bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm min-h-[260px] transition-all duration-500">
-                  {/* Floating Live Score Badge */}
-                  <div className="absolute -top-3 right-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white text-[10.5px] font-bold shadow-md">
-                    <TrendingUp className="w-3 h-3" />
-                    <span>{activeShowcase.badge}</span>
-                  </div>
-
-                  {activeShowcase.layout === 'two-col' ? (
-                    <div className="grid grid-cols-12 gap-3 text-left">
-                      <div className="col-span-4 bg-slate-900 text-white rounded-xl p-3 space-y-2">
-                        <div className="font-black text-xs leading-tight">{activeShowcase.name}</div>
-                        <div className="text-[10px] text-blue-300 font-semibold">{activeShowcase.role}</div>
-                        <div className="pt-2 border-t border-slate-700">
-                          <div className="text-[9px] uppercase tracking-wider text-slate-400 font-bold mb-1">Skills</div>
-                          <div className="flex flex-wrap gap-1">
-                            {activeShowcase.skills.map((sk) => (
-                              <span key={sk} className="text-[9px] bg-slate-800 px-1.5 py-0.5 rounded text-slate-200">{sk}</span>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-span-8 space-y-2.5 py-1">
-                        <div>
-                          <div className="text-[9.5px] font-bold uppercase tracking-wider text-blue-700 mb-0.5">Profile</div>
-                          <p className="text-[10.5px] text-slate-600 leading-snug">{activeShowcase.summary}</p>
-                        </div>
-                        <div>
-                          <div className="text-[9.5px] font-bold uppercase tracking-wider text-blue-700 mb-1">Impact Highlights</div>
-                          <ul className="space-y-1 text-[10.5px] text-slate-700 list-disc pl-3.5">
-                            {activeShowcase.bullets.map((b, i) => <li key={i}>{b}</li>)}
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="text-left space-y-2.5">
-                      <div className="pb-2 border-b-2" style={{ borderColor: activeShowcase.accent }}>
-                        <div className="font-black text-base text-slate-900">{activeShowcase.name}</div>
-                        <div className="text-xs font-bold" style={{ color: activeShowcase.accent }}>{activeShowcase.role}</div>
-                      </div>
-                      <p className="text-[11px] text-slate-600 leading-relaxed">{activeShowcase.summary}</p>
-                      <div>
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-800 mb-1">Key Achievements</div>
-                        <ul className="space-y-1 text-[11px] text-slate-700 list-disc pl-4">
-                          {activeShowcase.bullets.map((b, i) => <li key={i}>{b}</li>)}
-                        </ul>
-                      </div>
-                      <div className="pt-1 flex flex-wrap gap-1.5">
-                        {activeShowcase.skills.map((sk) => (
-                          <span key={sk} className="text-[10px] font-semibold bg-rose-50/70 border border-rose-200/80 text-slate-700 px-2 py-0.5 rounded-md">
-                            {sk}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="mt-3 flex items-center justify-between text-[11px] text-slate-500 px-1">
-                  <span>Auto-previewing 3 of 75+ templates</span>
-                  <span className="font-semibold text-rose-600">PDF &amp; Word Ready</span>
-                </div>
-              </div>
+              <ResuFrameStoryStage />
             </div>
           </div>
         </section>
@@ -878,8 +789,8 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="border-t border-rose-200/40 bg-white/50 backdrop-blur-xs py-5 px-4 text-center text-xs text-slate-500">
-        ResumeAI Pro Studio • Crafted for ATS Compatibility &amp; Instant PDF / Word Export
+      <footer className="border-t border-indigo-200/40 bg-white/50 backdrop-blur-xs py-5 px-4 text-center text-xs text-slate-600">
+        <span className="font-bold text-slate-900">ResuFrame</span> • Build Your Career. Frame Your Future.
       </footer>
 
       {/* Fresher 1-Page Guided Wizard Modal */}

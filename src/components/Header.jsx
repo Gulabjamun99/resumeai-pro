@@ -45,22 +45,13 @@ export default function Header({
   return (
     <>
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between shadow-2xs">
-        {/* Brand */}
+        {/* Brand: ResuFrame Logo & Tagline */}
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shadow-blue-500/20">
-            <Sparkles className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-extrabold text-base tracking-tight text-slate-900">ResumeAI</span>
-              <span className="text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200/70 px-2 py-0.5 rounded-full">
-                Pro Studio
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 hidden sm:block">
-              Universal AI Resume Architect & Live Studio
-            </p>
-          </div>
+          <img
+            src="/resuframe-logo.jpg"
+            alt="ResuFrame — Build Your Career. Frame Your Future."
+            className="h-9 sm:h-11 w-auto object-contain rounded-lg"
+          />
         </div>
 
         {/* Actions */}
