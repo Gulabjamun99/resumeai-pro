@@ -121,8 +121,9 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     expect(canvasText).toContain('AWS Cloud Practitioner');
     expect(canvasText).toContain('Smart India Hackathon Finalist');
 
-    // Toggle Key Projects With Box -> Without Box in Templates & Styles tab
+    // Toggle Key Projects With Box -> Without Box in Templates & Styles -> Colors & Cards tab
     await page.click('button:has-text("Templates & Styles")');
+    await page.click('button:has-text("Colors & Cards")');
     const boxToggle = page.locator('label:has-text("Key Projects in Boxed Cards") input[type="checkbox"]');
     await expect(boxToggle).toBeChecked();
     await boxToggle.uncheck();

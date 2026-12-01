@@ -275,6 +275,7 @@ export default function InteractiveLiveStudio({
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [templateSearchQuery, setTemplateSearchQuery] = useState('');
   const [templateViewMode, setTemplateViewMode] = useState('tile'); // 'tile' | 'list'
+  const [designSubTab, setDesignSubTab] = useState('layouts'); // 'layouts' | 'colors' | 'fonts'
 
   const [chatMessages, setChatMessages] = useState([
     {
@@ -604,8 +605,8 @@ export default function InteractiveLiveStudio({
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900 leading-tight">Interactive Live Studio</h2>
-              <span className="text-[11px] text-slate-500 font-medium">ChatGPT / Gemini Style Real-Time Refiner</span>
+              <h2 className="text-sm font-bold text-slate-900 leading-tight">ResuFrame Studio</h2>
+              <span className="text-[11px] text-slate-500 font-medium">Real-Time AI Resume Editor</span>
             </div>
           </div>
 
@@ -761,10 +762,48 @@ export default function InteractiveLiveStudio({
           </div>
         )}
 
-        {/* TAB 2: TEMPLATES & STYLING (75 ATS TEMPLATES WITH TILE VIEW) */}
+        {/* TAB 2: TEMPLATES & STYLING (Clean 3-Subtab Workspace) */}
         {activeTab === 'templates' && (
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
-            
+          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+            {/* Clean Segmented Sub-Tabs: Layouts vs Colors & Cards vs Fonts */}
+            <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200/80">
+              <button
+                type="button"
+                onClick={() => setDesignSubTab('layouts')}
+                className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                  designSubTab === 'layouts'
+                    ? 'bg-white text-blue-700 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Templates ({TEMPLATES.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setDesignSubTab('colors')}
+                className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                  designSubTab === 'colors'
+                    ? 'bg-white text-blue-700 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Colors &amp; Cards
+              </button>
+              <button
+                type="button"
+                onClick={() => setDesignSubTab('fonts')}
+                className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                  designSubTab === 'fonts'
+                    ? 'bg-white text-blue-700 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Fonts ({RESUME_FONTS.length})
+              </button>
+            </div>
+
+            {designSubTab === 'layouts' && (
+            <>
             {/* Header: Title + View Mode Toggle */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
@@ -773,7 +812,7 @@ export default function InteractiveLiveStudio({
                     <Layers className="w-3.5 h-3.5 text-blue-600" />
                     <span>Choose ATS Template ({TEMPLATES.length})</span>
                   </h4>
-                  <p className="text-[11px] text-slate-500">Pick from 75 latest designs • 100% Data Preserved</p>
+                  <p className="text-[11px] text-slate-500">Click any layout to preview instantly</p>
                 </div>
 
                 {/* Grid / List Mode Toggle */}
@@ -885,7 +924,7 @@ export default function InteractiveLiveStudio({
                           )}
                         </div>
 
-                        {/* Template Details */}
+                        {/* Template Details (Clean Title + Badge only, no paragraph clutter) */}
                         <div className="w-full">
                           <div className="flex items-center justify-between gap-1.5">
                             <span className="text-xs font-bold text-slate-900 line-clamp-1">{tpl.name}</span>
@@ -895,9 +934,6 @@ export default function InteractiveLiveStudio({
                               {tpl.badge}
                             </span>
                           </div>
-                          <p className="text-[10.5px] text-slate-500 mt-1 line-clamp-2 leading-snug">
-                            {tpl.description}
-                          </p>
                         </div>
                       </button>
                     );
@@ -948,7 +984,11 @@ export default function InteractiveLiveStudio({
                 </div>
               )}
             </div>
+            </>
+            )}
 
+            {designSubTab === 'colors' && (
+            <div className="space-y-4">
             {/* 1. Accent / Heading Color Palette + Custom Picker */}
             <div className="space-y-2.5 p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80">
               <div className="flex items-center justify-between">
@@ -1141,14 +1181,16 @@ export default function InteractiveLiveStudio({
                 </div>
               </label>
             </div>
+            </div>
+            )}
 
-            {/* 4. 19 Professional Resume Fonts */}
+            {designSubTab === 'fonts' && (
             <div>
               <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2.5 flex items-center justify-between">
                 <span>Resume Font Style ({RESUME_FONTS.length})</span>
                 <span className="text-[10px] font-normal text-slate-500 normal-case">ATS-Readable Typefaces</span>
               </h4>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-56 overflow-y-auto pr-1">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pr-1">
                 {RESUME_FONTS.map(f => (
                   <button
                     key={f.id}
@@ -1167,17 +1209,7 @@ export default function InteractiveLiveStudio({
                 ))}
               </div>
             </div>
-
-            {/* Page Budget Guarantee */}
-            <div className="p-4 bg-emerald-50/80 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <div>
-                <span className="font-bold block">Strict Max 1–2 Page Guarantee Across All 75 Templates</span>
-                <span className="text-[11px] text-emerald-700 leading-tight">
-                  Every layout is calibrated to standard A4 proportions (210mm x 297mm), preserving 100% of your data within 1–2 pages across template switches.
-                </span>
-              </div>
-            </div>
+            )}
           </div>
         )}
 

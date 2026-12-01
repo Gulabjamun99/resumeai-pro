@@ -75,8 +75,9 @@ export default function Header({
           />
         </button>
 
-        {/* Clean Website Navigation */}
-        <nav className="hidden lg:flex items-center gap-1 text-xs font-semibold text-slate-600">
+        {/* Clean Website Navigation (Hidden inside Studio for distraction-free editing) */}
+        {!onNewResume && (
+          <nav className="hidden lg:flex items-center gap-1 text-xs font-semibold text-slate-600">
           <button
             type="button"
             onClick={() => navigateToSection('top')}
@@ -106,6 +107,7 @@ export default function Header({
             Terms &amp; Privacy
           </button>
         </nav>
+        )}
 
         {/* Actions */}
         <div className="flex items-center gap-2">

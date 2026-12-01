@@ -42,14 +42,16 @@ test.describe('Auto-Fit 1/2-Page Engine, Multicolor/Fonts & Vector PDF', () => {
 
     // Open Templates & Styles tab and verify 19 fonts + Text/Box/Column Colors
     await page.click('button:has-text("Templates & Styles")');
+    await page.click('button:has-text("Modern Two-Column Pro")');
+    await page.click('button:has-text("Colors & Cards")');
     await expect(page.locator('text=Accent & Heading Color')).toBeVisible();
     await expect(page.locator('text=Text Colors (Name & Body)')).toBeVisible();
     await expect(page.locator('text=Column & Box Colors')).toBeVisible();
     await expect(page.locator('button:has-text("Same Color Both")')).toBeVisible();
+    await page.click('button:has-text("Fonts (19)")');
     await expect(page.locator('text=Resume Font Style (19)')).toBeVisible();
 
-    // Select a two-column template + Merriweather font
-    await page.click('button:has-text("Modern Two-Column Pro")');
+    // Select Merriweather font
     await page.click('button:has-text("Merriweather")');
     await expect(page.locator('#resume-document')).toHaveClass(/font-serif/);
 
