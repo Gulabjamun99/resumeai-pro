@@ -5,37 +5,33 @@ const SCENES = [
   {
     id: 'struggle',
     pill: '1. Struggle',
-    badge: '2+ Hours Wasted',
-    badgeColor: 'bg-rose-600',
-    caption: 'Wandering around struggling with messy formatting and wasted hours...'
+    durationMs: 11000,
+    badge: '3+ Hours Wasted',
+    badgeColor: 'bg-rose-600'
   },
   {
-    id: 'discovery',
-    pill: '2. Discovery',
-    badge: 'Friend Tip!',
-    badgeColor: 'bg-amber-500',
-    caption: 'A friend recommends ResuFrame — "Build yours in just 2 minutes!"'
+    id: 'bike',
+    pill: '2. Friend on Bike',
+    durationMs: 10000,
+    badge: 'Help Arrives!',
+    badgeColor: 'bg-amber-500'
   },
   {
     id: 'build',
     pill: '3. 2-Min Build',
+    durationMs: 8000,
     badge: '96% ATS Score ✓',
-    badgeColor: 'bg-blue-600',
-    caption: 'One smart workflow — crisp, ATS-ready CV generated in under 2 minutes!'
+    badgeColor: 'bg-blue-600'
   },
   {
     id: 'share',
     pill: '4. Share!',
-    badge: 'Happy & Sharing',
-    badgeColor: 'bg-emerald-600',
-    caption: 'Proudly sharing with friends: "I built my resume in 2 mins on ResuFrame!"'
+    durationMs: 9000,
+    badge: 'Spreading the Word',
+    badgeColor: 'bg-emerald-600'
   }
 ];
 
-/**
- * Cute 3D-shaded ZooZoo-inspired SVG character with radial body shading,
- * expressive eyes, and configurable pose/mood.
- */
 function ZooCharacter({ mood = 'neutral', scale = 1, className = '' }) {
   return (
     <svg
@@ -45,19 +41,18 @@ function ZooCharacter({ mood = 'neutral', scale = 1, className = '' }) {
       fill="none"
     >
       <defs>
-        <radialGradient id="zooBody" cx="38%" cy="30%" r="70%">
+        <radialGradient id="zooBodyGrad" cx="38%" cy="30%" r="70%">
           <stop offset="0%" stopColor="#FFFFFF" />
           <stop offset="65%" stopColor="#F1F5F9" />
           <stop offset="100%" stopColor="#CBD5E1" />
         </radialGradient>
-        <radialGradient id="zooShadow" cx="50%" cy="50%" r="50%">
+        <radialGradient id="zooGroundShadow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#64748B" stopOpacity="0.28" />
           <stop offset="100%" stopColor="#64748B" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      {/* Ground shadow */}
-      <ellipse cx="55" cy="132" rx="28" ry="6" fill="url(#zooShadow)" />
+      <ellipse cx="55" cy="132" rx="28" ry="6" fill="url(#zooGroundShadow)" />
 
       {/* Legs */}
       <path d="M43 102 L40 126" stroke="#CBD5E1" strokeWidth="9" strokeLinecap="round" />
@@ -75,10 +70,10 @@ function ZooCharacter({ mood = 'neutral', scale = 1, className = '' }) {
         </>
       ) : mood === 'stressed' ? (
         <>
-          <path d="M32 78 Q16 74 20 56" stroke="#CBD5E1" strokeWidth="8" strokeLinecap="round" />
-          <path d="M32 78 Q16 74 20 56" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" />
-          <path d="M78 78 Q94 74 90 56" stroke="#CBD5E1" strokeWidth="8" strokeLinecap="round" />
-          <path d="M78 78 Q94 74 90 56" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" />
+          <path d="M32 78 Q16 70 22 50" stroke="#CBD5E1" strokeWidth="8" strokeLinecap="round" />
+          <path d="M32 78 Q16 70 22 50" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" />
+          <path d="M78 78 Q94 70 88 50" stroke="#CBD5E1" strokeWidth="8" strokeLinecap="round" />
+          <path d="M78 78 Q94 70 88 50" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" />
         </>
       ) : (
         <>
@@ -89,11 +84,9 @@ function ZooCharacter({ mood = 'neutral', scale = 1, className = '' }) {
         </>
       )}
 
-      {/* Plump 3D Torso */}
-      <ellipse cx="55" cy="86" rx="25" ry="26" fill="url(#zooBody)" stroke="#CBD5E1" strokeWidth="1.5" />
-
-      {/* Big Expressive Round Head */}
-      <circle cx="55" cy="40" r="27" fill="url(#zooBody)" stroke="#CBD5E1" strokeWidth="1.5" />
+      {/* Body & Head */}
+      <ellipse cx="55" cy="86" rx="25" ry="26" fill="url(#zooBodyGrad)" stroke="#CBD5E1" strokeWidth="1.5" />
+      <circle cx="55" cy="40" r="27" fill="url(#zooBodyGrad)" stroke="#CBD5E1" strokeWidth="1.5" />
 
       {/* Eyes */}
       <ellipse cx="45" cy="38" rx="4.2" ry={mood === 'happy' ? '3.2' : '5'} fill="#0F172A" />
@@ -101,13 +94,12 @@ function ZooCharacter({ mood = 'neutral', scale = 1, className = '' }) {
       <circle cx="46.5" cy="36.2" r="1.4" fill="#FFFFFF" />
       <circle cx="66.5" cy="36.2" r="1.4" fill="#FFFFFF" />
 
-      {/* Expression */}
+      {/* Mood Details */}
       {mood === 'stressed' && (
         <>
           <path d="M39 29 L49 32" stroke="#64748B" strokeWidth="2.2" strokeLinecap="round" />
           <path d="M71 29 L61 32" stroke="#64748B" strokeWidth="2.2" strokeLinecap="round" />
           <path d="M47 51 Q55 46 63 51" stroke="#334155" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-          {/* Sweat drop */}
           <path d="M84 26 Q88 33 84 37 Q80 33 84 26 Z" fill="#38BDF8" />
         </>
       )}
@@ -129,35 +121,98 @@ function ZooCharacter({ mood = 'neutral', scale = 1, className = '' }) {
   );
 }
 
+/** Cute Stylized Scooter/Bike SVG for Scene 2 */
+function MiniBikeSvg({ className = '' }) {
+  return (
+    <svg viewBox="0 0 120 70" className={className} fill="none">
+      {/* Wheels */}
+      <circle cx="26" cy="52" r="13" fill="#1E293B" />
+      <circle cx="26" cy="52" r="6" fill="#CBD5E1" />
+      <circle cx="92" cy="52" r="13" fill="#1E293B" />
+      <circle cx="92" cy="52" r="6" fill="#CBD5E1" />
+      {/* Frame */}
+      <path d="M26 52 L48 34 L76 34 L92 52" stroke="#4F46E5" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M72 20 L84 20 L92 52" stroke="#6366F1" strokeWidth="5" strokeLinecap="round" />
+      {/* Seat */}
+      <rect x="38" y="27" width="22" height="7" rx="3.5" fill="#0F172A" />
+      {/* Headlight */}
+      <circle cx="88" cy="26" r="4.5" fill="#FDE047" />
+    </svg>
+  );
+}
+
 export default function ResuFrameStoryStage() {
   const [sceneIdx, setSceneIdx] = useState(0);
+  const [beat, setBeat] = useState(0); // Sub-step inside each scene for rich storytelling
 
+  // Auto-advance scenes according to each scene's durationMs (8s - 11s)
   useEffect(() => {
-    const timer = setInterval(() => {
+    setBeat(0);
+    const b1 = setTimeout(() => setBeat(1), 3300);
+    const b2 = setTimeout(() => setBeat(2), 6800);
+    const nextScene = setTimeout(() => {
       setSceneIdx((prev) => (prev + 1) % SCENES.length);
-    }, 3600);
-    return () => clearInterval(timer);
-  }, []);
+    }, SCENES[sceneIdx].durationMs);
+
+    return () => {
+      clearTimeout(b1);
+      clearTimeout(b2);
+      clearTimeout(nextScene);
+    };
+  }, [sceneIdx]);
 
   const current = SCENES[sceneIdx];
+
+  const dynamicCaption =
+    sceneIdx === 0
+      ? beat === 0
+        ? 'Searching everywhere, struggling for hours with broken resume layouts...'
+        : beat === 1
+        ? 'Text keeps overflowing to 3 pages — ATS keeps rejecting the format!'
+        : 'Exhausted and worried before tomorrow’s big interview...'
+      : sceneIdx === 1
+      ? beat === 0
+        ? 'A friend rides up on his bike and spots him stressed out...'
+        : beat === 1
+        ? 'He hops off the bike: "Hey! Why so worried about your resume?"'
+        : 'Friend shows ResuFrame: "Relax — build a clean ATS CV in 2 minutes!"'
+      : sceneIdx === 2
+      ? beat === 0
+        ? 'He opens ResuFrame — AI formats sections, bullets & A4 fit automatically...'
+        : 'Done in under 2 minutes! 96% ATS Score & crisp PDF/Word ready.'
+      : beat === 0
+      ? 'Overjoyed, he rushes over to show his friends...'
+      : 'Everyone celebrates: "I built my CV in 2 mins on ResuFrame too!"';
 
   return (
     <div className="relative bg-white/95 backdrop-blur border border-indigo-200/80 rounded-3xl p-4 sm:p-5 shadow-2xl shadow-indigo-200/40 overflow-hidden">
       <style>{`
-        @keyframes zooPace {
-          0%, 100% { transform: translateX(-28px) rotate(-3deg); }
-          50% { transform: translateX(28px) rotate(3deg); }
+        @keyframes zooPaceSlow {
+          0%, 100% { transform: translateX(-34px) rotate(-3deg); }
+          50% { transform: translateX(34px) rotate(3deg); }
+        }
+        @keyframes zooRideIn {
+          0% { transform: translateX(-140px); opacity: 0.2; }
+          100% { transform: translateX(0px); opacity: 1; }
+        }
+        @keyframes zooRunRight {
+          0% { transform: translateX(-60px); }
+          100% { transform: translateX(0px); }
         }
         @keyframes zooJump {
           0%, 100% { transform: translateY(0px) scale(1); }
-          45% { transform: translateY(-14px) scale(1.03); }
+          45% { transform: translateY(-13px) scale(1.03); }
         }
         @keyframes zooFloat {
           0%, 100% { transform: translateY(0px); }
           50% { transform: translateY(-6px); }
         }
-        @keyframes zooFill {
-          0% { width: 12%; }
+        @keyframes zooFillSlow {
+          0% { width: 8%; }
+          100% { width: 100%; }
+        }
+        @keyframes sceneProgress {
+          0% { width: 0%; }
           100% { width: 100%; }
         }
       `}</style>
@@ -190,8 +245,8 @@ export default function ResuFrameStoryStage() {
       </div>
 
       {/* Animated Stage Canvas */}
-      <div className="relative bg-gradient-to-br from-slate-50 via-white to-indigo-50/50 border border-slate-200/90 rounded-2xl p-4 sm:p-5 min-h-[258px] flex flex-col justify-between overflow-hidden">
-        {/* Top-right floating status badge */}
+      <div className="relative bg-gradient-to-br from-slate-50 via-white to-indigo-50/50 border border-slate-200/90 rounded-2xl p-4 sm:p-5 min-h-[268px] flex flex-col justify-between overflow-hidden">
+        {/* Top-right status badge */}
         <div className={`self-end inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-white text-[10.5px] font-bold shadow-md ${current.badgeColor} transition-colors duration-500`}>
           {sceneIdx === 0 && <Clock className="w-3 h-3 animate-spin" />}
           {sceneIdx === 1 && <Lightbulb className="w-3 h-3 animate-pulse" />}
@@ -200,67 +255,92 @@ export default function ResuFrameStoryStage() {
           <span>{current.badge}</span>
         </div>
 
-        {/* SCENE 1: Struggle */}
+        {/* SCENE 1: 11s Detailed Struggle */}
         {sceneIdx === 0 && (
           <div className="flex-1 flex flex-col items-center justify-center relative py-2">
-            {/* Flying messy CV sheets */}
-            <div className="absolute left-5 top-4 w-12 h-15 bg-white border border-rose-200 rounded-md shadow-xs -rotate-12 p-1.5 opacity-85" style={{ animation: 'zooFloat 2s ease-in-out infinite' }}>
-              <div className="w-6 h-1 bg-rose-300 rounded mb-1" />
+            <div className="absolute left-4 top-4 w-13 h-16 bg-white border border-rose-200 rounded-md shadow-xs -rotate-12 p-1.5 opacity-90" style={{ animation: 'zooFloat 2.4s ease-in-out infinite' }}>
+              <div className="w-6 h-1 bg-rose-400 rounded mb-1" />
               <div className="w-full h-1 bg-slate-200 rounded mb-1" />
               <div className="w-4/5 h-1 bg-slate-200 rounded" />
-              <span className="text-[8px] font-bold text-rose-500 block mt-1">Messy!</span>
-            </div>
-            <div className="absolute right-6 top-6 w-12 h-15 bg-white border border-amber-200 rounded-md shadow-xs rotate-12 p-1.5 opacity-85" style={{ animation: 'zooFloat 2.4s ease-in-out infinite' }}>
-              <div className="w-5 h-1 bg-amber-300 rounded mb-1" />
-              <div className="w-full h-1 bg-slate-200 rounded mb-1" />
-              <span className="text-[8px] font-bold text-amber-600 block mt-1">2+ hrs</span>
+              <span className="text-[8px] font-bold text-rose-500 block mt-1">
+                {beat === 0 ? 'Messy!' : '3 Pages!'}
+              </span>
             </div>
 
-            <div style={{ animation: 'zooPace 2.2s ease-in-out infinite' }}>
+            <div className="absolute right-5 top-5 w-14 h-16 bg-white border border-amber-200 rounded-md shadow-xs rotate-12 p-1.5 opacity-90" style={{ animation: 'zooFloat 2.8s ease-in-out infinite' }}>
+              <div className="w-5 h-1 bg-amber-400 rounded mb-1" />
+              <div className="w-full h-1 bg-slate-200 rounded mb-1" />
+              <span className="text-[8px] font-bold text-amber-600 block mt-1">
+                {beat === 2 ? 'No Time!' : '3+ Hrs'}
+              </span>
+            </div>
+
+            <div style={beat < 2 ? { animation: 'zooPaceSlow 3.2s ease-in-out infinite' } : undefined}>
               <ZooCharacter mood="stressed" className="w-24 h-28" />
             </div>
-            <div className="mt-1 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-[10.5px] font-bold text-rose-700">
-              &ldquo;Why is formatting a CV taking forever?!&rdquo;
+
+            <div className="mt-1 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-[10.5px] font-bold text-rose-700 text-center transition-all">
+              {beat === 0 && '"Ugh, why won’t these margins align?!"'}
+              {beat === 1 && '"Still overflowing onto Page 3... ATS will reject this!"'}
+              {beat === 2 && '"Interview is tomorrow — how do I fix this fast?"'}
             </div>
           </div>
         )}
 
-        {/* SCENE 2: Friend Recommends ResuFrame */}
+        {/* SCENE 2: 10s Friend Rides In on Bike, Stops, Talks & Recommends ResuFrame */}
         {sceneIdx === 1 && (
-          <div className="flex-1 flex items-center justify-center gap-3 sm:gap-5 relative py-2">
-            {/* Hero getting lightbulb idea */}
-            <div className="relative flex flex-col items-center">
-              <div className="mb-1 w-7 h-7 rounded-full bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-600 shadow-xs animate-bounce">
-                <Lightbulb className="w-4 h-4" />
+          <div className="flex-1 flex items-end justify-center gap-3 sm:gap-5 relative py-2">
+            {/* Friend riding in on bike from left, then dismounting */}
+            <div
+              className="flex flex-col items-center relative"
+              style={beat === 0 ? { animation: 'zooRideIn 2.6s ease-out forwards' } : undefined}
+            >
+              {beat >= 1 && (
+                <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white text-[10px] font-bold px-3 py-1.5 rounded-2xl rounded-bl-xs shadow-md max-w-[165px] text-center mb-1.5">
+                  {beat === 1
+                    ? '"Hey! Why so stressed?"'
+                    : '"Use ResuFrame — ready in 2 mins!"'}
+                </div>
+              )}
+              <div className="relative flex items-end">
+                <ZooCharacter mood={beat === 0 ? 'neutral' : 'happy'} scale={0.9} className="w-20 h-24 z-10" />
+                <MiniBikeSvg className={`w-20 h-12 -ml-8 mb-1 transition-all duration-700 ${beat === 0 ? 'opacity-100' : 'opacity-65 -translate-x-2'}`} />
               </div>
-              <ZooCharacter mood="idea" className="w-22 h-26" />
             </div>
 
-            {/* Speech Bubble from Friend */}
+            {/* Stressed Hero -> Gets Lightbulb Idea */}
             <div className="flex flex-col items-center">
-              <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white text-[10.5px] font-bold px-3 py-2 rounded-2xl rounded-bl-xs shadow-md max-w-[170px] text-center mb-1">
-                &ldquo;Try ResuFrame — ready in 2 mins!&rdquo;
-              </div>
-              <ZooCharacter mood="happy" scale={0.92} className="w-20 h-24" />
+              {beat === 2 && (
+                <div className="mb-1 w-7 h-7 rounded-full bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-600 shadow-xs animate-bounce">
+                  <Lightbulb className="w-4 h-4" />
+                </div>
+              )}
+              {beat === 1 && (
+                <div className="bg-rose-50 border border-rose-200 text-rose-700 text-[9.5px] font-bold px-2.5 py-1 rounded-xl mb-1">
+                  "CV won’t format!"
+                </div>
+              )}
+              <ZooCharacter mood={beat === 2 ? 'idea' : 'stressed'} className="w-22 h-26" />
             </div>
           </div>
         )}
 
-        {/* SCENE 3: 2-Minute Fast Build */}
+        {/* SCENE 3: 8s Using ResuFrame & Finishing in 2 Mins */}
         {sceneIdx === 2 && (
           <div className="flex-1 flex items-center justify-center gap-4 py-2">
-            <div style={{ animation: 'zooFloat 2s ease-in-out infinite' }}>
+            <div style={{ animation: beat >= 1 ? 'zooJump 1.3s ease-in-out infinite' : 'zooFloat 2s ease-in-out infinite' }}>
               <ZooCharacter mood="happy" className="w-22 h-26" />
             </div>
 
-            {/* Sleek ResuFrame Builder Card popping out */}
-            <div className="w-44 bg-white border border-indigo-200 rounded-xl p-3 shadow-lg space-y-2">
+            <div className="w-48 bg-white border border-indigo-200 rounded-xl p-3 shadow-lg space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-black text-indigo-900">ResuFrame</span>
-                <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">2:00 min</span>
+                <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
+                  {beat === 0 ? 'Building...' : '1:54 min ✓'}
+                </span>
               </div>
               <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-blue-600 to-purple-600 rounded-full" style={{ animation: 'zooFill 1.6s ease-out forwards' }} />
+                <div className="h-full bg-gradient-to-r from-blue-600 to-purple-600 rounded-full" style={{ animation: 'zooFillSlow 3.2s ease-out forwards' }} />
               </div>
               <div className="space-y-1 pt-1">
                 <div className="w-24 h-1.5 bg-slate-800 rounded" />
@@ -269,34 +349,47 @@ export default function ResuFrameStoryStage() {
               </div>
               <div className="flex items-center gap-1 text-[9.5px] font-bold text-emerald-700 pt-0.5">
                 <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                <span>96% ATS Ready!</span>
+                <span>{beat === 0 ? 'Aligning ATS Layout...' : '96% ATS Ready!'}</span>
               </div>
             </div>
           </div>
         )}
 
-        {/* SCENE 4: Happy & Sharing with Friends */}
+        {/* SCENE 4: 9s Happy & Running to Share with Friends */}
         {sceneIdx === 3 && (
           <div className="flex-1 flex flex-col items-center justify-center py-1 relative">
             <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10.5px] font-bold px-3 py-1 rounded-full mb-1 shadow-2xs inline-flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5 text-emerald-600" />
-              <span>&ldquo;Built my CV in 2 mins on ResuFrame!&rdquo;</span>
+              <span>
+                {beat === 0
+                  ? '"Guys! Check out my new resume!"'
+                  : '"Built in 2 mins on ResuFrame — try it!"'}
+              </span>
             </div>
 
             <div className="flex items-end justify-center gap-1 sm:gap-2">
-              <ZooCharacter mood="neutral" scale={0.78} className="w-16 h-20 opacity-90" />
-              <div style={{ animation: 'zooJump 1.1s ease-in-out infinite' }}>
-                <ZooCharacter mood="happy" className="w-22 h-26" />
+              <div style={{ animation: 'zooRunRight 1.4s ease-out forwards' }}>
+                <div style={{ animation: 'zooJump 1.2s ease-in-out infinite' }}>
+                  <ZooCharacter mood="happy" className="w-22 h-26" />
+                </div>
               </div>
-              <ZooCharacter mood="happy" scale={0.78} className="w-16 h-20 opacity-90" />
-              <ZooCharacter mood="neutral" scale={0.74} className="w-14 h-18 opacity-85 hidden sm:block" />
+              <ZooCharacter mood="happy" scale={0.8} className="w-16 h-20 opacity-95" />
+              <ZooCharacter mood="neutral" scale={0.78} className="w-16 h-20 opacity-90" />
+              <ZooCharacter mood="happy" scale={0.74} className="w-14 h-18 opacity-85 hidden sm:block" />
             </div>
           </div>
         )}
 
-        {/* Story Caption Bar */}
-        <div className="mt-2 pt-2 border-t border-slate-200/70 text-center">
-          <p className="text-[11px] font-semibold text-slate-700">{current.caption}</p>
+        {/* Story Caption + Smooth Scene Progress Bar */}
+        <div className="mt-2 pt-2 border-t border-slate-200/70 space-y-1.5">
+          <p className="text-[11px] font-semibold text-slate-700 text-center">{dynamicCaption}</p>
+          <div className="w-full h-1 bg-slate-200/70 rounded-full overflow-hidden">
+            <div
+              key={sceneIdx}
+              className="h-full bg-gradient-to-r from-blue-600 to-purple-600 rounded-full"
+              style={{ animation: `sceneProgress ${current.durationMs}ms linear forwards` }}
+            />
+          </div>
         </div>
       </div>
 
