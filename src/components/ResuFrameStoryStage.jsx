@@ -121,7 +121,7 @@ function ZooCharacter({ mood = 'neutral', scale = 1, className = '' }) {
   );
 }
 
-/** Cute Stylized Scooter/Bike SVG for Scene 2 */
+/** Cute Stylized Scooter/Bike SVG for parked state */
 function MiniBikeSvg({ className = '' }) {
   return (
     <svg viewBox="0 0 120 70" className={className} fill="none">
@@ -137,6 +137,71 @@ function MiniBikeSvg({ className = '' }) {
       <rect x="38" y="27" width="22" height="7" rx="3.5" fill="#0F172A" />
       {/* Headlight */}
       <circle cx="88" cy="26" r="4.5" fill="#FDE047" />
+    </svg>
+  );
+}
+
+/** ZooZoo Character actually SEATED on the bike gripping the handlebars */
+function ZooRiderOnBike({ className = '' }) {
+  return (
+    <svg viewBox="0 0 150 135" className={className} fill="none">
+      <defs>
+        <radialGradient id="riderBodyGrad" cx="38%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="65%" stopColor="#F1F5F9" />
+          <stop offset="100%" stopColor="#CBD5E1" />
+        </radialGradient>
+      </defs>
+
+      {/* Speed / Motion lines behind bike */}
+      <path d="M6 94 H22" stroke="#94A3B8" strokeWidth="2.5" strokeLinecap="round" strokeOpacity="0.6" />
+      <path d="M2 104 H16" stroke="#94A3B8" strokeWidth="2.5" strokeLinecap="round" strokeOpacity="0.45" />
+
+      {/* Ground shadow */}
+      <ellipse cx="78" cy="126" rx="46" ry="6" fill="#64748B" fillOpacity="0.2" />
+
+      {/* Back & Front Wheels */}
+      <g>
+        <circle cx="42" cy="108" r="15" fill="#1E293B" />
+        <circle cx="42" cy="108" r="7" fill="#CBD5E1" />
+        <line x1="42" y1="95" x2="42" y2="121" stroke="#64748B" strokeWidth="2" />
+        <line x1="29" y1="108" x2="55" y2="108" stroke="#64748B" strokeWidth="2" />
+      </g>
+      <g>
+        <circle cx="114" cy="108" r="15" fill="#1E293B" />
+        <circle cx="114" cy="108" r="7" fill="#CBD5E1" />
+        <line x1="114" y1="95" x2="114" y2="121" stroke="#64748B" strokeWidth="2" />
+        <line x1="101" y1="108" x2="127" y2="108" stroke="#64748B" strokeWidth="2" />
+      </g>
+
+      {/* Bike Frame & Handlebar */}
+      <path d="M42 108 L64 86 L95 86 L114 108" stroke="#4F46E5" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M90 66 L104 66 L114 108" stroke="#6366F1" strokeWidth="5.5" strokeLinecap="round" />
+      {/* Headlight */}
+      <circle cx="110" cy="74" r="4.5" fill="#FDE047" />
+      {/* Seat */}
+      <rect x="52" y="79" width="24" height="7" rx="3.5" fill="#0F172A" />
+
+      {/* Seated Leg on Pedal */}
+      <path d="M62 78 Q72 88 74 104" stroke="#CBD5E1" strokeWidth="8.5" strokeLinecap="round" />
+      <path d="M62 78 Q72 88 74 104" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" />
+
+      {/* Seated Torso (resting directly on seat!) */}
+      <ellipse cx="64" cy="64" rx="20" ry="20" fill="url(#riderBodyGrad)" stroke="#CBD5E1" strokeWidth="1.5" />
+
+      {/* Arm reaching forward to grip handlebar */}
+      <path d="M72 58 Q86 64 96 66" stroke="#CBD5E1" strokeWidth="7.5" strokeLinecap="round" />
+      <path d="M72 58 Q86 64 96 66" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
+
+      {/* Round Head */}
+      <circle cx="67" cy="29" r="22" fill="url(#riderBodyGrad)" stroke="#CBD5E1" strokeWidth="1.5" />
+      <ellipse cx="60" cy="27" rx="3.4" ry="4" fill="#0F172A" />
+      <ellipse cx="76" cy="27" rx="3.4" ry="4" fill="#0F172A" />
+      <circle cx="61.2" cy="25.5" r="1.2" fill="#FFFFFF" />
+      <circle cx="77.2" cy="25.5" r="1.2" fill="#FFFFFF" />
+      <path d="M61 36 Q68 42 76 36" stroke="#0F172A" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+      <circle cx="53" cy="33" r="2.8" fill="#FDA4AF" fillOpacity="0.65" />
+      <circle cx="82" cy="33" r="2.8" fill="#FDA4AF" fillOpacity="0.65" />
     </svg>
   );
 }
@@ -287,10 +352,10 @@ export default function ResuFrameStoryStage() {
           </div>
         )}
 
-        {/* SCENE 2: 10s Friend Rides In on Bike, Stops, Talks & Recommends ResuFrame */}
+        {/* SCENE 2: 10s Friend Rides In Seated on Bike, Stops, Dismounts & Recommends ResuFrame */}
         {sceneIdx === 1 && (
           <div className="flex-1 flex items-end justify-center gap-3 sm:gap-5 relative py-2">
-            {/* Friend riding in on bike from left, then dismounting */}
+            {/* Friend riding in SEATED on bike (beat 0), then standing beside parked bike (beat >= 1) */}
             <div
               className="flex flex-col items-center relative"
               style={beat === 0 ? { animation: 'zooRideIn 2.6s ease-out forwards' } : undefined}
@@ -302,10 +367,14 @@ export default function ResuFrameStoryStage() {
                     : '"Use ResuFrame — ready in 2 mins!"'}
                 </div>
               )}
-              <div className="relative flex items-end">
-                <ZooCharacter mood={beat === 0 ? 'neutral' : 'happy'} scale={0.9} className="w-20 h-24 z-10" />
-                <MiniBikeSvg className={`w-20 h-12 -ml-8 mb-1 transition-all duration-700 ${beat === 0 ? 'opacity-100' : 'opacity-65 -translate-x-2'}`} />
-              </div>
+              {beat === 0 ? (
+                <ZooRiderOnBike className="w-32 h-28" />
+              ) : (
+                <div className="relative flex items-end">
+                  <MiniBikeSvg className="w-20 h-12 mb-1 opacity-70 -mr-5" />
+                  <ZooCharacter mood="happy" scale={0.9} className="w-20 h-24 z-10" />
+                </div>
+              )}
             </div>
 
             {/* Stressed Hero -> Gets Lightbulb Idea */}
