@@ -3,6 +3,7 @@ import Header from './components/Header.jsx';
 import InteractiveLiveStudio from './components/InteractiveLiveStudio.jsx';
 import FresherWizardModal from './components/FresherWizardModal.jsx';
 import ResuFrameStoryStage from './components/ResuFrameStoryStage.jsx';
+import SiteInfoModals from './components/SiteInfoModals.jsx';
 import { parseDocumentFile } from './services/documentParser.js';
 import { createEmptyCv, normalizeCvSchema } from './utils/cvNormalizer.js';
 import { 
@@ -147,7 +148,26 @@ export default function App() {
   const [tailorJdText, setTailorJdText] = useState('');
   const [heroSlide, setHeroSlide] = useState(0);
   const [themeIdx, setThemeIdx] = useState(0);
+  const [siteModalTab, setSiteModalTab] = useState(null);
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
   const fileInputRef = useRef(null);
+
+  const COUPONS = {
+    RESUFREE: { discountPct: 100, label: 'Launch Offer: 100% Free Unlock' },
+    FRAME50: { discountPct: 50, label: 'Early-Bird 50% Discount' },
+    CAMPUS25: { discountPct: 25, label: 'Student 25% Discount' }
+  };
+
+  const handleApplyCoupon = (e) => {
+    e.preventDefault();
+    const code = couponCode.trim().toUpperCase();
+    if (COUPONS[code]) {
+      setAppliedCoupon({ code, ...COUPONS[code] });
+    } else {
+      setAppliedCoupon({ code, discountPct: 0, invalid: true });
+    }
+  };
 
   useEffect(() => {
     if (view !== 'landing') return undefined;
@@ -317,6 +337,7 @@ export default function App() {
       <div className="min-h-screen bg-slate-100 flex flex-col font-sans">
         <Header 
           onNewResume={handleStartNewResume}
+          onGoHome={() => setView('landing')}
           canUndo={historyIndex > 0}
           canRedo={historyIndex < versionHistory.length - 1}
           onUndo={handleUndo}
@@ -734,64 +755,194 @@ export default function App() {
           </div>
         </section>
 
-        {/* WHY CANDIDATES LOVE RESUMEAI */}
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-            <div className="p-5 bg-white border border-rose-100/90 rounded-2xl shadow-2xs">
-              <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
+        {/* OUR PRODUCTS SECTION */}
+        <section id="products" className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+          <div className="text-center max-w-2xl mx-auto mb-8">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-indigo-600">ResuFrame Suite</span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
+              Everything You Need to Stand Out
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 mt-1.5">
+              Four focused tools built to take you from a blank page or outdated CV to an interview-ready application.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="p-5 bg-white/95 border border-indigo-100 rounded-2xl shadow-2xs">
+              <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
                 <Layers className="w-4 h-4" />
               </div>
-              <h4 className="font-bold text-sm text-slate-900">75+ Recruiter-Approved Templates</h4>
+              <h4 className="font-bold text-sm text-slate-900">Live Layout Studio</h4>
               <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                Switch between Executive, Two-Column, Tech, and Academic layouts in one click without re-typing.
+                75+ ATS-friendly templates, 19 fonts, custom colors, and With/Without Box project cards.
               </p>
             </div>
 
-            <div className="p-5 bg-white border border-rose-100/90 rounded-2xl shadow-2xs">
-              <div className="w-9 h-9 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center mb-3">
-                <Zap className="w-4 h-4" />
+            <div className="p-5 bg-white/95 border border-indigo-100 rounded-2xl shadow-2xs">
+              <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3">
+                <Wand2 className="w-4 h-4" />
               </div>
-              <h4 className="font-bold text-sm text-slate-900">Exact A4 Preview &amp; Export</h4>
+              <h4 className="font-bold text-sm text-slate-900">5-Step Fresher Builder</h4>
               <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                Inspect page breaks, adjust font size or line spacing by 1%, and export crisp PDF or Word files.
+                Guided intake for UG/PG degrees, 12th/10th, projects, internships, and achievements.
               </p>
             </div>
 
-            <div className="p-5 bg-white border border-rose-100/90 rounded-2xl shadow-2xs">
+            <div className="p-5 bg-white/95 border border-indigo-100 rounded-2xl shadow-2xs">
               <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
+                <Briefcase className="w-4 h-4" />
+              </div>
+              <h4 className="font-bold text-sm text-slate-900">JD Match Optimizer</h4>
+              <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                See your current match % before tailoring, review missing keywords, and align authentically.
+              </p>
+            </div>
+
+            <div className="p-5 bg-white/95 border border-indigo-100 rounded-2xl shadow-2xs">
+              <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
                 <Award className="w-4 h-4" />
               </div>
-              <h4 className="font-bold text-sm text-slate-900">Instant ATS Score &amp; JD Match</h4>
+              <h4 className="font-bold text-sm text-slate-900">100-Point ATS Audit</h4>
               <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                Run a deep 100-point ATS audit, identify missing keywords, and tailor your resume to any Job Description.
+                Deep parseability, word budget, skills proof, weak phrases, and exact A4 PDF/Word export.
               </p>
             </div>
           </div>
+        </section>
 
-          {/* Warm Pink-Cream Bottom CTA Banner */}
-          <div className="mt-12 rounded-3xl bg-gradient-to-r from-rose-50 via-[#FFF3EE] to-pink-50 border border-rose-200/80 p-7 sm:p-10 text-center shadow-sm">
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900">
-              Ready to Create Your Standout Resume?
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-600 mt-2 max-w-lg mx-auto">
-              Start with your existing CV, build fresh with our guided wizard, or check your ATS score in seconds.
+        {/* TRANSPARENT PRICING & COUPONS SECTION */}
+        <section id="pricing" className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+          <div className="text-center max-w-2xl mx-auto mb-8">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-rose-600">Transparent Launch Pricing</span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
+              Start Free — Apply Launch &amp; Discount Coupons
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 mt-1.5">
+              No hidden fees or surprise auto-debits. During our launch phase, unlock full access free with code <code className="px-1.5 py-0.5 bg-white border border-slate-200 rounded font-bold text-indigo-700">RESUFREE</code>.
             </p>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+            {/* Free Launch Access */}
+            <div className="bg-white/95 border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+              <div>
+                <span className="text-[10.5px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full">
+                  Free Beta Access
+                </span>
+                <div className="mt-4 flex items-baseline gap-1">
+                  <span className="text-3xl font-black text-slate-900">₹0</span>
+                  <span className="text-xs text-slate-500 font-medium">/ No Card Required</span>
+                </div>
+                <p className="text-xs text-slate-600 mt-2">
+                  Build, preview, audit your ATS score, and explore all templates right now.
+                </p>
+                <ul className="mt-4 space-y-2 text-xs text-slate-700">
+                  <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> 5-Step Fresher Builder &amp; CV Upload</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> 100-Point ATS Score &amp; Audit</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Exact A4 Preview &amp; Export</li>
+                </ul>
+              </div>
               <a
                 href="#workspace"
-                className="px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-rose-500/20 inline-flex items-center gap-2 transition"
+                className="mt-6 w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold text-center transition"
               >
-                <span>Get Started Free</span>
-                <ArrowRight className="w-4 h-4" />
+                Start Free Now
+              </a>
+            </div>
+
+            {/* Pro Pass with Coupon Calculator */}
+            <div className="bg-white/95 border-2 border-indigo-200 rounded-3xl p-6 sm:p-7 shadow-lg shadow-indigo-100/50 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[10.5px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-full">
+                    Pro Career Pass (Early-Bird)
+                  </span>
+                  <span className="text-[10px] font-bold text-slate-500">Incl. GST</span>
+                </div>
+                <div className="mt-4 flex items-baseline gap-2">
+                  <span className="text-3xl font-black text-slate-900">
+                    ₹{appliedCoupon && !appliedCoupon.invalid ? Math.round(199 * (1 - appliedCoupon.discountPct / 100)) : 199}
+                  </span>
+                  {appliedCoupon && !appliedCoupon.invalid && (
+                    <span className="text-sm line-through text-slate-400 font-bold">₹199</span>
+                  )}
+                  <span className="text-xs text-slate-500 font-medium">/ One-Time Pass (No Auto-Renew)</span>
+                </div>
+                <p className="text-xs text-slate-600 mt-2">
+                  Have a coupon? Try <code className="font-bold text-indigo-700">RESUFREE</code> (100% Off), <code className="font-bold text-indigo-700">FRAME50</code> (50% Off), or <code className="font-bold text-indigo-700">CAMPUS25</code> (25% Off).
+                </p>
+
+                <form onSubmit={handleApplyCoupon} className="mt-4 flex gap-2">
+                  <input
+                    type="text"
+                    value={couponCode}
+                    onChange={(e) => setCouponCode(e.target.value)}
+                    placeholder="Enter coupon code (e.g. RESUFREE)"
+                    className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:border-indigo-500 uppercase"
+                  />
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold cursor-pointer transition"
+                  >
+                    Apply
+                  </button>
+                </form>
+
+                {appliedCoupon && (
+                  <p className={`mt-2 text-[11px] font-bold ${appliedCoupon.invalid ? 'text-rose-600' : 'text-emerald-700'}`}>
+                    {appliedCoupon.invalid
+                      ? `Coupon "${appliedCoupon.code}" not recognized. Try RESUFREE, FRAME50, or CAMPUS25.`
+                      : `✓ ${appliedCoupon.code} applied — ${appliedCoupon.label}!`}
+                  </p>
+                )}
+              </div>
+
+              <a
+                href="#workspace"
+                className="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-xs font-bold text-center shadow-md transition"
+              >
+                {appliedCoupon && !appliedCoupon.invalid && appliedCoupon.discountPct === 100
+                  ? 'Unlock Free With RESUFREE'
+                  : 'Get Started Now'}
               </a>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-indigo-200/40 bg-white/50 backdrop-blur-xs py-5 px-4 text-center text-xs text-slate-600">
-        <span className="font-bold text-slate-900">ResuFrame</span> • Build Your Career. Frame Your Future.
+      <footer className="border-t border-indigo-200/40 bg-white/75 backdrop-blur-xs py-7 px-4 text-xs text-slate-600">
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-center sm:text-left">
+            <span className="font-black text-slate-900">ResuFrame</span> • Build Your Career. Frame Your Future.
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              Zero fake data • No job guarantee claims • Compliant with DPDP Act 2023 &amp; Consumer Protection Rules 2020
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-4 font-semibold text-slate-700">
+            <button type="button" onClick={() => setSiteModalTab('terms')} className="hover:text-indigo-700 cursor-pointer">
+              Terms &amp; Conditions
+            </button>
+            <button type="button" onClick={() => setSiteModalTab('privacy')} className="hover:text-indigo-700 cursor-pointer">
+              Privacy Policy
+            </button>
+            <button type="button" onClick={() => setSiteModalTab('refund')} className="hover:text-indigo-700 cursor-pointer">
+              Refund Policy
+            </button>
+            <button type="button" onClick={() => setSiteModalTab('disclaimer')} className="hover:text-indigo-700 cursor-pointer">
+              ATS Disclaimer
+            </button>
+            <button type="button" onClick={() => setSiteModalTab('contact')} className="hover:text-indigo-700 cursor-pointer">
+              Contact &amp; Grievance
+            </button>
+          </div>
+        </div>
       </footer>
+
+      <SiteInfoModals
+        isOpen={Boolean(siteModalTab)}
+        initialTab={siteModalTab || 'terms'}
+        onClose={() => setSiteModalTab(null)}
+      />
 
       {/* Fresher 1-Page Guided Wizard Modal */}
       <FresherWizardModal

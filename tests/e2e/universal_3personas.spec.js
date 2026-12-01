@@ -21,6 +21,16 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
 
     // Check Upload Area
     await expect(page.locator('text=Click to upload or drag & drop your CV')).toBeVisible();
+
+    // Check Products, Pricing & Coupon Code + Legal Center
+    await expect(page.locator('#products')).toBeVisible();
+    await expect(page.locator('#pricing')).toBeVisible();
+    await page.fill('input[placeholder*="Enter coupon code"]', 'RESUFREE');
+    await page.click('button:has-text("Apply")');
+    await expect(page.locator('text=RESUFREE applied')).toBeVisible();
+
+    await page.click('footer button:has-text("Terms & Conditions")');
+    await expect(page.locator('text=ResuFrame Trust, Legal & Support Center')).toBeVisible();
   });
 
   test('Persona 1: Upload Existing CV and Faithful Verbatim Extraction', async ({ page }) => {

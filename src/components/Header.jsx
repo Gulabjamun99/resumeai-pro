@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Sparkles, PlusCircle, RotateCcw, RotateCw, Key, Check, X, TrendingUp } from 'lucide-react';
 import { getUserGeminiKey, saveUserGeminiKey, hasActiveGeminiKey } from '../services/geminiService.js';
 import AtsScoreModal from './AtsScoreModal.jsx';
+import SiteInfoModals from './SiteInfoModals.jsx';
 
 export default function Header({
   onNewResume,
+  onGoHome = null,
   canUndo = false,
   canRedo = false,
   onUndo,
@@ -15,6 +17,7 @@ export default function Header({
 }) {
   const [showKeyModal, setShowKeyModal] = useState(false);
   const [showAtsModal, setShowAtsModal] = useState(false);
+  const [siteModalTab, setSiteModalTab] = useState(null);
   const [inputKey, setInputKey] = useState('');
   const [isKeySaved, setIsKeySaved] = useState(false);
   const [hasKey, setHasKey] = useState(false);
@@ -42,17 +45,74 @@ export default function Header({
     setHasKey(hasActiveGeminiKey());
   };
 
+  const navigateToSection = (sectionId) => {
+    if (onGoHome) {
+      onGoHome();
+      setTimeout(() => {
+        if (sectionId === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
+        else document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    } else {
+      if (sectionId === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
+      else document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between shadow-2xs">
-        {/* Brand: ResuFrame Logo & Tagline */}
-        <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 sm:px-8 py-3 flex items-center justify-between gap-3 shadow-2xs">
+        {/* Brand: Clickable ResuFrame Logo -> Always goes Home */}
+        <button
+          type="button"
+          onClick={() => navigateToSection('top')}
+          title="Go to ResuFrame Home"
+          className="flex items-center gap-2 cursor-pointer focus:outline-none shrink-0"
+        >
           <img
             src="/resuframe-logo.jpg"
             alt="ResuFrame — Build Your Career. Frame Your Future."
             className="h-9 sm:h-11 w-auto object-contain rounded-lg"
           />
-        </div>
+        </button>
+
+        {/* Clean Website Navigation */}
+        <nav className="hidden lg:flex items-center gap-1 text-xs font-semibold text-slate-600">
+          <button
+            type="button"
+            onClick={() => navigateToSection('top')}
+            className="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+          >
+            Home
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateToSection('products')}
+            className="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+          >
+            Products
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateToSection('pricing')}
+            className="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+          >
+            Pricing
+          </button>
+          <button
+            type="button"
+            onClick={() => setSiteModalTab('contact')}
+            className="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+          >
+            Contact
+          </button>
+          <button
+            type="button"
+            onClick={() => setSiteModalTab('terms')}
+            className="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+          >
+            Terms &amp; Privacy
+          </button>
+        </nav>
 
         {/* Actions */}
         <div className="flex items-center gap-2">
@@ -202,6 +262,12 @@ export default function Header({
         onClose={() => setShowAtsModal(false)}
         currentCv={currentCv}
         onLoadCvToStudio={onLoadCvToStudio}
+      />
+
+      <SiteInfoModals
+        isOpen={Boolean(siteModalTab)}
+        initialTab={siteModalTab || 'terms'}
+        onClose={() => setSiteModalTab(null)}
       />
     </>
   );
