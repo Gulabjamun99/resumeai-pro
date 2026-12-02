@@ -3,9 +3,10 @@ import {
   Sparkles, Send, Download, ZoomIn, ZoomOut, 
   Layout, MessageSquare, Palette, Target, 
   Check, Wand2, ShieldCheck, FileDown, CheckCircle2,
-  TrendingUp, Award, Layers, Grid, List, Search, X
+  TrendingUp, Award, Layers, Grid, List, Search, X, Pencil
 } from 'lucide-react';
 import ResumeCanvas from './ResumeCanvas.jsx';
+import ManualEditPanel from './ManualEditPanel.jsx';
 import DownloadPreviewModal from './DownloadPreviewModal.jsx';
 import { CATEGORIES, TEMPLATES, getTemplateById } from '../data/templateCatalog.js';
 import { exportResumeToPdf, generatePdfPreview } from '../utils/pdfExporter.js';
@@ -323,6 +324,11 @@ export default function InteractiveLiveStudio({
   const [pageMode, setPageMode] = useState(initialMode === 'fresh' ? 1 : hasMultiPageContent ? 2 : 1);
   const [autoFitTokens, setAutoFitTokens] = useState({ fontScale: 1, lineHeight: 1.35, sectionSpacingPx: 14, itemSpacingPx: 8 });
   const [highlightedPaths, setHighlightedPaths] = useState([]);
+  const [liveDraftResume, setLiveDraftResume] = useState(null);
+
+  useEffect(() => {
+    setLiveDraftResume(null);
+  }, [resume]);
 
   // Download Preview Modal & Manual Font/Spacing Override State
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -691,12 +697,12 @@ export default function InteractiveLiveStudio({
           )}
         </div>
 
-        {/* Tab Buttons (Chat vs Templates vs JD) */}
-        <div className="flex items-center border-b border-slate-200/90 px-4 pt-3 gap-2 bg-slate-50/60">
+        {/* Tab Buttons (Chat vs Edit vs Templates vs JD) */}
+        <div className="flex items-center border-b border-slate-200/90 px-3 pt-3 gap-1 bg-slate-50/60 overflow-x-auto">
           <button
             type="button"
             onClick={() => setActiveTab('chat')}
-            className={`pb-2.5 px-3 text-xs font-semibold flex items-center gap-1.5 border-b-2 transition cursor-pointer ${
+            className={`pb-2.5 px-2.5 text-xs font-semibold flex items-center gap-1.5 border-b-2 transition cursor-pointer shrink-0 ${
               activeTab === 'chat'
                 ? 'border-blue-600 text-blue-600'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -708,21 +714,34 @@ export default function InteractiveLiveStudio({
 
           <button
             type="button"
+            onClick={() => setActiveTab('edit')}
+            className={`pb-2.5 px-2.5 text-xs font-semibold flex items-center gap-1.5 border-b-2 transition cursor-pointer shrink-0 ${
+              activeTab === 'edit'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Pencil className="w-3.5 h-3.5" />
+            <span>Edit</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('templates')}
-            className={`pb-2.5 px-3 text-xs font-semibold flex items-center gap-1.5 border-b-2 transition cursor-pointer ${
+            className={`pb-2.5 px-2.5 text-xs font-semibold flex items-center gap-1.5 border-b-2 transition cursor-pointer shrink-0 ${
               activeTab === 'templates'
                 ? 'border-blue-600 text-blue-600'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
             <Palette className="w-3.5 h-3.5" />
-            <span>Templates & Styles ({TEMPLATES.length})</span>
+            <span>Templates ({TEMPLATES.length})</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('jd')}
-            className={`pb-2.5 px-3 text-xs font-semibold flex items-center gap-1.5 border-b-2 transition cursor-pointer ${
+            className={`pb-2.5 px-2.5 text-xs font-semibold flex items-center gap-1.5 border-b-2 transition cursor-pointer shrink-0 ${
               activeTab === 'jd'
                 ? 'border-blue-600 text-blue-600'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -737,6 +756,18 @@ export default function InteractiveLiveStudio({
             )}
           </button>
         </div>
+
+        {/* TAB 0: DIRECT MANUAL EDITOR (0 AI TOKENS) */}
+        {activeTab === 'edit' && (
+          <ManualEditPanel
+            resume={resume}
+            onCommitResume={(updatedCv, note) => {
+              setLiveDraftResume(null);
+              onUpdateResume(updatedCv, note);
+            }}
+            onLiveDraftChange={(draftCv) => setLiveDraftResume(draftCv)}
+          />
+        )}
 
         {/* TAB 1: AI CHAT ASSISTANT */}
         {activeTab === 'chat' && (
@@ -1600,7 +1631,7 @@ export default function InteractiveLiveStudio({
             }}
           >
             <ResumeCanvas
-              resume={resume}
+              resume={liveDraftResume || resume}
               id="resume-document"
               accentColor={selectedAccent}
               fontFamily={selectedFont}

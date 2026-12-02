@@ -264,4 +264,29 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     expect(ivyText).toContain('Winner of National FinTech Hackathon 2024');
   });
 
+  test('Direct Manual Editor: Edit Project Tech Stack & Header with Zero AI Tokens', async ({ page }) => {
+    const fileInput = page.locator('input[type="file"]');
+    await fileInput.setInputFiles('tests/fixtures/e2e_test_candidate.txt');
+    await expect(page.locator('text=E2E Test Candidate')).toBeVisible({ timeout: 10000 });
+
+    // Open Edit tab
+    await page.click('button:has-text("Edit")');
+    await expect(page.locator('text=0 AI Tokens')).toBeVisible();
+
+    // Update Target Role / Title directly
+    const roleInput = page.locator('input[placeholder="e.g. Software Engineer"]');
+    await roleInput.fill('Staff Systems Architect');
+    await roleInput.blur();
+
+    // Add a Project and edit its Tech Stack directly
+    await page.click('button:has-text("Add Project")');
+    const techInput = page.locator('input[placeholder*="React, Node.js, PostgreSQL"]').first();
+    await techInput.fill('TypeScript, Docker, Kubernetes');
+    await techInput.blur();
+
+    const canvasText = await page.locator('#resume-document').innerText();
+    expect(canvasText).toContain('Staff Systems Architect');
+    expect(canvasText).toContain('TypeScript, Docker, Kubernetes');
+  });
+
 });
