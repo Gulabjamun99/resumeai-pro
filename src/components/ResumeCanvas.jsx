@@ -706,8 +706,9 @@ export default function ResumeCanvas({
       ? contact.github.replace(/^https?:\/\/(www\.)?github\.com\/?/i, '').replace(/\/+$/, '')
       : '';
     const cleanGithubLabel = rawGithubHandle ? `github.com/${rawGithubHandle}` : '';
-    const cleanPortfolioLabel = contact.portfolio
-      ? contact.portfolio.replace(/^https?:\/\//i, '').replace(/\/+$/, '')
+    const portfolioUrl = contact.website || contact.portfolio || '';
+    const cleanPortfolioLabel = portfolioUrl
+      ? portfolioUrl.replace(/^https?:\/\//i, '').replace(/\/+$/, '')
       : '';
 
     const sidebarText = isDarkSidebar ? 'text-slate-200' : 'text-slate-600';
@@ -773,7 +774,7 @@ export default function ResumeCanvas({
               {cleanPortfolioLabel && (
                 <div className="flex items-start gap-2 break-words">
                   <ExternalLink className="w-[1em] h-[1em] shrink-0 mt-[0.16em]" style={{ color: sidebarHeadingColor }} />
-                  <a href={contact.portfolio} target="_blank" rel="noreferrer" className="hover:underline">
+                  <a href={portfolioUrl} target="_blank" rel="noreferrer" className="hover:underline">
                     {cleanPortfolioLabel}
                   </a>
                 </div>
@@ -958,6 +959,22 @@ export default function ResumeCanvas({
             </div>
           </section>
         )}
+
+        {customSections.length > 0 && customSections.map((sec, sIdx) => (
+          <section key={sIdx} className="break-inside-avoid">
+            <h2 className="text-xs font-bold text-slate-950 uppercase tracking-wider border-b border-slate-200 pb-1 mb-2">
+              {sec.title}
+            </h2>
+            <ul className="space-y-1 text-[11px] text-slate-700 leading-snug">
+              {(Array.isArray(sec.items) ? sec.items : []).map((item, iIdx) => (
+                <li key={iIdx} className="flex items-start gap-1.5">
+                  <span className="shrink-0 font-bold select-none" style={{ color: activeAccent }}>•</span>
+                  <span className="flex-1">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </main>
     );
 
@@ -1676,11 +1693,11 @@ export default function ResumeCanvas({
               </a>
             </span>
           )}
-          {contact.portfolio && (
+          {(contact.website || contact.portfolio) && (
             <span className="inline-flex items-start gap-1.5">
               <Globe className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
-              <a href={contact.portfolio} target="_blank" rel="noreferrer" className="text-slate-600 hover:text-blue-600 hover:underline">
-                {contact.portfolio.replace(/^https?:\/\//i, '').replace(/\/+$/, '')}
+              <a href={contact.website || contact.portfolio} target="_blank" rel="noreferrer" className="text-slate-600 hover:text-blue-600 hover:underline">
+                {(contact.website || contact.portfolio).replace(/^https?:\/\//i, '').replace(/\/+$/, '')}
               </a>
             </span>
           )}
@@ -1882,6 +1899,21 @@ export default function ResumeCanvas({
           </div>
         </section>
       )}
+
+      {/* 8. Universal Domain-Specific Custom Sections (Only shown when present in candidate's CV) */}
+      {customSections.length > 0 && customSections.map((sec, sIdx) => (
+        <section key={sIdx} className={`${sectionMarginMap[density] || 'mb-3.5'} break-inside-avoid`}>
+          {renderDivider(sec.title)}
+          <ul className="space-y-1 text-xs text-slate-700 leading-snug">
+            {(Array.isArray(sec.items) ? sec.items : []).map((item, iIdx) => (
+              <li key={iIdx} className="flex items-start gap-2">
+                <span className="shrink-0 font-bold select-none" style={{ color: activeAccent }}>•</span>
+                <span className="flex-1">{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

@@ -194,19 +194,24 @@ export function parseDeterministicCvText(rawText, fileName = "Resume.pdf") {
   const education = [];
   const projects = [];
   const certifications = [];
+  const languages = [];
+  const customSections = [];
   let summary = "";
 
-  const SECTION_EXP = /^(?:professional\s+|work\s+|career\s+|relevant\s+|employment\s+)?(?:experience|history|employment|work|background)$/i;
+  const SECTION_EXP = /^(?:professional\s+|work\s+|career\s+|relevant\s+|employment\s+)?(?:experience|history|employment|work|background|internships?)$/i;
   const SECTION_SKILLS = /^(?:technical\s+|core\s+|key\s+|professional\s+)?(?:skills|competencies|proficiencies|technologies|tools\s*&?\s*technologies|expertise)$/i;
   const SECTION_EDU = /^(?:education|academics|qualifications|academic\s+background|educational\s+details)$/i;
   const SECTION_PROJ = /^(?:key\s+|technical\s+|academic\s+|personal\s+)?(?:projects|work\s+samples)$/i;
-  const SECTION_CERT = /^(?:certifications|certificates|licenses|courses\s*&?\s*certifications)$/i;
+  const SECTION_CERT = /^(?:certifications|certificates|courses\s*&?\s*certifications)$/i;
   const SECTION_SUMM = /^(?:executive\s+|professional\s+)?(?:summary|profile|about\s*me|objective)$/i;
+  const SECTION_LANG = /^(?:languages|languages\s+known)$/i;
+  const SECTION_CUSTOM = /^(?:achievements|awards(?:\s*&?\s*(?:honors|achievements|recognition))?|honors|publications(?:\s*&?\s*research)?|research(?:\s+experience)?|clinical\s+(?:rotations|experience|training)|medical\s+licenses?|licenses?(?:\s*&?\s*registrations?)?|patents?|hackathons?|open\s+source|volunteering|volunteer\s+(?:experience|work)|key\s+campaigns|campaigns|conferences?(?:\s*&?\s*workshops?)?|workshops?|teaching\s+experience|bar\s+admissions?|extra-?curricular(?:\s+activities)?|activities|industrial\s+training)$/i;
 
   let currentSection = "header";
   let currentExp = null;
   let currentProj = null;
   let currentEdu = null;
+  let currentCustom = null;
 
   for (let i = nameIndex + 1; i < rawLines.length; i++) {
     const line = rawLines[i];
@@ -245,6 +250,16 @@ export function parseDeterministicCvText(rawText, fileName = "Resume.pdf") {
       }
       if (SECTION_SUMM.test(cleanHeaderLine)) {
         currentSection = "summary";
+        continue;
+      }
+      if (SECTION_LANG.test(cleanHeaderLine)) {
+        currentSection = "languages";
+        continue;
+      }
+      if (SECTION_CUSTOM.test(cleanHeaderLine)) {
+        currentSection = "custom";
+        currentCustom = { title: cleanHeaderLine, items: [] };
+        customSections.push(currentCustom);
         continue;
       }
     }
@@ -500,6 +515,19 @@ export function parseDeterministicCvText(rawText, fileName = "Resume.pdf") {
       if (certName) certifications.push(certName);
       continue;
     }
+
+    if (currentSection === "languages") {
+      line.split(/[,|•;]+/).map(l => l.trim()).filter(Boolean).forEach(l => {
+        languages.push({ name: l, level: "Proficient" });
+      });
+      continue;
+    }
+
+    if (currentSection === "custom" && currentCustom) {
+      const itemText = cleanBullet(line);
+      if (itemText) currentCustom.items.push(itemText);
+      continue;
+    }
   }
 
   // Deduplicate education entries
@@ -526,7 +554,8 @@ export function parseDeterministicCvText(rawText, fileName = "Resume.pdf") {
     education: uniqueEdu,
     projects,
     certifications,
-    languages: []
+    languages,
+    customSections: customSections.filter(cs => cs.items.length > 0)
   };
 }
 

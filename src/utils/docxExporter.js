@@ -64,6 +64,7 @@ export async function exportResumeToDocx(resume) {
     const projects = Array.isArray(resume.projects) ? resume.projects : [];
     const certifications = Array.isArray(resume.certifications) ? resume.certifications : [];
     const languages = Array.isArray(resume.languages) ? resume.languages : [];
+    const customSections = Array.isArray(resume.customSections) ? resume.customSections : [];
 
     const styleProfile = resume.styleProfile || {};
     const templateId = styleProfile.templateId || resume.templateId || 'modern-executive';
@@ -373,8 +374,9 @@ export async function exportResumeToDocx(resume) {
             paras.push(new Paragraph({ children: [makeLinkRun(`github.com/${ghHandle}`, contact.github, sideText, sz(18))], spacing: { after: 35, line: lineTwips } }));
           }
         }
-        if (contact.portfolio) {
-          paras.push(new Paragraph({ children: [makeLinkRun(contact.portfolio.replace(/^https?:\/\//i, ''), contact.portfolio, sideText, sz(18))], spacing: { after: 45, line: lineTwips } }));
+        const portfolioUrl = contact.website || contact.portfolio;
+        if (portfolioUrl) {
+          paras.push(new Paragraph({ children: [makeLinkRun(portfolioUrl.replace(/^https?:\/\//i, ''), portfolioUrl, sideText, sz(18))], spacing: { after: 45, line: lineTwips } }));
         }
       }
 
@@ -647,7 +649,20 @@ export async function exportResumeToDocx(resume) {
                 spacing: { after: 80, line: lineTwips }
               })
             ]
-          : [])
+          : []),
+        ...customSections.flatMap((sec) => [
+          makeSectionTitle(sec.title || 'Additional Details', accentHex, accentHex),
+          ...(Array.isArray(sec.items) ? sec.items : []).map(
+            (item) =>
+              new Paragraph({
+                children: [
+                  new TextRun({ text: '•  ', bold: true, size: sz(18), color: accentHex, font: fontName }),
+                  new TextRun({ text: String(item), size: sz(18), color: bodyHex, font: fontName })
+                ],
+                spacing: { after: 45, line: lineTwips }
+              })
+          )
+        ])
       );
 
       sections = [
