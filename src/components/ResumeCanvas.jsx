@@ -59,6 +59,25 @@ export default function ResumeCanvas({
     ? 'p-2.5 bg-slate-50 border border-slate-200 rounded-lg break-inside-avoid'
     : 'border-l-2 pl-3 py-0.5 break-inside-avoid';
   const projectCardStyle = useProjectBoxes ? undefined : { borderColor: activeAccent };
+
+  const renderCustomSectionsBlock = () => {
+    if (!customSections.length) return null;
+    return customSections.map((sec, sIdx) => (
+      <section key={sIdx} className="mb-3 break-inside-avoid">
+        <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-0.5 mb-1.5" style={{ borderColor: activeAccent }}>
+          {sec.title}
+        </h2>
+        <ul className="space-y-0.5 text-[11px] text-slate-700 leading-snug">
+          {(Array.isArray(sec.items) ? sec.items : []).map((item, iIdx) => (
+            <li key={iIdx} className="flex items-start gap-1.5">
+              <span className="shrink-0 font-bold select-none" style={{ color: activeAccent }}>•</span>
+              <span className="flex-1">{item}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ));
+  };
   const activeSidebarBg = sidebarBgColor || cv.styleProfile?.sidebarBg || "";
   const activeMainBg = mainBgColor || cv.styleProfile?.mainBg || "";
   const activeCardBg = cardBgColor || cv.styleProfile?.cardBg || "";
@@ -367,6 +386,7 @@ export default function ResumeCanvas({
             )}
           </section>
         )}
+        {renderCustomSectionsBlock()}
       </div>
     );
   }
@@ -667,6 +687,7 @@ export default function ResumeCanvas({
             )}
           </section>
         )}
+        {renderCustomSectionsBlock()}
       </div>
     );
   }
@@ -1442,6 +1463,7 @@ export default function ResumeCanvas({
             )}
           </section>
         )}
+        {renderCustomSectionsBlock()}
       </div>
     );
   }

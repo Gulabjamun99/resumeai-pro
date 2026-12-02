@@ -220,6 +220,12 @@ JSON SCHEMA SPECIFICATION (Return strictly valid JSON):
   "languages": [
     { "name": "Language", "level": "Fluent / Native / Intermediate" }
   ],
+  "customSections": [
+    {
+      "title": "Exact Section Heading from CV (e.g. Achievements, Awards, Publications, Clinical Rotations, Patents, Volunteering)",
+      "items": ["Verbatim achievement or entry from that section"]
+    }
+  ],
   "styleProfile": {
     "templateId": "modern-executive",
     "accentColor": "#2563eb",

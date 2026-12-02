@@ -222,4 +222,46 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     await expect(page.locator('button:has-text("Open in Studio & Fix with AI")')).toBeVisible();
   });
 
+  test('Universal Custom Sections: Key Achievements renders across templates', async ({ page }) => {
+    const cvWithAchievements = [
+      'Priya Nair',
+      'Senior Product Analyst',
+      'priya.nair@example.com | +91 9876501234 | Bengaluru, India',
+      '',
+      'SUMMARY',
+      'Product analyst with 5 years of experience in fintech growth.',
+      '',
+      'EXPERIENCE',
+      'Lead Analyst — FinScale Labs (2022 - Present)',
+      '- Improved onboarding conversion by 18% through funnel instrumentation.',
+      '',
+      'KEY ACHIEVEMENTS',
+      '- Winner of National FinTech Hackathon 2024 among 400 teams.',
+      '- Awarded Star Performer of the Year 2023 at FinScale Labs.',
+      '',
+      'SKILLS',
+      'SQL, Python, Amplitude, A/B Testing',
+    ].join('\n');
+
+    const fileInput = page.locator('input[type="file"]');
+    await fileInput.setInputFiles({
+      name: 'priya_achievements_cv.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from(cvWithAchievements, 'utf-8'),
+    });
+
+    await expect(page.locator('text=Priya Nair')).toBeVisible({ timeout: 10000 });
+    const canvasText = await page.locator('#resume-document').innerText();
+    expect(canvasText.toUpperCase()).toContain('KEY ACHIEVEMENTS');
+    expect(canvasText).toContain('Winner of National FinTech Hackathon 2024');
+    expect(canvasText).toContain('Awarded Star Performer of the Year 2023');
+
+    // Switch to Classic Ivy template and verify Key Achievements still renders
+    await page.click('button:has-text("Templates")');
+    await page.click('button:has-text("Classic Ivy")');
+    const ivyText = await page.locator('#resume-document').innerText();
+    expect(ivyText.toUpperCase()).toContain('KEY ACHIEVEMENTS');
+    expect(ivyText).toContain('Winner of National FinTech Hackathon 2024');
+  });
+
 });

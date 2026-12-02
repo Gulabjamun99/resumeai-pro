@@ -205,7 +205,7 @@ export function parseDeterministicCvText(rawText, fileName = "Resume.pdf") {
   const SECTION_CERT = /^(?:certifications|certificates|courses\s*&?\s*certifications)$/i;
   const SECTION_SUMM = /^(?:executive\s+|professional\s+)?(?:summary|profile|about\s*me|objective)$/i;
   const SECTION_LANG = /^(?:languages|languages\s+known)$/i;
-  const SECTION_CUSTOM = /^(?:achievements|awards(?:\s*&?\s*(?:honors|achievements|recognition))?|honors|publications(?:\s*&?\s*research)?|research(?:\s+experience)?|clinical\s+(?:rotations|experience|training)|medical\s+licenses?|licenses?(?:\s*&?\s*registrations?)?|patents?|hackathons?|open\s+source|volunteering|volunteer\s+(?:experience|work)|key\s+campaigns|campaigns|conferences?(?:\s*&?\s*workshops?)?|workshops?|teaching\s+experience|bar\s+admissions?|extra-?curricular(?:\s+activities)?|activities|industrial\s+training)$/i;
+  const SECTION_CUSTOM = /^(?:(?:key|academic|scholastic|notable|major|professional)\s+)?(?:achievements|awards(?:\s*(?:&|and)\s*(?:honors|achievements|recognition))?|honors|publications(?:\s*(?:&|and)\s*research)?|research(?:\s+experience)?|clinical\s+(?:rotations|experience|training)|medical\s+licenses?|licenses?(?:\s*(?:&|and)\s*registrations?)?|patents?|hackathons?|open\s+source|volunteering|volunteer\s+(?:experience|work)|key\s+campaigns|campaigns|conferences?(?:\s*(?:&|and)\s*workshops?)?|workshops?|teaching\s+experience|bar\s+admissions?|(?:extra|co)-?curricular(?:\s+activities)?|activities|industrial\s+training|hobbies|interests)(?:\s*(?:&|and)\s*(?:achievements|awards|activities|honors))?$/i;
 
   let currentSection = "header";
   let currentExp = null;
