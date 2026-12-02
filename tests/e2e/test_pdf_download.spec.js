@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import fs from 'fs';
 
 test('Debug PDF Download and Capture Console Errors', async ({ page }) => {
   const errors = [];
@@ -36,6 +37,11 @@ test('Debug PDF Download and Capture Console Errors', async ({ page }) => {
   await page.click('button:has-text("Confirm & Download PDF")');
 
   const download = await downloadPromise;
-  console.log('DOWNLOAD RESULT:', download ? await download.suggestedFilename() : 'NO DOWNLOAD');
+  expect(download).not.toBeNull();
+  const downloadedPath = await download.path();
+  const stats = fs.statSync(downloadedPath);
+  console.log('DOWNLOAD RESULT:', await download.suggestedFilename(), 'SIZE_BYTES:', stats.size);
+  expect(stats.size).toBeGreaterThan(1000);
+  expect(stats.size).toBeLessThan(2 * 1024 * 1024);
   console.log('ALL ERRORS CAPTURED:', errors);
 });
