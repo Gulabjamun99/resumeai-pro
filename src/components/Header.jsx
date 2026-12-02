@@ -190,25 +190,25 @@ export default function Header({
                 <Key className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-slate-900 text-base">Gemini AI Settings</h3>
-                <p className="text-xs text-slate-500">Configure your Google Gemini API Key</p>
+                <h3 className="font-bold text-slate-900 text-base">ResuFrame AI Settings</h3>
+                <p className="text-xs text-slate-500">Configure your ResuFrame AI Engine Key</p>
               </div>
             </div>
 
             <p className="text-xs text-slate-600 leading-relaxed mb-4">
-              Enter your Google AI Studio Gemini API Key for high-speed parsing, multi-modal vision, and live interactive career coaching. The key is saved safely in your browser.
+              Enter your ResuFrame AI Engine Key for high-speed parsing, multi-modal vision, and live interactive career coaching. The key is saved safely in your browser.
             </p>
 
             <form onSubmit={handleSaveKey} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Gemini API Key
+                  ResuFrame AI Key
                 </label>
                 <input
                   type="password"
                   value={inputKey}
                   onChange={(e) => setInputKey(e.target.value)}
-                  placeholder="AIzaSy... or paste key here"
+                  placeholder="Paste your AI engine key here"
                   className="w-full text-xs font-mono px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                 />
               </div>

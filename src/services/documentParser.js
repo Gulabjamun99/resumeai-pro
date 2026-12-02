@@ -571,9 +571,9 @@ export async function parseDocumentFile(file, onProgress) {
   const extension = fileName.split('.').pop().toLowerCase();
   if (onProgress) onProgress(`Reading ${fileName}...`);
 
-  // 1. Image Files (.png, .jpg, .jpeg, .webp) -> Direct Gemini Vision
+  // 1. Image Files (.png, .jpg, .jpeg, .webp) -> Direct ResuFrame Vision
   if (['png', 'jpg', 'jpeg', 'webp'].includes(extension)) {
-    if (onProgress) onProgress("Analyzing image layout with Gemini Vision...");
+    if (onProgress) onProgress("Analyzing image layout with ResuFrame Vision...");
     const dataUrl = await readDataUrlSafe(file);
     if (dataUrl) {
       try {
@@ -607,7 +607,7 @@ export async function parseDocumentFile(file, onProgress) {
     }
 
     if (docxText && docxText.trim().length > 20) {
-      if (onProgress) onProgress("Synthesizing CV data with Gemini...");
+      if (onProgress) onProgress("Synthesizing CV data with ResuFrame AI...");
       try {
         const aiResult = await parseCvWithGemini(docxText);
         if (aiResult && (aiResult.header?.name || aiResult.experiences?.length > 0)) {
@@ -677,9 +677,9 @@ export async function parseDocumentFile(file, onProgress) {
           }
         }
 
-        // If it was a scanned/image PDF with 0 text items, run Gemini Vision
+        // If it was a scanned/image PDF with 0 text items, run ResuFrame Vision
         if (fullText.trim().length < 30 && pageImages.length > 0) {
-          if (onProgress) onProgress("Extracting scanned text via Gemini Multi-Modal Vision...");
+          if (onProgress) onProgress("Extracting scanned text via ResuFrame Vision...");
           try {
             const visionResult = await parseCvWithGeminiVision(pageImages);
             if (visionResult && (visionResult.header?.name || visionResult.experiences?.length > 0)) {
@@ -690,9 +690,9 @@ export async function parseDocumentFile(file, onProgress) {
           }
         }
 
-        // If digital text was extracted, run Gemini AI
+        // If digital text was extracted, run ResuFrame AI
         if (fullText.trim().length >= 30) {
-          if (onProgress) onProgress("Extracting candidate facts via Gemini AI...");
+          if (onProgress) onProgress("Extracting candidate facts via ResuFrame AI...");
           try {
             const aiResult = await parseCvWithGemini(fullText);
             if (aiResult && (aiResult.header?.name || aiResult.experiences?.length > 0)) {
