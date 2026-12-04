@@ -1341,6 +1341,41 @@ export default function InteractiveLiveStudio({
                   />
                 </div>
 
+                {/* What We Understood From JD + Hover Popover */}
+                {jdAnalysis.jdSummary && (
+                  <div className="bg-white/90 p-3 rounded-xl border border-amber-200/80 space-y-1.5 relative">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10.5px] font-bold text-slate-800 uppercase tracking-wider">
+                        What We Understood From JD
+                      </span>
+                      <div className="relative group">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full cursor-help">
+                          ? How JD is Read
+                        </span>
+                        <div className="hidden group-hover:block absolute right-0 top-6 z-30 w-64 p-3 rounded-xl bg-slate-900 text-white text-[11px] leading-relaxed shadow-xl border border-slate-700">
+                          <p className="font-bold text-blue-300 mb-1">Company Info Ignored, Only Job Work Extracted</p>
+                          <p className="text-slate-200">
+                            We ignore company "About Us", culture words (like "young/dynamic"), perks, and HR fluff. Only the actual role work, responsibilities, and skills needed for the job are matched to your CV.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <p className="text-xs font-bold text-slate-900">
+                      Target Role: <span className="text-blue-700">{jdAnalysis.jdSummary.detectedRole}</span>
+                    </p>
+                    {jdAnalysis.jdSummary.coreFocus?.length > 0 && (
+                      <ul className="space-y-0.5 text-[11px] text-slate-600 list-disc pl-4">
+                        {jdAnalysis.jdSummary.coreFocus.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
+                    )}
+                    <p className="text-[10px] text-emerald-700 font-medium">
+                      ✓ Company details & HR fluff skipped — focused only on job skills & work
+                    </p>
+                  </div>
+                )}
+
                 {jdAnalysis.matchedKeywords?.length > 0 && (
                   <div>
                     <span className="text-[10.5px] font-bold text-emerald-800 uppercase tracking-wider block mb-1">

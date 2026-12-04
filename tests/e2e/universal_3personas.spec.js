@@ -289,4 +289,29 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     expect(canvasText).toContain('TypeScript, Docker, Kubernetes');
   });
 
+  test('Tailor to JD: Ignores Company About/Young Fluff & Shows What Was Understood', async ({ page }) => {
+    const fileInput = page.locator('input[type="file"]');
+    await fileInput.setInputFiles('tests/fixtures/e2e_test_candidate.txt');
+    await expect(page.locator('text=E2E Test Candidate')).toBeVisible({ timeout: 10000 });
+
+    await page.click('button:has-text("Tailor to JD")');
+    const jdTextarea = page.locator('textarea[placeholder*="Paste Job Description (JD) requirements"]');
+    await jdTextarea.fill([
+      'Role: Senior Frontend Engineer',
+      'About Us:',
+      'We are a Young, dynamic company with great Benefits, Perks, and Equal Opportunity culture.',
+      'Responsibilities:',
+      '- Build scalable web apps using React, TypeScript, and REST API.',
+      '- Deploy services with Docker and CI/CD.',
+    ].join('\n'));
+
+    await expect(page.locator('text=What We Understood From JD')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('p:has-text("Target Role:")')).toContainText('Senior Frontend Engineer');
+    await expect(page.locator('button:has-text("+ React")')).toBeVisible();
+    await expect(page.locator('button:has-text("+ TypeScript")')).toBeVisible();
+    await expect(page.locator('button:has-text("+ Young")')).toHaveCount(0);
+    await expect(page.locator('button:has-text("+ About")')).toHaveCount(0);
+    await expect(page.locator('button:has-text("+ Benefits")')).toHaveCount(0);
+  });
+
 });

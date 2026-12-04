@@ -1137,15 +1137,50 @@ export function analyzeCvJdMatch(currentCv, jdText) {
       currentMatchScore: 0,
       matchedKeywords: [],
       missingKeywords: [],
-      optimizationPlan: []
+      optimizationPlan: [],
+      jdSummary: null
     };
   }
 
-  const jdLower = jdText.toLowerCase();
+  // Strip company boilerplate / HR fluff sections ("About Us", "Benefits", "Equal Opportunity", etc.)
+  // so only actual job work, responsibilities, and required skills are analyzed.
+  const rawLines = jdText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const boilerplateHeadingRe = /^(about\s+(us|the\s+company|company|organization)|who\s+we\s+are|company\s+overview|why\s+join\s+us|our\s+(culture|mission|values|story)|benefits|perks|compensation|salary|equal\s+opportunity|eeo|diversity|how\s+to\s+apply)\b[:\s-]*$/i;
+  const workHeadingRe = /^(responsibilities|what\s+you(\s+will|'ll)\s+do|role\s+overview|key\s+responsibilities|requirements|qualifications|skills|what\s+we(\s+are|'re)\s+looking\s+for|must\s+have|preferred|technical\s+skills|job\s+duties|your\s+impact)\b[:\s-]*/i;
+
+  const workLines = [];
+  let inBoilerplate = false;
+  for (const line of rawLines) {
+    if (boilerplateHeadingRe.test(line)) {
+      inBoilerplate = true;
+      continue;
+    }
+    if (workHeadingRe.test(line)) {
+      inBoilerplate = false;
+      workLines.push(line);
+      continue;
+    }
+    // Also skip inline sentences clearly describing company age/culture/benefits
+    if (
+      /^(we are a (young|fast-growing|leading|dynamic|global|startup)|equal opportunity employer|competitive salary|health insurance|paid time off)/i.test(line)
+    ) {
+      continue;
+    }
+    if (!inBoilerplate) {
+      workLines.push(line);
+    }
+  }
+
+  const cleanJdText = workLines.length > 0 ? workLines.join('\n') : jdText;
+  const jdLower = cleanJdText.toLowerCase();
+
   const cvCorpus = [
     currentCv.header?.title || '',
     currentCv.header?.summary || '',
-    ...(Array.isArray(currentCv.skills) ? currentCv.skills : []),
+    currentCv.summary || '',
+    ...(Array.isArray(currentCv.skills)
+      ? currentCv.skills.map(s => (typeof s === 'string' ? s : s?.items ? s.items.join(' ') : s?.name || ''))
+      : []),
     ...(Array.isArray(currentCv.experiences)
       ? currentCv.experiences.flatMap(e => [e.role || '', e.company || '', ...(e.bullets || [])])
       : []),
@@ -1154,35 +1189,74 @@ export function analyzeCvJdMatch(currentCv, jdText) {
       : []),
     ...(Array.isArray(currentCv.certifications)
       ? currentCv.certifications.map(c => (typeof c === 'string' ? c : c.name || ''))
+      : []),
+    ...(Array.isArray(currentCv.customSections)
+      ? currentCv.customSections.flatMap(sec => [sec.title || '', ...(sec.items || [])])
       : [])
   ]
     .join(' ')
     .toLowerCase();
 
   const knownKeywords = [
+    // Tech & Engineering
     'Python', 'Java', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'SQL', 'PostgreSQL',
     'MongoDB', 'Redis', 'Docker', 'Kubernetes', 'AWS', 'Azure', 'GCP', 'Git', 'CI/CD', 'GraphQL',
-    'REST API', 'Microservices', 'Linux', 'TailwindCSS', 'HTML', 'CSS', 'Data Analysis', 'Machine Learning',
-    'Excel', 'Power BI', 'Tableau', 'Agile', 'Scrum', 'System Design', 'Problem Solving', 'Leadership',
-    'Project Management', 'Communication', 'Financial Modeling', 'Accounting', 'Tally', 'Audit',
-    'Clinical Research', 'Patient Care', 'AutoCAD', 'SolidWorks', 'Digital Marketing', 'SEO', 'CRM',
-    'Salesforce', 'Testing', 'Playwright', 'Selenium', 'Django', 'Spring Boot', 'FastAPI', 'C++', 'Go'
+    'REST API', 'Microservices', 'Linux', 'Tailwind CSS', 'TailwindCSS', 'HTML', 'CSS', 'Data Analysis',
+    'Machine Learning', 'Deep Learning', 'NLP', 'GenAI', 'LLM', 'Excel', 'Power BI', 'Tableau', 'Spark',
+    'Agile', 'Scrum', 'System Design', 'Problem Solving', 'Leadership', 'Project Management',
+    'Communication', 'Testing', 'Playwright', 'Selenium', 'Jest', 'Cypress', 'Django', 'Spring Boot',
+    'FastAPI', 'C++', 'C#', '.NET', 'Go', 'Flutter', 'React Native', 'Figma', 'UI/UX', 'Wireframing',
+    // Finance, Accounting & Business
+    'Financial Modeling', 'Accounting', 'Tally', 'GST', 'Taxation', 'Audit', 'SAP', 'ERP', 'Forecasting',
+    'Budgeting', 'Risk Management', 'Compliance', 'Excel VBA', 'Stakeholder Management',
+    // Marketing, Sales & HR
+    'Digital Marketing', 'SEO', 'SEM', 'Google Ads', 'Meta Ads', 'Content Strategy', 'CRM', 'Salesforce',
+    'HubSpot', 'Lead Generation', 'B2B Sales', 'Account Management', 'Recruitment', 'Talent Acquisition',
+    'HRIS', 'Onboarding', 'Operations', 'Supply Chain', 'Procurement', 'Six Sigma',
+    // Healthcare & Core Engineering
+    'Clinical Research', 'Patient Care', 'EMR', 'HIPAA', 'Pharmacovigilance', 'AutoCAD', 'SolidWorks',
+    'MATLAB', 'CAD', 'QA/QC', 'PLC'
   ];
 
   const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const jdKeywords = knownKeywords.filter((kw) => {
+  const jdKeywords = [];
+  for (const kw of knownKeywords) {
     const pattern = new RegExp(`(^|[^a-z0-9])${escapeRegex(kw.toLowerCase())}([^a-z0-9]|$)`, 'i');
-    return pattern.test(jdLower);
-  });
+    if (pattern.test(jdLower)) {
+      // Avoid duplicate Tailwind CSS / TailwindCSS
+      const norm = kw.toLowerCase().replace(/\s+/g, '');
+      if (!jdKeywords.some(k => k.toLowerCase().replace(/\s+/g, '') === norm)) {
+        jdKeywords.push(kw);
+      }
+    }
+  }
 
-  // Also extract meaningful capitalized/technical tokens from JD if curated list has few hits
+  // Only add genuine acronyms/tools (e.g., KPI, ROI, SaaS, B2B, SAP, ETL, HIPAA) if curated list had few hits;
+  // NEVER dump generic English/HR/company words like "About", "Young", "Company", "Benefits" into keywords.
+  const hrNoiseWords = new Set([
+    'about', 'young', 'dynamic', 'fast', 'paced', 'passionate', 'company', 'organization', 'team',
+    'culture', 'family', 'startup', 'global', 'leading', 'best', 'benefits', 'perks', 'salary',
+    'competitive', 'equal', 'opportunity', 'employer', 'diversity', 'hybrid', 'remote', 'onsite',
+    'india', 'bengaluru', 'bangalore', 'mumbai', 'delhi', 'hyderabad', 'pune', 'chennai', 'noida',
+    'gurgaon', 'apply', 'candidate', 'candidates', 'seeking', 'looking', 'hiring', 'role', 'position',
+    'job', 'description', 'requirements', 'required', 'preferred', 'qualifications', 'responsibilities',
+    'skills', 'experience', 'years', 'year', 'degree', 'bachelor', 'master', 'strong', 'good', 'great',
+    'excellent', 'must', 'have', 'with', 'from', 'that', 'this', 'your', 'our', 'will', 'are', 'for',
+    'and', 'the', 'you', 'who', 'what', 'why', 'how', 'join', 'work', 'working', 'ability', 'proven',
+    'minimum', 'plus', 'bonus', 'including', 'across', 'within', 'using', 'ensure', 'support', 'help'
+  ]);
+
   if (jdKeywords.length < 5) {
-    const stopWords = new Set(['The', 'And', 'For', 'With', 'You', 'Will', 'Are', 'Our', 'Your', 'This', 'That', 'Must', 'Have', 'From', 'Role', 'Team', 'Work', 'Job', 'Description', 'Skills', 'Experience', 'Requirements', 'Required', 'Preferred', 'Strong', 'Good']);
-    const extraTokens = jdText.match(/\b[A-Z][a-zA-Z0-9+#.]{2,}\b/g) || [];
-    for (const tok of extraTokens) {
-      if (!stopWords.has(tok) && !jdKeywords.some(k => k.toLowerCase() === tok.toLowerCase())) {
+    const acronymOrToolTokens = cleanJdText.match(/\b([A-Z]{2,6}|[A-Za-z0-9]+(?:\.[A-Za-z0-9]+|\+\+|#))\b/g) || [];
+    for (const tok of acronymOrToolTokens) {
+      const lowerTok = tok.toLowerCase();
+      if (
+        !hrNoiseWords.has(lowerTok) &&
+        tok.length >= 2 &&
+        !jdKeywords.some(k => k.toLowerCase() === lowerTok)
+      ) {
         jdKeywords.push(tok);
-        if (jdKeywords.length >= 12) break;
+        if (jdKeywords.length >= 10) break;
       }
     }
   }
@@ -1190,23 +1264,50 @@ export function analyzeCvJdMatch(currentCv, jdText) {
   const matchedKeywords = jdKeywords.filter((kw) => cvCorpus.includes(kw.toLowerCase()));
   const missingKeywords = jdKeywords.filter((kw) => !cvCorpus.includes(kw.toLowerCase()));
 
+  // Build plain-language "What we understood from this JD" summary (excluding company boilerplate)
+  let detectedRole = '';
+  const explicitRoleLine = rawLines.find(l => /^(job\s*title|role|position|designation)\s*[:\-]/i.test(l));
+  if (explicitRoleLine) {
+    detectedRole = explicitRoleLine.replace(/^(job\s*title|role|position|designation)\s*[:\-]\s*/i, '').trim();
+  } else {
+    const firstRoleCandidate = rawLines.find(
+      l => l.length >= 4 && l.length <= 65 && !boilerplateHeadingRe.test(l) && !/^(we are|about|our company)/i.test(l)
+    );
+    if (firstRoleCandidate) {
+      detectedRole = firstRoleCandidate.replace(/^(hiring|looking for|seeking)\s+(a|an)?\s*/i, '').trim();
+    }
+  }
+
+  const coreFocus = workLines
+    .filter(l => l.length >= 22 && !workHeadingRe.test(l) && !boilerplateHeadingRe.test(l))
+    .map(l => l.replace(/^[-*•▸\d.)\s]+/, '').trim())
+    .filter(l => l.length >= 18)
+    .slice(0, 3)
+    .map(l => (l.length > 110 ? `${l.slice(0, 107).trim()}...` : l));
+
+  const jdSummary = {
+    detectedRole: detectedRole || 'Target Role from JD',
+    coreFocus,
+    companyFluffIgnored: rawLines.length > workLines.length
+  };
+
   let currentMatchScore = 35;
   if (jdKeywords.length > 0) {
     const ratio = matchedKeywords.length / jdKeywords.length;
     currentMatchScore = Math.round(25 + ratio * 70);
   }
-  const hasSummary = Boolean(currentCv.header?.summary?.trim());
+  const hasSummary = Boolean((currentCv.header?.summary || currentCv.summary || '').trim());
   if (!hasSummary) currentMatchScore = Math.max(18, currentMatchScore - 8);
   currentMatchScore = Math.min(96, Math.max(15, currentMatchScore));
 
   const optimizationPlan = [
     hasSummary
-      ? 'Sharpen the Executive Summary to match the target role and JD priorities.'
-      : 'Generate a concise 2–3 line Executive Summary aligned with the target JD.',
-    'Reframe existing Experience and Project bullets using exact ATS terminology from the JD (0% invented facts).',
+      ? 'Sharpen your Summary strictly around the job responsibilities & target role.'
+      : 'Generate a concise 2–3 line Summary aligned with the job responsibilities.',
+    'Reframe existing Experience & Project bullets using the JD’s real work skills (company "About Us" & HR fluff ignored, 0% fake facts).',
     missingKeywords.length > 0
-      ? `Highlight missing high-priority JD keywords (${missingKeywords.slice(0, 5).join(', ')}) so you can add any genuine skills in one click.`
-      : 'All key JD keywords are already present; boost placement and action-verb impact.',
+      ? `Review missing job-relevant skills (${missingKeywords.slice(0, 5).join(', ')}) — click + only if you genuinely have them.`
+      : 'All key job skills from this JD are already present; boost action-verb & metric clarity.',
     'Verify 1–2 page A4 layout and recruiter scan readability.'
   ];
 
@@ -1214,7 +1315,8 @@ export function analyzeCvJdMatch(currentCv, jdText) {
     currentMatchScore,
     matchedKeywords,
     missingKeywords,
-    optimizationPlan
+    optimizationPlan,
+    jdSummary
   };
 }
 
@@ -1235,14 +1337,15 @@ export async function tailorCvToJd(arg1, arg2) {
   if (!currentCv || !jdText) return null;
   const baselineAnalysis = analyzeCvJdMatch(currentCv, jdText);
 
-  const systemInstruction = `You are the Lead ATS Optimization Specialist at ResumeAI Pro.
-Your mission is to semantically align the candidate's existing verified resume with the target Job Description (JD) to unlock a 95%+ ATS semantic match.
+  const systemInstruction = `You are the Lead ATS Optimization Specialist at ResuFrame AI.
+Your mission is to semantically align the candidate's existing verified resume with the ACTUAL JOB WORK & REQUIRED SKILLS in the target Job Description (JD) to unlock a 95%+ ATS semantic match.
 
 RULES:
-1. Semantically align existing responsibilities with high-priority JD keywords without inventing fake roles or fake companies.
-2. Emphasize transferable skills and relevant tools mentioned in the JD.
-3. Keep all resume text in 100% polished Corporate English.
-4. Keep the CV strictly within 1 to 2 standard A4 pages.
+1. IGNORE company boilerplate ("About Us", company age/culture like "young & dynamic", perks, benefits, location, EEO statements). Candidates never put company descriptions in their CV.
+2. FOCUS ONLY on actual work responsibilities, job duties, technical/domain skills, tools, and role requirements.
+3. Semantically align existing responsibilities with high-priority job-relevant JD keywords without inventing fake roles, fake skills, or fake companies.
+4. Keep all resume text in 100% polished Corporate English.
+5. Keep the CV strictly within 1 to 2 standard A4 pages.
 
 JSON RESPONSE FORMAT:
 {
