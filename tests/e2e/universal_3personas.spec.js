@@ -297,9 +297,10 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     await page.click('button:has-text("Tailor to JD")');
     const jdTextarea = page.locator('textarea[placeholder*="Paste Job Description (JD) requirements"]');
     await jdTextarea.fill([
-      'Role: Senior Frontend Engineer',
-      'About Us:',
-      'We are a Young, dynamic company with great Benefits, Perks, and Equal Opportunity culture.',
+      'Job Summary:',
+      'Founded in 2016 by Gaurav Jalan, mPokket was born from a simple yet powerful realisation.',
+      'At mPokket, we exist to remove the financial friction that stalls potential. Rated 4.6 on Glassdoor and 4.5 on AmbitionBox.',
+      'Senior Frontend Engineer',
       'Responsibilities:',
       '- Build scalable web apps using React, TypeScript, and REST API.',
       '- Deploy services with Docker and CI/CD.',
@@ -307,8 +308,13 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
 
     await expect(page.locator('text=What We Understood From JD')).toBeVisible({ timeout: 5000 });
     await expect(page.locator('p:has-text("Target Role:")')).toContainText('Senior Frontend Engineer');
+    await expect(page.locator('p:has-text("Target Role:")')).not.toContainText('Job Summary');
+    const understoodCard = page.locator('div:has(> div > span:has-text("What We Understood From JD"))').first();
+    await expect(understoodCard).not.toContainText('Founded in 2016');
     await expect(page.locator('button:has-text("+ React")')).toBeVisible();
     await expect(page.locator('button:has-text("+ TypeScript")')).toBeVisible();
+    await expect(page.locator('button:has-text("+ 4.6")')).toHaveCount(0);
+    await expect(page.locator('button:has-text("+ 4.5")')).toHaveCount(0);
     await expect(page.locator('button:has-text("+ Young")')).toHaveCount(0);
     await expect(page.locator('button:has-text("+ About")')).toHaveCount(0);
     await expect(page.locator('button:has-text("+ Benefits")')).toHaveCount(0);

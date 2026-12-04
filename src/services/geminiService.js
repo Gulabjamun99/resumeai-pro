@@ -1142,32 +1142,41 @@ export function analyzeCvJdMatch(currentCv, jdText) {
     };
   }
 
-  // Strip company boilerplate / HR fluff sections ("About Us", "Benefits", "Equal Opportunity", etc.)
+  // Strip company boilerplate / HR fluff sections AND company-story sentences (even under "Job Summary:")
   // so only actual job work, responsibilities, and required skills are analyzed.
   const rawLines = jdText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const boilerplateHeadingRe = /^(about\s+(us|the\s+company|company|organization)|who\s+we\s+are|company\s+overview|why\s+join\s+us|our\s+(culture|mission|values|story)|benefits|perks|compensation|salary|equal\s+opportunity|eeo|diversity|how\s+to\s+apply)\b[:\s-]*$/i;
-  const workHeadingRe = /^(responsibilities|what\s+you(\s+will|'ll)\s+do|role\s+overview|key\s+responsibilities|requirements|qualifications|skills|what\s+we(\s+are|'re)\s+looking\s+for|must\s+have|preferred|technical\s+skills|job\s+duties|your\s+impact)\b[:\s-]*/i;
+  const boilerplateHeadingRe = /^(about\s+(us|the\s+company|company|organization)|who\s+we\s+are|company\s+overview|company\s+profile|why\s+join\s+us|our\s+(culture|mission|values|story|journey)|benefits|perks|compensation|salary|equal\s+opportunity|eeo|diversity|how\s+to\s+apply)\b[:\s-]*$/i;
+  const sectionHeadingOnlyRe = /^(job\s*summary|job\s*description|summary|overview|role\s*overview|position\s*overview|about\s+the\s+role|responsibilities|what\s+you(\s+will|'ll)\s+do|key\s+responsibilities|requirements|qualifications|skills|key\s+skills|technical\s+skills|what\s+we(\s+are|'re)\s+looking\s+for|must\s+have|preferred|job\s+duties|your\s+impact|education|experience)\b[:\s-]*$/i;
+  const workHeadingRe = /^(responsibilities|what\s+you(\s+will|'ll)\s+do|role\s+overview|key\s+responsibilities|requirements|qualifications|skills|key\s+skills|what\s+we(\s+are|'re)\s+looking\s+for|must\s+have|preferred|technical\s+skills|job\s+duties|your\s+impact|what\s+you\s+bring)\b[:\s-]*/i;
+
+  const isCompanyStoryLine = (line) =>
+    /(\bfounded\s+in\s+\d{4}\b|\bwas\s+born\s+from\b|\bwe\s+exist\s+to\b|\bon\s+a\s+mission\s+to\b|\bour\s+(mission|vision|story|journey|belief)\b|\bshapes\s+everything\s+we\s+do\b|\bat\s+[A-Z][A-Za-z0-9&.-]+,\s+we\b|\bgreat\s+place\s+to\s+work\b|\bglassdoor\b|\bambitionbox\b|\bheadquartered\b|\bwe\s+are\s+a\s+(young|fast-growing|leading|dynamic|global|startup)\b|\bequal\s+opportunity\s+employer\b|\bcompetitive\s+salary\b|\bhealth\s+insurance\b|\bpaid\s+time\s+off\b)/i.test(line);
 
   const workLines = [];
+  const explicitWorkLines = [];
   let inBoilerplate = false;
+  let inExplicitWork = false;
   for (const line of rawLines) {
     if (boilerplateHeadingRe.test(line)) {
       inBoilerplate = true;
+      inExplicitWork = false;
       continue;
     }
     if (workHeadingRe.test(line)) {
       inBoilerplate = false;
+      inExplicitWork = true;
       workLines.push(line);
+      explicitWorkLines.push(line);
       continue;
     }
-    // Also skip inline sentences clearly describing company age/culture/benefits
-    if (
-      /^(we are a (young|fast-growing|leading|dynamic|global|startup)|equal opportunity employer|competitive salary|health insurance|paid time off)/i.test(line)
-    ) {
+    if (isCompanyStoryLine(line)) {
       continue;
     }
     if (!inBoilerplate) {
       workLines.push(line);
+      if (inExplicitWork) {
+        explicitWorkLines.push(line);
+      }
     }
   }
 
@@ -1247,11 +1256,16 @@ export function analyzeCvJdMatch(currentCv, jdText) {
   ]);
 
   if (jdKeywords.length < 5) {
-    const acronymOrToolTokens = cleanJdText.match(/\b([A-Z]{2,6}|[A-Za-z0-9]+(?:\.[A-Za-z0-9]+|\+\+|#))\b/g) || [];
+    const tokenSource = explicitWorkLines.length > 0 ? explicitWorkLines.join('\n') : cleanJdText;
+    // Must start with a letter (or .NET) so decimal ratings like 4.6, 4.5, 2016 are NEVER treated as skills
+    const acronymOrToolTokens = tokenSource.match(/\b[A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z]+|\+\+|#)?\b/g) || [];
     for (const tok of acronymOrToolTokens) {
       const lowerTok = tok.toLowerCase();
+      const isAcronymOrTech = /^[A-Z]{2,6}$/.test(tok) || /\.(js|ts|py|net)$/i.test(tok) || /\+\+|#/.test(tok);
       if (
+        isAcronymOrTech &&
         !hrNoiseWords.has(lowerTok) &&
+        !/^\d/.test(tok) &&
         tok.length >= 2 &&
         !jdKeywords.some(k => k.toLowerCase() === lowerTok)
       ) {
@@ -1264,22 +1278,29 @@ export function analyzeCvJdMatch(currentCv, jdText) {
   const matchedKeywords = jdKeywords.filter((kw) => cvCorpus.includes(kw.toLowerCase()));
   const missingKeywords = jdKeywords.filter((kw) => !cvCorpus.includes(kw.toLowerCase()));
 
-  // Build plain-language "What we understood from this JD" summary (excluding company boilerplate)
+  // Build plain-language "What we understood from this JD" summary (excluding company boilerplate & section headings)
   let detectedRole = '';
   const explicitRoleLine = rawLines.find(l => /^(job\s*title|role|position|designation)\s*[:\-]/i.test(l));
   if (explicitRoleLine) {
     detectedRole = explicitRoleLine.replace(/^(job\s*title|role|position|designation)\s*[:\-]\s*/i, '').trim();
   } else {
     const firstRoleCandidate = rawLines.find(
-      l => l.length >= 4 && l.length <= 65 && !boilerplateHeadingRe.test(l) && !/^(we are|about|our company)/i.test(l)
+      l =>
+        l.length >= 4 &&
+        l.length <= 65 &&
+        !boilerplateHeadingRe.test(l) &&
+        !sectionHeadingOnlyRe.test(l) &&
+        !isCompanyStoryLine(l) &&
+        !/^(we are|about|our company)/i.test(l)
     );
     if (firstRoleCandidate) {
       detectedRole = firstRoleCandidate.replace(/^(hiring|looking for|seeking)\s+(a|an)?\s*/i, '').trim();
     }
   }
 
-  const coreFocus = workLines
-    .filter(l => l.length >= 22 && !workHeadingRe.test(l) && !boilerplateHeadingRe.test(l))
+  const focusSource = explicitWorkLines.length > 0 ? explicitWorkLines : workLines;
+  const coreFocus = focusSource
+    .filter(l => l.length >= 22 && !workHeadingRe.test(l) && !sectionHeadingOnlyRe.test(l) && !boilerplateHeadingRe.test(l) && !isCompanyStoryLine(l))
     .map(l => l.replace(/^[-*•▸\d.)\s]+/, '').trim())
     .filter(l => l.length >= 18)
     .slice(0, 3)
