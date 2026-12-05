@@ -167,9 +167,9 @@ export default function ManualEditPanel({ resume, onCommitResume, onLiveDraftCha
         <div className="flex items-center gap-1.5">
           <span className="inline-flex items-center gap-1 text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
             <Sparkles className="w-3 h-3" />
-            0 AI Tokens
+            Instant Edit
           </span>
-          <span className="text-[11px] text-slate-500">Direct instant typing</span>
+          <span className="text-[11px] text-slate-500">Live preview on resume</span>
         </div>
         {isDirty ? (
           <button

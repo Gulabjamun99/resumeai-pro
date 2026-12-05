@@ -267,7 +267,7 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
 
     // Open Edit tab
     await page.click('button:has-text("Edit")');
-    await expect(page.locator('text=0 AI Tokens')).toBeVisible();
+    await expect(page.locator('text=Instant Edit')).toBeVisible();
 
     // Update Target Role / Title directly
     const roleInput = page.locator('input[placeholder="e.g. Software Engineer"]');
