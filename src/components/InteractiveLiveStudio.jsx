@@ -944,51 +944,40 @@ export default function InteractiveLiveStudio({
                 </div>
               </div>
 
-              {/* Search Bar */}
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
-                <input
-                  type="text"
-                  value={templateSearchQuery}
-                  onChange={(e) => setTemplateSearchQuery(e.target.value)}
-                  placeholder="Search 75 templates (e.g. ivy, tech, executive, compact, finance...)"
-                  className="w-full pl-8 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-500 outline-none transition"
-                />
-                {templateSearchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setTemplateSearchQuery('')}
-                    className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-
-              {/* Category Pills Bar */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 scrollbar-thin">
-                {CATEGORIES.map(cat => {
-                  const isCatActive = selectedCategory === cat.id;
-                  return (
+              {/* Search Bar & Category Dropdown */}
+              <div className="flex flex-col sm:flex-row gap-2">
+                <div className="relative flex-1">
+                  <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
+                  <input
+                    type="text"
+                    value={templateSearchQuery}
+                    onChange={(e) => setTemplateSearchQuery(e.target.value)}
+                    placeholder="Search 230 templates (e.g. swiss, photo, ivy, tech...)"
+                    className="w-full pl-8 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-500 outline-none transition"
+                  />
+                  {templateSearchQuery && (
                     <button
-                      key={cat.id}
                       type="button"
-                      onClick={() => setSelectedCategory(cat.id)}
-                      className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
-                        isCatActive
-                          ? 'bg-blue-600 text-white shadow-2xs'
-                          : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600'
-                      }`}
+                      onClick={() => setTemplateSearchQuery('')}
+                      className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
                     >
-                      <span>{cat.label}</span>
-                      <span className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono ${
-                        isCatActive ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-500'
-                      }`}>
-                        {cat.count}
-                      </span>
+                      <X className="w-3.5 h-3.5" />
                     </button>
-                  );
-                })}
+                  )}
+                </div>
+
+                <select
+                  aria-label="Template Category"
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="sm:w-52 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-blue-500 outline-none transition cursor-pointer"
+                >
+                  {CATEGORIES.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.label} ({cat.count})
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 

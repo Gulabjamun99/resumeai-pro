@@ -136,26 +136,20 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     await page.click('button:has-text("Blank Canvas & Chat")');
 
     // Switch to Design & Templates Tab
-    await page.click('button:has-text("Templates & Styles")');
+    await page.click('button:has-text("Templates (230)")');
     
-    // Verify 75 Templates are reported
-    await expect(page.locator('text=Choose ATS Template (75)')).toBeVisible();
-
-    // Check Categories are present
-    await expect(page.locator('button:has-text("Executive & Corporate")')).toBeVisible();
-    await expect(page.locator('button:has-text("Tech & Engineering")')).toBeVisible();
-    await expect(page.locator('button:has-text("Ivy League & Academic")')).toBeVisible();
-    await expect(page.locator('button:has-text("Compact 1-Page")')).toBeVisible();
-    await expect(page.locator('button:has-text("Two-Column Modern")')).toBeVisible();
-    await expect(page.locator('button:has-text("Finance & Consulting")')).toBeVisible();
-    await expect(page.locator('button:has-text("Creative & Minimal")')).toBeVisible();
+    // Verify Category Dropdown has 230 Templates
+    const catSelect = page.locator('select[aria-label="Template Category"]');
+    await expect(catSelect).toBeVisible();
+    await expect(catSelect).toContainText('All Templates (230)');
 
     // 1. Select Classic Ivy League
+    await page.selectOption('select[aria-label="Template Category"]', 'ivy');
     await page.click('button:has-text("Classic Ivy League")');
     await expect(page.locator('#resume-document')).toHaveClass(/font-serif/);
 
     // 2. Filter by Tech & Engineering Category
-    await page.click('button:has-text("Tech & Engineering")');
+    await page.selectOption('select[aria-label="Template Category"]', 'tech');
     await expect(page.locator('text=Silicon Valley Standard')).toBeVisible();
     await expect(page.locator('text=Full Stack Architect')).toBeVisible();
     await expect(page.locator('text=DevSecOps & Cloud Pro')).toBeVisible();
@@ -165,21 +159,23 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     await expect(page.locator('#resume-document')).toBeVisible();
 
     // 3. Test Search Bar for "McKinsey"
-    await page.fill('input[placeholder*="Search 75 templates"]', 'McKinsey');
+    await page.selectOption('select[aria-label="Template Category"]', 'all');
+    await page.fill('input[placeholder*="Search 230 templates"]', 'McKinsey');
     await expect(page.locator('text=McKinsey Strategy Consultant')).toBeVisible();
     await page.click('button:has-text("McKinsey Strategy Consultant")');
     await expect(page.locator('#resume-document')).toBeVisible();
 
     // Clear Search
-    await page.fill('input[placeholder*="Search 75 templates"]', '');
-    await page.click('button:has-text("All Templates")');
+    await page.fill('input[placeholder*="Search 230 templates"]', '');
+    await page.selectOption('select[aria-label="Template Category"]', 'all');
 
     // 4. Select Modern Two-Column Pro
+    await page.selectOption('select[aria-label="Template Category"]', 'two-column');
     await page.click('button:has-text("Modern Two-Column Pro")');
     await expect(page.locator('#resume-document')).toBeVisible();
 
     // 5. Select One Page Powerhouse (Compact Category)
-    await page.click('button:has-text("Compact 1-Page")');
+    await page.selectOption('select[aria-label="Template Category"]', 'compact');
     await expect(page.locator('text=One Page Powerhouse')).toBeVisible();
     await page.click('button:has-text("One Page Powerhouse")');
     await expect(page.locator('#resume-document')).toBeVisible();
@@ -329,7 +325,7 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     await expect(page.locator('button:has-text("Templates (230)")')).toBeVisible();
     await page.click('button:has-text("Templates (230)")');
     await expect(page.locator('button:has-text("Show More Templates")')).toBeVisible();
-    await page.click('button:has-text("Photo Modern")');
+    await page.selectOption('select[aria-label="Template Category"]', 'photo-modern');
     await page.click('button:has-text("Executive Portrait Navy")');
 
     // Without photo uploaded, no empty image slot should appear
