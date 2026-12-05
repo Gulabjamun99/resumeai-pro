@@ -346,6 +346,11 @@ export default function InteractiveLiveStudio({
   const [templateSearchQuery, setTemplateSearchQuery] = useState('');
   const [templateViewMode, setTemplateViewMode] = useState('tile'); // 'tile' | 'list'
   const [designSubTab, setDesignSubTab] = useState('layouts'); // 'layouts' | 'colors' | 'fonts'
+  const [visibleTemplateCount, setVisibleTemplateCount] = useState(24);
+
+  useEffect(() => {
+    setVisibleTemplateCount(24);
+  }, [selectedCategory, templateSearchQuery]);
 
   const [chatMessages, setChatMessages] = useState([
     {
@@ -996,7 +1001,7 @@ export default function InteractiveLiveStudio({
               ) : templateViewMode === 'tile' ? (
                 /* 1. LIVE MINIATURE TILE GRID VIEW (Real Scaled ResumeCanvas Preview) */
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {filteredTemplates.map((tpl) => {
+                  {filteredTemplates.slice(0, visibleTemplateCount).map((tpl) => {
                     const isSelected = selectedTemplate === tpl.id;
                     return (
                       <button
@@ -1043,7 +1048,7 @@ export default function InteractiveLiveStudio({
               ) : (
                 /* 2. COMPACT LIST VIEW */
                 <div className="space-y-2">
-                  {filteredTemplates.map((tpl) => {
+                  {filteredTemplates.slice(0, visibleTemplateCount).map((tpl) => {
                     const isSelected = selectedTemplate === tpl.id;
                     return (
                       <button
@@ -1082,6 +1087,17 @@ export default function InteractiveLiveStudio({
                       </button>
                     );
                   })}
+                </div>
+              )}
+              {filteredTemplates.length > visibleTemplateCount && (
+                <div className="pt-3 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleTemplateCount((c) => c + 24)}
+                    className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-xs font-semibold shadow-xs transition cursor-pointer"
+                  >
+                    Show More Templates (+{Math.min(24, filteredTemplates.length - visibleTemplateCount)}) • {visibleTemplateCount}/{filteredTemplates.length}
+                  </button>
                 </div>
               )}
             </div>

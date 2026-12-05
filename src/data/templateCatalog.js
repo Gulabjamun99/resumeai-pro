@@ -7,15 +7,15 @@
  */
 
 export const CATEGORIES = [
-  { id: 'all', label: 'All Templates', count: 110 },
-  { id: 'photo-modern', label: 'Photo Modern', count: 35 },
-  { id: 'two-column', label: 'Two-Column Modern', count: 28 },
-  { id: 'executive', label: 'Executive & Corporate', count: 9 },
-  { id: 'tech', label: 'Tech & Engineering', count: 10 },
-  { id: 'ivy', label: 'Ivy League & Academic', count: 7 },
-  { id: 'compact', label: 'Compact 1-Page', count: 8 },
-  { id: 'finance', label: 'Finance & Consulting', count: 7 },
-  { id: 'creative', label: 'Creative & Minimal', count: 6 }
+  { id: 'all', label: 'All Templates', count: 230 },
+  { id: 'photo-modern', label: 'Photo Modern', count: 55 },
+  { id: 'two-column', label: 'Two-Column Modern', count: 48 },
+  { id: 'executive', label: 'Executive & Corporate', count: 29 },
+  { id: 'tech', label: 'Tech & Engineering', count: 30 },
+  { id: 'ivy', label: 'Ivy League & Academic', count: 17 },
+  { id: 'compact', label: 'Compact 1-Page', count: 18 },
+  { id: 'finance', label: 'Finance & Consulting', count: 17 },
+  { id: 'creative', label: 'Creative & Minimal', count: 16 }
 ];
 
 export const TEMPLATES = [
@@ -1294,6 +1294,192 @@ export const TEMPLATES = [
     density: 'balanced',
     bulletStyle: 'disc',
     supportsPhoto: true,
+  })),
+  // ==========================================
+  // 9. MODERN 2025-2026 DESIGN ARCHETYPES (120 TEMPLATES — TOTAL 230)
+  // ==========================================
+  ...[
+    // 20 Swiss Editorial, Split-Band, Card-Stack, Ribbon for Executive & Corporate
+    ...Array.from({ length: 20 }, (_, i) => {
+      const layouts = ['swiss-editorial', 'split-band-header', 'card-stack-modern', 'ribbon-executive', 'banner-two-column'];
+      const accents = ['#1e3a8a', '#0f172a', '#0369a1', '#047857', '#7c2d12', '#334155', '#4338ca', '#b45309', '#0f766e', '#be123c'];
+      const fonts = ['font-sans', 'font-serif', 'font-sans', 'font-sans', 'font-serif'];
+      const names = [
+        'Zurich Swiss Executive', 'Apex Split-Band Director', 'Notion Card VP', 'Ribbon Crest Leader', 'Manhattan Banner Pro',
+        'Geneva Editorial Suite', 'Horizon Split Strategy', 'Linear Card Principal', 'Crimson Ribbon Chief', 'Sterling Banner Lead',
+        'Oxford Grid Managing', 'Cobalt Split Operations', 'Slate Card Generalist', 'Emerald Ribbon Partner', 'Indigo Banner VP',
+        'Nordic Swiss Director', 'Teal Split Governance', 'Amber Card Executive', 'Navy Ribbon Counsel', 'Charcoal Banner Suite'
+      ];
+      return {
+        id: `exec-modern-${i + 1}`,
+        name: names[i],
+        category: 'executive',
+        categoryLabel: 'Executive & Corporate',
+        badge: i % 2 === 0 ? 'Modern Grid' : 'Executive Pro',
+        layout: layouts[i % layouts.length],
+        accentColor: accents[i % accents.length],
+        fontFamily: fonts[i % fonts.length],
+        tier: i % 3 === 0 ? 'premium' : 'featured'
+      };
+    }),
+    // 20 Tech & Engineering Modern (Bento, Timeline, Card Stack, Swiss Mono, Split Band)
+    ...Array.from({ length: 20 }, (_, i) => {
+      const layouts = ['bento-tech', 'card-stack-modern', 'swiss-editorial', 'two-column-bento', 'timeline-split'];
+      const accents = ['#0284c7', '#2563eb', '#0f172a', '#0d9488', '#7c3aed', '#059669', '#4f46e5', '#0891b2', '#dc2626', '#334155'];
+      const fonts = ['font-mono', 'font-sans', 'font-mono', 'font-sans', 'font-sans'];
+      const names = [
+        'Linear Bento Dev', 'Vercel Card Engineer', 'Swiss Mono Staff', 'Cyber Two-Col Bento', 'Git Timeline Architect',
+        'Docker Grid Principal', 'Rust Stack Card', 'Kube Swiss SRE', 'Cloud Bento Lead', 'AI Ops Timeline',
+        'NextJS Bento Maker', 'Go Card Backend', 'PyData Swiss Grid', 'Platform Two-Col Bento', 'DevOps Arc Timeline',
+        'Systems Bento Pro', 'GraphQL Card Stack', 'Compiler Swiss Mono', 'Fullstack Bento UI', 'SRE Arc Timeline'
+      ];
+      return {
+        id: `tech-modern-${i + 1}`,
+        name: names[i],
+        category: 'tech',
+        categoryLabel: 'Tech & Engineering',
+        badge: i % 2 === 0 ? 'Bento / Card' : 'Tech Modern',
+        layout: layouts[i % layouts.length],
+        accentColor: accents[i % accents.length],
+        fontFamily: fonts[i % fonts.length],
+        tier: i % 3 === 0 ? 'premium' : 'featured'
+      };
+    }),
+    // 20 Two-Column Modern (Bento, Timeline, Header-Span, Dark-Right, Banner-Two-Col)
+    ...Array.from({ length: 20 }, (_, i) => {
+      const layouts = ['two-column-bento', 'two-column-timeline', 'two-column-header-span', 'two-column-right-dark', 'split-band-header'];
+      const accents = ['#2563eb', '#0f766e', '#6d28d9', '#be123c', '#0369a1', '#15803d', '#b45309', '#334155', '#4f46e5', '#0891b2'];
+      const names = [
+        'Metro Bento Two-Col', 'Arc Timeline Two-Col', 'Span Header Pro', 'Obsidian Right Split', 'Sapphire Split-Band',
+        'Mint Bento Two-Col', 'Violet Timeline Split', 'Crimson Header Span', 'Slate Right Dark', 'Teal Split-Band',
+        'Cobalt Bento Split', 'Emerald Timeline Col', 'Indigo Header Span', 'Navy Right Dark', 'Amber Split-Band',
+        'Rose Bento Two-Col', 'Cyan Timeline Split', 'Forest Header Span', 'Plum Right Dark', 'Azure Split-Band'
+      ];
+      return {
+        id: `twocol-modern-${i + 1}`,
+        name: names[i],
+        category: 'two-column',
+        categoryLabel: 'Two-Column Modern',
+        badge: 'Two-Col 2026',
+        layout: layouts[i % layouts.length],
+        accentColor: accents[i % accents.length],
+        fontFamily: 'font-sans',
+        tier: i % 2 === 0 ? 'featured' : 'premium'
+      };
+    }),
+    // 20 Photo Modern Additions (Swiss, Split-Band, Card Stack, Ribbon with Photo Left/Right)
+    ...Array.from({ length: 20 }, (_, i) => {
+      const layouts = ['split-band-header', 'card-stack-modern', 'swiss-editorial', 'ribbon-executive', 'two-column-bento'];
+      const accents = ['#1d4ed8', '#0f766e', '#7c3aed', '#be185d', '#0369a1', '#047857', '#b45309', '#334155', '#4338ca', '#dc2626'];
+      const names = [
+        'Photo Split-Band Azure', 'Photo Card-Stack Pro', 'Photo Swiss Editorial', 'Photo Ribbon Exec', 'Photo Bento Studio',
+        'Photo Split-Band Teal', 'Photo Card-Stack Violet', 'Photo Swiss Noir', 'Photo Ribbon Crimson', 'Photo Bento Ocean',
+        'Photo Split-Band Emerald', 'Photo Card-Stack Amber', 'Photo Swiss Slate', 'Photo Ribbon Indigo', 'Photo Bento Rose',
+        'Photo Split-Band Navy', 'Photo Card-Stack Mint', 'Photo Swiss Plum', 'Photo Ribbon Cobalt', 'Photo Bento Graphite'
+      ];
+      return {
+        id: `photo-modern-v2-${i + 1}`,
+        name: names[i],
+        category: 'photo-modern',
+        categoryLabel: 'Photo Modern',
+        badge: 'Photo 2026',
+        layout: layouts[i % layouts.length],
+        photoPosition: i % 2 === 0 ? 'header-left' : 'header-right',
+        defaultPhotoShape: i % 2 === 0 ? 'circle' : 'rounded',
+        supportsPhoto: true,
+        accentColor: accents[i % accents.length],
+        fontFamily: i % 4 === 0 ? 'font-serif' : 'font-sans',
+        tier: i % 2 === 0 ? 'featured' : 'premium'
+      };
+    }),
+    // 10 Ivy League & Academic Modern
+    ...Array.from({ length: 10 }, (_, i) => {
+      const layouts = ['swiss-editorial', 'ribbon-executive', 'classic-ivy', 'timeline-split', 'single-column'];
+      const accents = ['#1e293b', '#1e3a8a', '#7c2d12', '#0f766e', '#4338ca'];
+      const names = [
+        'Cambridge Swiss Fellow', 'Harvard Ribbon Scholar', 'Princeton Serif Classic', 'Yale Timeline Research', 'Columbia Editorial CV',
+        'Stanford Postdoc Grid', 'Oxford Ribbon Faculty', 'MIT Thesis Classic', 'Chicago Research Arc', 'Cornell Academic Pro'
+      ];
+      return {
+        id: `ivy-modern-${i + 1}`,
+        name: names[i],
+        category: 'ivy',
+        categoryLabel: 'Ivy League & Academic',
+        badge: 'Academic 2026',
+        layout: layouts[i % layouts.length],
+        accentColor: accents[i % accents.length],
+        fontFamily: 'font-serif',
+        tier: 'standard'
+      };
+    }),
+    // 10 Compact 1-Page Modern
+    ...Array.from({ length: 10 }, (_, i) => {
+      const layouts = ['compact-page', 'fresher-grid', 'ribbon-executive', 'card-stack-modern', 'swiss-editorial'];
+      const accents = ['#2563eb', '#0f172a', '#059669', '#4f46e5', '#0284c7'];
+      const names = [
+        'Ultra-Dense 1-Page Pro', 'Campus Spark Grid', 'Crisp Ribbon 1-Page', 'Mini Card Stack', 'Swiss Compact 1-Page',
+        'Rapid ATS 1-Page', 'Grad Grid Compact', 'Sharp Ribbon Brief', 'Clean Card 1-Page', 'Swiss Brief ATS'
+      ];
+      return {
+        id: `compact-modern-${i + 1}`,
+        name: names[i],
+        category: 'compact',
+        categoryLabel: 'Compact 1-Page',
+        badge: '1-Page Fit',
+        layout: layouts[i % layouts.length],
+        accentColor: accents[i % accents.length],
+        fontFamily: 'font-sans',
+        tier: 'standard'
+      };
+    }),
+    // 10 Finance & Consulting Modern
+    ...Array.from({ length: 10 }, (_, i) => {
+      const layouts = ['swiss-editorial', 'ribbon-executive', 'split-band-header', 'two-column-slate', 'classic-ivy'];
+      const accents = ['#1e3a8a', '#334155', '#0f766e', '#92400e', '#1e293b'];
+      const names = [
+        'McKinsey Swiss Grid', 'Goldman Ribbon Analyst', 'Deloitte Split-Band', 'Wall Street Slate Col', 'KPMG Classic Serif',
+        'BCG Strategy Swiss', 'JPMorgan Ribbon VP', 'Bain Split Advisory', 'EY Consulting Slate', 'CA & Audit Classic'
+      ];
+      return {
+        id: `finance-modern-${i + 1}`,
+        name: names[i],
+        category: 'finance',
+        categoryLabel: 'Finance & Consulting',
+        badge: 'Consulting Pro',
+        layout: layouts[i % layouts.length],
+        accentColor: accents[i % accents.length],
+        fontFamily: i % 2 === 0 ? 'font-serif' : 'font-sans',
+        tier: i % 2 === 0 ? 'premium' : 'featured'
+      };
+    }),
+    // 10 Creative & Minimal Modern
+    ...Array.from({ length: 10 }, (_, i) => {
+      const layouts = ['card-stack-modern', 'split-band-header', 'swiss-editorial', 'bento-tech', 'ribbon-executive'];
+      const accents = ['#e11d48', '#7c3aed', '#0ea5e9', '#d97706', '#059669'];
+      const names = [
+        'Figma Card Studio', 'Dribbble Split-Band', 'Bauhaus Swiss Minimal', 'Product Bento Craft', 'Atelier Ribbon Rose',
+        'Behance Card Minimal', 'Coral Split Brand', 'Monochrome Swiss Art', 'UX Bento Showcase', 'Studio Ribbon Mint'
+      ];
+      return {
+        id: `creative-modern-${i + 1}`,
+        name: names[i],
+        category: 'creative',
+        categoryLabel: 'Creative & Minimal',
+        badge: 'Modern Craft',
+        layout: layouts[i % layouts.length],
+        accentColor: accents[i % accents.length],
+        fontFamily: 'font-sans',
+        tier: 'featured'
+      };
+    }),
+  ].map((t) => ({
+    ...t,
+    description: `Distinct ${t.layout.replace(/-/g, ' ')} 2026 design crafted for ${t.categoryLabel} with strict ATS hierarchy.`,
+    headerStyle: 'accent-bar',
+    dividerStyle: 'solid-accent',
+    density: 'balanced',
+    bulletStyle: 'disc',
+    skillsLayout: 'pills',
   })),
 ];
 

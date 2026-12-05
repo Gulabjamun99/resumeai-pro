@@ -1518,6 +1518,488 @@ export default function ResumeCanvas({
   }
 
   // ========================================================
+  // 4E. SWISS EDITORIAL GRID (24% Left Labels / 76% Content Rows)
+  // ========================================================
+  if (templateConfig.layout === 'swiss-editorial') {
+    const bulletChar = getBulletSymbol(templateConfig.bulletStyle);
+    return (
+      <div
+        id={id}
+        className={`resume-canvas bg-white text-slate-900 shadow-xl mx-auto flex flex-col ${activeFont} p-8 sm:p-10 transition-all duration-200 print:shadow-none print:m-0`}
+        style={a4CanvasStyle}
+      >
+        {renderCustomThemeCss()}
+        <header className="pb-4 mb-4 border-b-2 flex items-center justify-between gap-4" style={{ borderColor: '#0f172a' }}>
+          <div className="flex items-center gap-4 min-w-0">
+            {templateConfig.photoPosition === 'header-left' && renderPhotoAvatar('w-16 h-16')}
+            <div className="min-w-0">
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 leading-none">
+                {header.name || "Candidate Name"}
+              </h1>
+              {header.title && (
+                <p className="text-xs sm:text-sm font-bold tracking-widest uppercase mt-1.5" style={{ color: activeAccent }}>
+                  {header.title}
+                </p>
+              )}
+              <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-2 text-[11px] text-slate-600 font-medium">
+                {contact.email && <span>{contact.email}</span>}
+                {contact.phone && <span>• {contact.phone}</span>}
+                {contact.location && <span>• {contact.location}</span>}
+                {contact.linkedin && <a href={contact.linkedin} target="_blank" rel="noreferrer" className="underline">• LinkedIn</a>}
+                {contact.github && <a href={contact.github} target="_blank" rel="noreferrer" className="underline">• GitHub</a>}
+              </div>
+            </div>
+          </div>
+          {templateConfig.photoPosition !== 'header-left' && renderPhotoAvatar('w-16 h-16')}
+        </header>
+
+        <div className="space-y-3.5">
+          {header.summary && (
+            <section className={`grid grid-cols-12 gap-3 pb-3 border-b border-slate-200 break-inside-avoid ${getHighlightClass('header.summary')}`}>
+              <h2 className="col-span-3 text-[10.5px] font-black uppercase tracking-widest pt-0.5" style={{ color: activeAccent }}>Profile</h2>
+              <p className="col-span-9 text-[11.5px] text-slate-700 leading-relaxed">{header.summary}</p>
+            </section>
+          )}
+
+          {experiences.length > 0 && (
+            <section className={`grid grid-cols-12 gap-3 pb-3 border-b border-slate-200 ${getHighlightClass('experiences')}`}>
+              <h2 className="col-span-3 text-[10.5px] font-black uppercase tracking-widest pt-0.5" style={{ color: activeAccent }}>Experience</h2>
+              <div className="col-span-9 space-y-2.5">
+                {experiences.map((exp, idx) => (
+                  <div key={idx} className="break-inside-avoid">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs font-bold text-slate-950">{exp.role}</span>
+                      <span className="text-[10.5px] font-mono text-slate-500 shrink-0">{exp.period || exp.dates}</span>
+                    </div>
+                    <div className="text-[11px] font-semibold mb-1" style={{ color: activeAccent }}>
+                      {exp.company}{exp.location ? ` • ${exp.location}` : ''}
+                    </div>
+                    <ul className="space-y-0.5 text-[11px] text-slate-700 leading-snug">
+                      {(exp.bullets || []).map((b, bIdx) => (
+                        <li key={bIdx} className="flex items-start gap-1.5">
+                          <span className="shrink-0 font-bold" style={{ color: activeAccent }}>{bulletChar}</span>
+                          <span className="flex-1">{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {projects.length > 0 && (
+            <section className={`grid grid-cols-12 gap-3 pb-3 border-b border-slate-200 ${getHighlightClass('projects')}`}>
+              <h2 className="col-span-3 text-[10.5px] font-black uppercase tracking-widest pt-0.5" style={{ color: activeAccent }}>Projects</h2>
+              <div className="col-span-9 space-y-2">
+                {projects.map((proj, idx) => (
+                  <div key={idx} className="break-inside-avoid">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs font-bold text-slate-950">{proj.title}</span>
+                      {proj.tech && <span className="text-[10px] font-mono text-slate-500">{proj.tech}</span>}
+                    </div>
+                    <ul className="space-y-0.5 text-[11px] text-slate-700 mt-0.5">
+                      {(proj.bullets || []).map((b, bIdx) => (
+                        <li key={bIdx} className="flex items-start gap-1.5">
+                          <span className="shrink-0 font-bold" style={{ color: activeAccent }}>{bulletChar}</span>
+                          <span className="flex-1">{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {education.length > 0 && (
+            <section className={`grid grid-cols-12 gap-3 pb-3 border-b border-slate-200 break-inside-avoid ${getHighlightClass('education')}`}>
+              <h2 className="col-span-3 text-[10.5px] font-black uppercase tracking-widest pt-0.5" style={{ color: activeAccent }}>Education</h2>
+              <div className="col-span-9 space-y-1.5">
+                {education.map((edu, idx) => (
+                  <div key={idx} className="flex items-baseline justify-between gap-2 text-xs">
+                    <div>
+                      <span className="font-bold text-slate-900">{edu.degree}</span>
+                      <span className="text-slate-600"> — {edu.institution}</span>
+                    </div>
+                    <span className="text-[10.5px] font-mono text-slate-500 shrink-0">{edu.year || edu.period}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {skills.length > 0 && (
+            <section className={`grid grid-cols-12 gap-3 break-inside-avoid ${getHighlightClass('skills')}`}>
+              <h2 className="col-span-3 text-[10.5px] font-black uppercase tracking-widest pt-0.5" style={{ color: activeAccent }}>Skills</h2>
+              <div className="col-span-9 flex flex-wrap gap-1.5">
+                {skills.map((s, idx) => (
+                  <span key={idx} className="text-[10.5px] px-2 py-0.5 rounded border border-slate-200 bg-slate-50 font-semibold text-slate-800">
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+        {renderCustomSectionsBlock()}
+      </div>
+    );
+  }
+
+  // ========================================================
+  // 4F. SPLIT BAND HEADER (Bold Full-Width Color Band + Asymmetric 1/3-2/3 Grid)
+  // ========================================================
+  if (templateConfig.layout === 'split-band-header') {
+    const bulletChar = getBulletSymbol(templateConfig.bulletStyle);
+    return (
+      <div
+        id={id}
+        className={`resume-canvas bg-white text-slate-900 shadow-xl mx-auto flex flex-col ${activeFont} transition-all duration-200 print:shadow-none print:m-0`}
+        style={a4CanvasStyle}
+      >
+        {renderCustomThemeCss()}
+        <header className="px-8 py-6 text-white flex items-center justify-between gap-5" style={{ backgroundColor: activeAccent }}>
+          <div className="flex items-center gap-4 min-w-0">
+            {renderPhotoAvatar('w-20 h-20', 'border-white/90 shadow-md')}
+            <div className="min-w-0">
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight uppercase text-white leading-none">
+                {header.name || "Candidate Name"}
+              </h1>
+              {header.title && (
+                <p className="text-xs sm:text-sm font-semibold mt-1.5 text-white/90 tracking-wide">
+                  {header.title}
+                </p>
+              )}
+              {header.summary && (
+                <p className="text-[11px] text-white/85 mt-2 leading-snug max-w-xl">
+                  {header.summary}
+                </p>
+              )}
+            </div>
+          </div>
+        </header>
+
+        <div className="grid grid-cols-12 gap-5 p-7 flex-1">
+          <aside className="col-span-4 space-y-4 border-r border-slate-200 pr-4">
+            <section className="break-inside-avoid">
+              <h3 className="text-[10.5px] font-black uppercase tracking-widest pb-1 mb-2 border-b" style={{ color: activeAccent, borderColor: `${activeAccent}44` }}>Contact</h3>
+              <div className="space-y-1 text-[11px] text-slate-700 break-words">
+                {contact.email && <div>{contact.email}</div>}
+                {contact.phone && <div>{contact.phone}</div>}
+                {contact.location && <div>{contact.location}</div>}
+                {contact.linkedin && <a href={contact.linkedin} target="_blank" rel="noreferrer" className="block text-blue-600 underline">LinkedIn</a>}
+                {contact.github && <a href={contact.github} target="_blank" rel="noreferrer" className="block text-blue-600 underline">GitHub</a>}
+                {(contact.website || contact.portfolio) && <a href={contact.website || contact.portfolio} target="_blank" rel="noreferrer" className="block text-blue-600 underline">Portfolio</a>}
+              </div>
+            </section>
+
+            {skills.length > 0 && (
+              <section className="break-inside-avoid">
+                <h3 className="text-[10.5px] font-black uppercase tracking-widest pb-1 mb-2 border-b" style={{ color: activeAccent, borderColor: `${activeAccent}44` }}>Core Skills</h3>
+                <div className="flex flex-wrap gap-1.5">
+                  {skills.map((s, idx) => (
+                    <span key={idx} className="text-[10.5px] px-2 py-0.5 rounded-md font-semibold" style={{ backgroundColor: `${activeAccent}12`, color: activeAccent }}>
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {education.length > 0 && (
+              <section className="break-inside-avoid">
+                <h3 className="text-[10.5px] font-black uppercase tracking-widest pb-1 mb-2 border-b" style={{ color: activeAccent, borderColor: `${activeAccent}44` }}>Education</h3>
+                <div className="space-y-2">
+                  {education.map((edu, idx) => (
+                    <div key={idx} className="text-[11px]">
+                      <div className="font-bold text-slate-900">{edu.degree}</div>
+                      <div className="text-slate-600">{edu.institution}</div>
+                      <div className="text-[10px] text-slate-500 font-mono">{edu.year || edu.period}</div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {(certifications.length > 0 || languages.length > 0) && (
+              <section className="break-inside-avoid text-[10.5px] text-slate-700 space-y-1.5">
+                {certifications.length > 0 && (
+                  <div>
+                    <h3 className="text-[10.5px] font-black uppercase tracking-widest pb-1 mb-1 border-b" style={{ color: activeAccent, borderColor: `${activeAccent}44` }}>Certifications</h3>
+                    {certifications.map((c, idx) => <div key={idx}>• {typeof c === 'string' ? c : c.name}</div>)}
+                  </div>
+                )}
+                {languages.length > 0 && (
+                  <div>
+                    <h3 className="text-[10.5px] font-black uppercase tracking-widest pb-1 mb-1 border-b" style={{ color: activeAccent, borderColor: `${activeAccent}44` }}>Languages</h3>
+                    <div>{languages.map(l => `${l.name} (${l.level || 'Fluent'})`).join(', ')}</div>
+                  </div>
+                )}
+              </section>
+            )}
+          </aside>
+
+          <main className="col-span-8 space-y-4">
+            {experiences.length > 0 && (
+              <section>
+                <h2 className="text-xs font-black uppercase tracking-widest pb-1 mb-2 border-b-2" style={{ color: activeAccent, borderColor: activeAccent }}>Experience</h2>
+                <div className="space-y-3">
+                  {experiences.map((exp, idx) => (
+                    <div key={idx} className="break-inside-avoid">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h3 className="text-xs font-bold text-slate-950">{exp.role}</h3>
+                        <span className="text-[10.5px] font-mono text-slate-500">{exp.period || exp.dates}</span>
+                      </div>
+                      <div className="text-[11px] font-semibold text-slate-600 mb-1">{exp.company}{exp.location ? ` • ${exp.location}` : ''}</div>
+                      <ul className="space-y-0.5 text-[11px] text-slate-700 leading-snug">
+                        {(exp.bullets || []).map((b, bIdx) => (
+                          <li key={bIdx} className="flex items-start gap-1.5">
+                            <span className="shrink-0 font-bold" style={{ color: activeAccent }}>{bulletChar}</span>
+                            <span className="flex-1">{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {projects.length > 0 && (
+              <section>
+                <h2 className="text-xs font-black uppercase tracking-widest pb-1 mb-2 border-b-2" style={{ color: activeAccent, borderColor: activeAccent }}>Key Projects</h2>
+                <div className={projectGridClass}>
+                  {projects.map((proj, idx) => (
+                    <div key={idx} className={projectCardClass} style={projectCardStyle}>
+                      <div className="text-xs font-bold text-slate-950">{proj.title}</div>
+                      {proj.tech && <div className="text-[10px] font-mono mt-0.5" style={{ color: activeAccent }}>{proj.tech}</div>}
+                      <ul className="space-y-0.5 text-[11px] text-slate-700 mt-1">
+                        {(proj.bullets || []).map((b, bIdx) => (
+                          <li key={bIdx}>• {b}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+            {renderCustomSectionsBlock()}
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  // ========================================================
+  // 4G. CARD STACK MODERN (Notion / Linear Soft Surface Cards)
+  // ========================================================
+  if (templateConfig.layout === 'card-stack-modern') {
+    const bulletChar = getBulletSymbol(templateConfig.bulletStyle);
+    return (
+      <div
+        id={id}
+        className={`resume-canvas bg-slate-50 text-slate-900 shadow-xl mx-auto flex flex-col ${activeFont} p-6 sm:p-8 gap-3 transition-all duration-200 print:shadow-none print:m-0`}
+        style={a4CanvasStyle}
+      >
+        {renderCustomThemeCss()}
+        <header className="p-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            {renderPhotoAvatar('w-16 h-16')}
+            <div className="min-w-0">
+              <h1 className="text-2xl font-black tracking-tight text-slate-950">{header.name || "Candidate Name"}</h1>
+              {header.title && <p className="text-xs font-bold mt-0.5" style={{ color: activeAccent }}>{header.title}</p>}
+              <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5 text-[10.5px] text-slate-600">
+                {contact.email && <span>{contact.email}</span>}
+                {contact.phone && <span>• {contact.phone}</span>}
+                {contact.location && <span>• {contact.location}</span>}
+                {contact.linkedin && <a href={contact.linkedin} target="_blank" rel="noreferrer" className="text-blue-600 underline">• LinkedIn</a>}
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {header.summary && (
+          <section className="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-2xs break-inside-avoid">
+            <h2 className="text-[10.5px] font-black uppercase tracking-widest mb-1" style={{ color: activeAccent }}>Summary</h2>
+            <p className="text-[11.5px] text-slate-700 leading-snug">{header.summary}</p>
+          </section>
+        )}
+
+        {experiences.length > 0 && (
+          <section className="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-2xs space-y-2.5">
+            <h2 className="text-[10.5px] font-black uppercase tracking-widest" style={{ color: activeAccent }}>Experience</h2>
+            {experiences.map((exp, idx) => (
+              <div key={idx} className="pt-2 first:pt-0 border-t first:border-t-0 border-slate-100 break-inside-avoid">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-950">{exp.role} <span className="font-semibold text-slate-600">@ {exp.company}</span></span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">{exp.period || exp.dates}</span>
+                </div>
+                <ul className="mt-1 space-y-0.5 text-[11px] text-slate-700">
+                  {(exp.bullets || []).map((b, bIdx) => (
+                    <li key={bIdx} className="flex items-start gap-1.5">
+                      <span className="shrink-0 font-bold" style={{ color: activeAccent }}>{bulletChar}</span>
+                      <span className="flex-1">{b}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </section>
+        )}
+
+        {projects.length > 0 && (
+          <section className="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-2xs space-y-2">
+            <h2 className="text-[10.5px] font-black uppercase tracking-widest" style={{ color: activeAccent }}>Projects</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {projects.map((proj, idx) => (
+                <div key={idx} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/70 break-inside-avoid">
+                  <div className="text-xs font-bold text-slate-950">{proj.title}</div>
+                  {proj.tech && <div className="text-[10px] font-mono mt-0.5" style={{ color: activeAccent }}>{proj.tech}</div>}
+                  <ul className="mt-1 space-y-0.5 text-[10.5px] text-slate-700">
+                    {(proj.bullets || []).map((b, bIdx) => <li key={bIdx}>• {b}</li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {education.length > 0 && (
+            <section className="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-2xs break-inside-avoid">
+              <h2 className="text-[10.5px] font-black uppercase tracking-widest mb-1.5" style={{ color: activeAccent }}>Education</h2>
+              {education.map((edu, idx) => (
+                <div key={idx} className="text-[11px] mb-1 last:mb-0">
+                  <div className="font-bold text-slate-900">{edu.degree}</div>
+                  <div className="text-slate-600">{edu.institution} • {edu.year || edu.period}</div>
+                </div>
+              ))}
+            </section>
+          )}
+          {skills.length > 0 && (
+            <section className="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-2xs break-inside-avoid">
+              <h2 className="text-[10.5px] font-black uppercase tracking-widest mb-1.5" style={{ color: activeAccent }}>Skills</h2>
+              <div className="flex flex-wrap gap-1">
+                {skills.map((s, idx) => (
+                  <span key={idx} className="text-[10px] px-2 py-0.5 rounded-full font-semibold" style={{ backgroundColor: `${activeAccent}15`, color: activeAccent }}>
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+        {renderCustomSectionsBlock()}
+      </div>
+    );
+  }
+
+  // ========================================================
+  // 4H. RIBBON EXECUTIVE (Sharp Left Accent Ribbon + Clean Timeline)
+  // ========================================================
+  if (templateConfig.layout === 'ribbon-executive') {
+    const bulletChar = getBulletSymbol(templateConfig.bulletStyle);
+    return (
+      <div
+        id={id}
+        className={`resume-canvas bg-white text-slate-900 shadow-xl mx-auto flex ${activeFont} transition-all duration-200 print:shadow-none print:m-0`}
+        style={a4CanvasStyle}
+      >
+        {renderCustomThemeCss()}
+        <div className="w-2.5 shrink-0" style={{ backgroundColor: activeAccent }} />
+        <div className="flex-1 p-7 sm:p-9 flex flex-col gap-3.5">
+          <header className="flex items-center justify-between gap-4 pb-3 border-b border-slate-200">
+            <div className="flex items-center gap-3.5 min-w-0">
+              {templateConfig.photoPosition === 'header-left' && renderPhotoAvatar('w-16 h-16')}
+              <div className="min-w-0">
+                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 uppercase">{header.name || "Candidate Name"}</h1>
+                {header.title && <p className="text-sm font-bold mt-0.5" style={{ color: activeAccent }}>{header.title}</p>}
+              </div>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="text-right text-[11px] text-slate-600 space-y-0.5">
+                {contact.email && <div>{contact.email}</div>}
+                {contact.phone && <div>{contact.phone}</div>}
+                {contact.location && <div>{contact.location}</div>}
+              </div>
+              {templateConfig.photoPosition !== 'header-left' && renderPhotoAvatar('w-16 h-16')}
+            </div>
+          </header>
+
+          {header.summary && (
+            <section className="break-inside-avoid">
+              <p className="text-[11.5px] text-slate-700 leading-relaxed italic">{header.summary}</p>
+            </section>
+          )}
+
+          {experiences.length > 0 && (
+            <section>
+              <h2 className="text-xs font-black uppercase tracking-widest mb-2" style={{ color: activeAccent }}>Leadership & Experience</h2>
+              <div className="space-y-2.5">
+                {experiences.map((exp, idx) => (
+                  <div key={idx} className="pl-3 border-l-2 break-inside-avoid" style={{ borderColor: `${activeAccent}44` }}>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs font-bold text-slate-950">{exp.role} — {exp.company}</span>
+                      <span className="text-[10.5px] font-mono text-slate-500">{exp.period || exp.dates}</span>
+                    </div>
+                    <ul className="mt-1 space-y-0.5 text-[11px] text-slate-700">
+                      {(exp.bullets || []).map((b, bIdx) => (
+                        <li key={bIdx} className="flex items-start gap-1.5">
+                          <span className="shrink-0 font-bold" style={{ color: activeAccent }}>{bulletChar}</span>
+                          <span className="flex-1">{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {projects.length > 0 && (
+            <section>
+              <h2 className="text-xs font-black uppercase tracking-widest mb-2" style={{ color: activeAccent }}>Key Projects</h2>
+              <div className={projectGridClass}>
+                {projects.map((proj, idx) => (
+                  <div key={idx} className={projectCardClass} style={projectCardStyle}>
+                    <div className="text-xs font-bold text-slate-950">{proj.title}</div>
+                    {proj.tech && <div className="text-[10px] font-mono mt-0.5" style={{ color: activeAccent }}>{proj.tech}</div>}
+                    <ul className="mt-1 space-y-0.5 text-[10.5px] text-slate-700">
+                      {(proj.bullets || []).map((b, bIdx) => <li key={bIdx}>• {b}</li>)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            {education.length > 0 && (
+              <section className="break-inside-avoid">
+                <h2 className="text-xs font-black uppercase tracking-widest mb-1.5" style={{ color: activeAccent }}>Education</h2>
+                {education.map((edu, idx) => (
+                  <div key={idx} className="text-[11px] mb-1">
+                    <div className="font-bold text-slate-900">{edu.degree}</div>
+                    <div className="text-slate-600">{edu.institution} ({edu.year || edu.period})</div>
+                  </div>
+                ))}
+              </section>
+            )}
+            {skills.length > 0 && (
+              <section className="break-inside-avoid">
+                <h2 className="text-xs font-black uppercase tracking-widest mb-1.5" style={{ color: activeAccent }}>Skills</h2>
+                <p className="text-[11px] text-slate-700 leading-relaxed">{skills.join('  •  ')}</p>
+              </section>
+            )}
+          </div>
+          {renderCustomSectionsBlock()}
+        </div>
+      </div>
+    );
+  }
+
+  // ========================================================
   // 5. UNIVERSAL PARAMETRIC RENDERER (Supports remaining 70+ ATS Templates)
   // ========================================================
   const density = templateConfig.density || 'balanced';

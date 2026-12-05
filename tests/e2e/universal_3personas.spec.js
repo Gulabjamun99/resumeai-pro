@@ -325,9 +325,10 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     await fileInput.setInputFiles('tests/fixtures/e2e_test_candidate.txt');
     await expect(page.locator('text=E2E Test Candidate')).toBeVisible({ timeout: 10000 });
 
-    // Verify 110 total templates & Photo Modern (35) category
-    await expect(page.locator('button:has-text("Templates (110)")')).toBeVisible();
-    await page.click('button:has-text("Templates (110)")');
+    // Verify 230 total templates & Photo Modern (55) category + Show More pagination
+    await expect(page.locator('button:has-text("Templates (230)")')).toBeVisible();
+    await page.click('button:has-text("Templates (230)")');
+    await expect(page.locator('button:has-text("Show More Templates")')).toBeVisible();
     await page.click('button:has-text("Photo Modern")');
     await page.click('button:has-text("Executive Portrait Navy")');
 
