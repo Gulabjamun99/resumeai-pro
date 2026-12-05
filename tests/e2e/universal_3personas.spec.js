@@ -320,4 +320,35 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     await expect(page.locator('button:has-text("+ Benefits")')).toHaveCount(0);
   });
 
+  test('Photo Modern Templates (35) & Optional Profile Photo Upload/Toggle', async ({ page }) => {
+    const fileInput = page.locator('input[type="file"]');
+    await fileInput.setInputFiles('tests/fixtures/e2e_test_candidate.txt');
+    await expect(page.locator('text=E2E Test Candidate')).toBeVisible({ timeout: 10000 });
+
+    // Verify 110 total templates & Photo Modern (35) category
+    await expect(page.locator('button:has-text("Templates (110)")')).toBeVisible();
+    await page.click('button:has-text("Templates (110)")');
+    await page.click('button:has-text("Photo Modern")');
+    await page.click('button:has-text("Executive Portrait Navy")');
+
+    // Without photo uploaded, no empty image slot should appear
+    await expect(page.locator('#resume-document img[alt="E2E Test Candidate"]')).toHaveCount(0);
+
+    // Upload an optional 1x1 PNG photo in Edit tab
+    await page.click('button:has-text("Edit")');
+    const tinyPngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+    const photoInput = page.locator('input[type="file"][accept="image/*"]');
+    await photoInput.setInputFiles({
+      name: 'avatar.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(tinyPngBase64, 'base64'),
+    });
+
+    await expect(page.locator('#resume-document img[alt="E2E Test Candidate"]')).toBeVisible({ timeout: 5000 });
+
+    // Toggle Hide Photo -> image disappears cleanly
+    await page.click('button[title="Hide Photo"]');
+    await expect(page.locator('#resume-document img[alt="E2E Test Candidate"]')).toHaveCount(0);
+  });
+
 });

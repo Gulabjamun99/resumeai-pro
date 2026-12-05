@@ -53,7 +53,8 @@ export async function exportResumeToDocx(resume) {
       BorderStyle,
       AlignmentType,
       ShadingType,
-      TabStopType
+      TabStopType,
+      ImageRun
     } = await import('docx');
 
     const header = resume.header || {};
@@ -73,6 +74,29 @@ export async function exportResumeToDocx(resume) {
 
     const fontScale = Number(styleProfile.fontScale) > 0 ? Number(styleProfile.fontScale) : 1.0;
     const lineHeightRatio = Number(styleProfile.lineHeight) > 0 ? Number(styleProfile.lineHeight) : 1.25;
+
+    const makeDocxPhotoParagraph = (alignment = AlignmentType.CENTER) => {
+      if (!header.photo || header.showPhoto === false) return null;
+      try {
+        const match = String(header.photo).match(/^data:image\/(png|jpe?g|webp);base64,(.+)$/i);
+        if (!match) return null;
+        const binStr = atob(match[2]);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        return new Paragraph({
+          alignment,
+          spacing: { after: 120 },
+          children: [
+            new ImageRun({
+              data: bytes,
+              transformation: { width: 76, height: 76 }
+            })
+          ]
+        });
+      } catch {
+        return null;
+      }
+    };
     const lineTwips = Math.round(240 * Math.max(1.1, Math.min(1.45, lineHeightRatio)));
     const sz = (halfPt) => Math.max(14, Math.round(halfPt * fontScale));
 
@@ -353,6 +377,11 @@ export async function exportResumeToDocx(resume) {
       const sideTitle = isDarkSidebar ? 'FFFFFF' : headingHex;
       const sideSub = isDarkSidebar ? 'CBD5E1' : '475569';
 
+      const photoPara = makeDocxPhotoParagraph(AlignmentType.CENTER);
+      if (photoPara && includeContact) {
+        paras.push(photoPara);
+      }
+
       if (includeContact) {
         paras.push(makeSectionTitle('Contact', sideHeading, sideHeading));
         if (contact.email) {
@@ -542,6 +571,11 @@ export async function exportResumeToDocx(resume) {
       const align = isCentered ? AlignmentType.CENTER : AlignmentType.LEFT;
 
       const singleChildren = [];
+
+      const singlePhotoPara = makeDocxPhotoParagraph(align);
+      if (singlePhotoPara) {
+        singleChildren.push(singlePhotoPara);
+      }
 
       if (isBentoTech) {
         singleChildren.push(

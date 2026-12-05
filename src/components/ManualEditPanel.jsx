@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import {
   User, FileText, Briefcase, FolderGit2, GraduationCap,
-  Wrench, Award, Plus, Trash2, Check, ChevronDown, ChevronRight, Sparkles
+  Wrench, Award, Plus, Trash2, Check, ChevronDown, ChevronRight, Sparkles,
+  Camera, Eye, EyeOff
 } from 'lucide-react';
+import { processProfilePhotoFile } from '../utils/photoUtils.js';
 
 function SectionAccordion({ title, icon: Icon, count, isOpen, onToggle, children }) {
   return (
@@ -194,6 +196,113 @@ export default function ManualEditPanel({ resume, onCommitResume, onLiveDraftCha
           isOpen={openSections.header}
           onToggle={() => toggleSection('header')}
         >
+          {/* Optional Profile Photo Controls */}
+          <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50/80 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              {header.photo ? (
+                <img
+                  src={header.photo}
+                  alt="Profile"
+                  className={`w-10 h-10 object-cover border border-slate-300 shrink-0 ${
+                    header.photoShape === 'rounded' ? 'rounded-lg' : 'rounded-full'
+                  } ${header.showPhoto === false ? 'opacity-40' : ''}`}
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-slate-200/80 text-slate-500 flex items-center justify-center shrink-0">
+                  <Camera className="w-4 h-4" />
+                </div>
+              )}
+              <div className="min-w-0">
+                <span className="block text-[11px] font-bold text-slate-800">Profile Photo (Optional)</span>
+                <span className="block text-[10px] text-slate-500 truncate">
+                  {header.photo ? 'Auto-compressed for <2MB PDF' : 'Only shown if uploaded'}
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+              <label className="px-2 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-semibold cursor-pointer transition">
+                {header.photo ? 'Change' : 'Upload'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const dataUrl = await processProfilePhotoFile(file);
+                      updateDraft(
+                        (prev) => ({
+                          ...prev,
+                          header: { ...(prev.header || {}), photo: dataUrl, showPhoto: true }
+                        }),
+                        true
+                      );
+                    } catch (err) {
+                      console.warn('Photo upload failed:', err);
+                    }
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+              {header.photo && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateDraft(
+                        (prev) => ({
+                          ...prev,
+                          header: {
+                            ...(prev.header || {}),
+                            photoShape: prev.header?.photoShape === 'rounded' ? 'circle' : 'rounded'
+                          }
+                        }),
+                        true
+                      )
+                    }
+                    className="px-2 py-1 rounded-md bg-white border border-slate-200 text-slate-700 text-[10.5px] font-semibold hover:bg-slate-100 cursor-pointer"
+                    title="Toggle Circle / Rounded Square"
+                  >
+                    {header.photoShape === 'rounded' ? 'Square' : 'Circle'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateDraft(
+                        (prev) => ({
+                          ...prev,
+                          header: { ...(prev.header || {}), showPhoto: prev.header?.showPhoto === false }
+                        }),
+                        true
+                      )
+                    }
+                    className="p-1 rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    title={header.showPhoto === false ? 'Show Photo' : 'Hide Photo'}
+                  >
+                    {header.showPhoto === false ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateDraft(
+                        (prev) => ({
+                          ...prev,
+                          header: { ...(prev.header || {}), photo: '' }
+                        }),
+                        true
+                      )
+                    }
+                    className="p-1 rounded-md bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer"
+                    title="Remove Photo"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className={labelCls}>Full Name</label>

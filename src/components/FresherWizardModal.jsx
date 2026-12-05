@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { 
   Sparkles, User, GraduationCap, Code2, FolderGit2, Award, Briefcase,
-  ArrowRight, ArrowLeft, CheckCircle2, X, Plus, Trash2, Wand2 
+  ArrowRight, ArrowLeft, CheckCircle2, X, Plus, Trash2, Wand2, Camera 
 } from 'lucide-react';
 import { callGeminiApi } from '../services/geminiService.js';
 import { normalizeCvSchema } from '../utils/cvNormalizer.js';
+import { processProfilePhotoFile } from '../utils/photoUtils.js';
 
 const cleanOptional = (val) => {
   const trimmed = String(val || '').trim();
@@ -54,7 +55,9 @@ export default function FresherWizardModal({ isOpen, onClose, onComplete }) {
     certificationsInput: '',
     achievementsInput: '',
     languagesInput: 'English, Hindi',
-    showProjectBoxes: true
+    showProjectBoxes: true,
+    photo: '',
+    photoShape: 'circle'
   });
 
   if (!isOpen) return null;
@@ -215,7 +218,10 @@ export default function FresherWizardModal({ isOpen, onClose, onComplete }) {
       header: {
         name: cleanOptional(formData.name) || "Candidate Name",
         title: cleanOptional(formData.title) || "Aspiring Professional",
-        summary: ""
+        summary: "",
+        photo: formData.photo || "",
+        photoShape: formData.photoShape || "circle",
+        showPhoto: Boolean(formData.photo)
       },
       contact: {
         email: cleanOptional(formData.email),
@@ -361,6 +367,57 @@ Return JSON in this exact structure:
         {/* STEP 1: Basic Identity & Contact */}
         {step === 1 && (
           <div className="space-y-4 py-2">
+            {/* Optional Profile Photo */}
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                {formData.photo ? (
+                  <img
+                    src={formData.photo}
+                    alt="Profile preview"
+                    className={`w-11 h-11 object-cover border border-slate-300 ${formData.photoShape === 'rounded' ? 'rounded-xl' : 'rounded-full'}`}
+                  />
+                ) : (
+                  <div className="w-11 h-11 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center">
+                    <Camera className="w-5 h-5" />
+                  </div>
+                )}
+                <div>
+                  <span className="block text-xs font-bold text-slate-800">Profile Photo (Optional)</span>
+                  <span className="block text-[11px] text-slate-500">Leave empty for photo-less ATS resume</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <label className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer transition">
+                  {formData.photo ? 'Change' : 'Upload Photo'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      try {
+                        const dataUrl = await processProfilePhotoFile(file);
+                        handleChange('photo', dataUrl);
+                      } catch (err) {
+                        console.warn('Wizard photo upload error:', err);
+                      }
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+                {formData.photo && (
+                  <button
+                    type="button"
+                    onClick={() => handleChange('photo', '')}
+                    className="px-2.5 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50 cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>

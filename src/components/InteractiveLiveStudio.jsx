@@ -3,8 +3,9 @@ import {
   Sparkles, Send, Download, ZoomIn, ZoomOut, 
   Layout, MessageSquare, Palette, Target, 
   Check, Wand2, ShieldCheck, FileDown, CheckCircle2,
-  TrendingUp, Award, Layers, Grid, List, Search, X, Pencil
+  TrendingUp, Award, Layers, Grid, List, Search, X, Pencil, Camera
 } from 'lucide-react';
+import { processProfilePhotoFile } from '../utils/photoUtils.js';
 import ResumeCanvas from './ResumeCanvas.jsx';
 import ManualEditPanel from './ManualEditPanel.jsx';
 import DownloadPreviewModal from './DownloadPreviewModal.jsx';
@@ -1122,6 +1123,93 @@ export default function InteractiveLiveStudio({
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* 1B. Optional Profile Photo Controls */}
+            <div className="space-y-2 p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                    <Camera className="w-3.5 h-3.5 text-blue-600" />
+                    Profile Photo (Optional)
+                  </h4>
+                  <p className="text-[10px] text-slate-500 mt-0.5">
+                    Works on Photo Modern & all templates — hidden if not uploaded.
+                  </p>
+                </div>
+                <label className="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold cursor-pointer transition shrink-0">
+                  {resume?.header?.photo ? 'Change Photo' : 'Upload Photo'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      try {
+                        const dataUrl = await processProfilePhotoFile(file);
+                        onUpdateResume(
+                          { ...resume, header: { ...(resume.header || {}), photo: dataUrl, showPhoto: true } },
+                          'Updated profile photo'
+                        );
+                      } catch (err) {
+                        console.warn('Photo upload error:', err);
+                      }
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              </div>
+              {resume?.header?.photo && (
+                <div className="flex items-center gap-2 pt-1 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateResume(
+                        { ...resume, header: { ...(resume.header || {}), showPhoto: resume.header?.showPhoto === false } },
+                        'Toggled profile photo visibility'
+                      )
+                    }
+                    className={`px-2.5 py-1 rounded-lg text-[10.5px] font-semibold border cursor-pointer transition ${
+                      resume.header?.showPhoto !== false
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                        : 'bg-white border-slate-200 text-slate-600'
+                    }`}
+                  >
+                    {resume.header?.showPhoto !== false ? 'Photo: ON' : 'Photo: OFF'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateResume(
+                        {
+                          ...resume,
+                          header: {
+                            ...(resume.header || {}),
+                            photoShape: resume.header?.photoShape === 'rounded' ? 'circle' : 'rounded'
+                          }
+                        },
+                        'Changed photo shape'
+                      )
+                    }
+                    className="px-2.5 py-1 rounded-lg text-[10.5px] font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  >
+                    Shape: {resume.header?.photoShape === 'rounded' ? 'Rounded Square' : 'Circle'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateResume(
+                        { ...resume, header: { ...(resume.header || {}), photo: '' } },
+                        'Removed profile photo'
+                      )
+                    }
+                    className="px-2.5 py-1 rounded-lg text-[10.5px] font-semibold bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* 2. Name & All Text Color Controls */}

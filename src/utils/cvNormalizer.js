@@ -17,6 +17,9 @@ export function normalizeCvSchema(rawCv) {
   cv.header.name = cv.header.name || cv.name || "Candidate Name";
   cv.header.title = cv.header.title || cv.header.headline || cv.title || cv.headline || "Professional Specialist";
   cv.header.summary = cv.header.summary || cv.summary || cv.executiveSummary || cv.profile || "";
+  cv.header.photo = cv.header.photo || cv.photo || "";
+  cv.header.photoShape = cv.header.photoShape === 'rounded' ? 'rounded' : 'circle';
+  cv.header.showPhoto = cv.header.showPhoto !== false;
 
   // 2. Contact Normalization
   cv.contact = { ...(cv.contact || {}) };

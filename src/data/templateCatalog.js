@@ -7,7 +7,8 @@
  */
 
 export const CATEGORIES = [
-  { id: 'all', label: 'All Templates', count: 75 },
+  { id: 'all', label: 'All Templates', count: 110 },
+  { id: 'photo-modern', label: 'Photo Modern', count: 35 },
   { id: 'two-column', label: 'Two-Column Modern', count: 28 },
   { id: 'executive', label: 'Executive & Corporate', count: 9 },
   { id: 'tech', label: 'Tech & Engineering', count: 10 },
@@ -1245,6 +1246,55 @@ export const TEMPLATES = [
     skillsLayout: 'inline-pipe',
     accentColor: '#9a3412'
   },
+  // ==========================================
+  // 8. PHOTO MODERN & PORTRAIT SERIES (35 TEMPLATES)
+  // ==========================================
+  ...[
+    { id: 'photo-exec-navy', name: 'Executive Portrait Navy', badge: 'Photo Two-Col', layout: 'two-column-dark', photoPosition: 'sidebar-top', defaultPhotoShape: 'circle', accentColor: '#1e3a8a', fontFamily: 'font-sans', headerStyle: 'dark-banner', skillsLayout: 'pills' },
+    { id: 'photo-metro-split', name: 'Metro Split Portrait', badge: 'Photo Modern', layout: 'two-column-left', photoPosition: 'sidebar-top', defaultPhotoShape: 'circle', accentColor: '#2563eb', fontFamily: 'font-sans', headerStyle: 'left-accent', skillsLayout: 'pills' },
+    { id: 'photo-nordic-aura', name: 'Nordic Aura Portrait', badge: 'Minimal Photo', layout: 'two-column-nordic', photoPosition: 'sidebar-top', defaultPhotoShape: 'rounded', accentColor: '#0f766e', fontFamily: 'font-sans', headerStyle: 'minimal-line', skillsLayout: 'pills' },
+    { id: 'photo-royal-crest', name: 'Royal Crest Sidebar', badge: 'Gold & Navy', layout: 'two-column-royal', photoPosition: 'sidebar-top', defaultPhotoShape: 'circle', accentColor: '#b45309', fontFamily: 'font-serif', headerStyle: 'accent-bar', skillsLayout: 'inline-pipe' },
+    { id: 'photo-slate-pro', name: 'Slate Pro Sidebar', badge: 'Corporate Photo', layout: 'two-column-slate', photoPosition: 'sidebar-top', defaultPhotoShape: 'rounded', accentColor: '#334155', fontFamily: 'font-sans', headerStyle: 'left-accent', skillsLayout: 'pills' },
+    { id: 'photo-mint-fresh', name: 'Mint Fresh Fresher', badge: 'Fresher Photo', layout: 'two-column-mint', photoPosition: 'sidebar-top', defaultPhotoShape: 'circle', accentColor: '#059669', fontFamily: 'font-sans', headerStyle: 'accent-bar', skillsLayout: 'pills' },
+    { id: 'photo-right-horizon', name: 'Right Horizon Portrait', badge: 'Right Sidebar', layout: 'two-column-right', photoPosition: 'sidebar-top', defaultPhotoShape: 'circle', accentColor: '#4f46e5', fontFamily: 'font-sans', headerStyle: 'accent-bar', skillsLayout: 'pills' },
+    { id: 'photo-obsidian-lead', name: 'Obsidian Tech Lead', badge: 'Dark Sidebar', layout: 'two-column-sidebar', photoPosition: 'sidebar-top', defaultPhotoShape: 'rounded', accentColor: '#0284c7', fontFamily: 'font-sans', headerStyle: 'dark-banner', skillsLayout: 'pills' },
+    { id: 'photo-banner-azure', name: 'Azure Top Banner', badge: 'Banner Photo', layout: 'single-column', photoPosition: 'header-right', defaultPhotoShape: 'circle', accentColor: '#0284c7', fontFamily: 'font-sans', headerStyle: 'dark-banner', skillsLayout: 'pills' },
+    { id: 'photo-banner-indigo', name: 'Indigo Executive Header', badge: 'Header Left', layout: 'single-column', photoPosition: 'header-left', defaultPhotoShape: 'rounded', accentColor: '#4338ca', fontFamily: 'font-sans', headerStyle: 'accent-bar', skillsLayout: 'pills' },
+    { id: 'photo-clean-corner', name: 'Clean Corner Portrait', badge: 'ATS Photo', layout: 'single-column', photoPosition: 'header-right', defaultPhotoShape: 'rounded', accentColor: '#1d4ed8', fontFamily: 'font-sans', headerStyle: 'minimal-line', skillsLayout: 'inline-pipe' },
+    { id: 'photo-ivy-scholar', name: 'Ivy Portrait Classic', badge: 'Academic Photo', layout: 'classic-ivy', photoPosition: 'header-right', defaultPhotoShape: 'rounded', accentColor: '#1e293b', fontFamily: 'font-serif', headerStyle: 'centered', skillsLayout: 'inline-pipe' },
+    { id: 'photo-tech-matrix', name: 'Tech Matrix Portrait', badge: 'Dev Photo', layout: 'tech-minimal', photoPosition: 'header-right', defaultPhotoShape: 'rounded', accentColor: '#0f172a', fontFamily: 'font-mono', headerStyle: 'minimal-line', skillsLayout: 'pills' },
+    { id: 'photo-compact-pro', name: 'Compact 1-Page Photo', badge: '1-Page Photo', layout: 'compact-page', photoPosition: 'header-right', defaultPhotoShape: 'circle', accentColor: '#2563eb', fontFamily: 'font-sans', headerStyle: 'accent-bar', skillsLayout: 'inline-pipe' },
+    { id: 'photo-timeline-arc', name: 'Timeline Arc Portrait', badge: 'Timeline Photo', layout: 'timeline-split', photoPosition: 'header-right', defaultPhotoShape: 'circle', accentColor: '#7c3aed', fontFamily: 'font-sans', headerStyle: 'accent-bar', skillsLayout: 'pills' },
+    { id: 'photo-bento-studio', name: 'Bento Grid Portrait', badge: 'Bento Photo', layout: 'bento-tech', photoPosition: 'header-right', defaultPhotoShape: 'rounded', accentColor: '#0d9488', fontFamily: 'font-sans', headerStyle: 'accent-bar', skillsLayout: 'pills' },
+    { id: 'photo-fresher-spark', name: 'Fresher Spark Grid', badge: 'Campus Photo', layout: 'fresher-grid', photoPosition: 'header-right', defaultPhotoShape: 'circle', accentColor: '#2563eb', fontFamily: 'font-sans', headerStyle: 'accent-bar', skillsLayout: 'pills' },
+    { id: 'photo-crimson-director', name: 'Crimson Director Split', badge: 'Leadership', layout: 'two-column-dark', photoPosition: 'sidebar-top', defaultPhotoShape: 'rounded', accentColor: '#be123c', fontFamily: 'font-sans', headerStyle: 'dark-banner', skillsLayout: 'pills' },
+    { id: 'photo-emerald-growth', name: 'Emerald Growth Lead', badge: 'Sales/Mktg', layout: 'two-column-left', photoPosition: 'sidebar-top', defaultPhotoShape: 'circle', accentColor: '#047857', fontFamily: 'font-sans', headerStyle: 'left-accent', skillsLayout: 'pills' },
+    { id: 'photo-violet-product', name: 'Violet Product Craft', badge: 'PM Photo', layout: 'two-column-right', photoPosition: 'sidebar-top', defaultPhotoShape: 'rounded', accentColor: '#6d28d9', fontFamily: 'font-sans', headerStyle: 'accent-bar', skillsLayout: 'pills' },
+    { id: 'photo-amber-consult', name: 'Amber Strategy Split', badge: 'Consulting', layout: 'two-column-slate', photoPosition: 'sidebar-top', defaultPhotoShape: 'circle', accentColor: '#d97706', fontFamily: 'font-sans', headerStyle: 'accent-bar', skillsLayout: 'inline-pipe' },
+    { id: 'photo-cobalt-finance', name: 'Cobalt Finance Portrait', badge: 'Finance Photo', layout: 'single-column', photoPosition: 'header-right', defaultPhotoShape: 'rounded', accentColor: '#1e40af', fontFamily: 'font-serif', headerStyle: 'minimal-line', skillsLayout: 'inline-pipe' },
+    { id: 'photo-teal-clinical', name: 'Teal Healthcare Pro', badge: 'Medical Photo', layout: 'two-column-nordic', photoPosition: 'sidebar-top', defaultPhotoShape: 'circle', accentColor: '#0f766e', fontFamily: 'font-sans', headerStyle: 'accent-bar', skillsLayout: 'pills' },
+    { id: 'photo-rose-hr', name: 'Rose People Partner', badge: 'HR Photo', layout: 'two-column-mint', photoPosition: 'sidebar-top', defaultPhotoShape: 'circle', accentColor: '#e11d48', fontFamily: 'font-sans', headerStyle: 'left-accent', skillsLayout: 'pills' },
+    { id: 'photo-charcoal-architect', name: 'Charcoal Architect', badge: 'Senior Eng', layout: 'two-column-sidebar', photoPosition: 'sidebar-top', defaultPhotoShape: 'rounded', accentColor: '#334155', fontFamily: 'font-sans', headerStyle: 'dark-banner', skillsLayout: 'pills' },
+    { id: 'photo-sky-designer', name: 'Sky UI/UX Portfolio', badge: 'Design Photo', layout: 'bento-tech', photoPosition: 'header-left', defaultPhotoShape: 'circle', accentColor: '#0284c7', fontFamily: 'font-sans', headerStyle: 'accent-bar', skillsLayout: 'pills' },
+    { id: 'photo-plum-editorial', name: 'Plum Editorial Serif', badge: 'Editorial', layout: 'single-column', photoPosition: 'header-left', defaultPhotoShape: 'rounded', accentColor: '#7e22ce', fontFamily: 'font-serif', headerStyle: 'left-accent', skillsLayout: 'inline-pipe' },
+    { id: 'photo-ocean-remote', name: 'Ocean Global Remote', badge: 'Global ATS', layout: 'two-column-left', photoPosition: 'sidebar-top', defaultPhotoShape: 'circle', accentColor: '#0369a1', fontFamily: 'font-sans', headerStyle: 'accent-bar', skillsLayout: 'pills' },
+    { id: 'photo-bronze-legal', name: 'Bronze Counsel Portrait', badge: 'Legal/CA', layout: 'classic-ivy', photoPosition: 'header-right', defaultPhotoShape: 'rounded', accentColor: '#92400e', fontFamily: 'font-serif', headerStyle: 'minimal-line', skillsLayout: 'inline-pipe' },
+    { id: 'photo-cyan-devops', name: 'Cyan Cloud & DevOps', badge: 'Cloud Photo', layout: 'tech-minimal', photoPosition: 'header-left', defaultPhotoShape: 'rounded', accentColor: '#0891b2', fontFamily: 'font-mono', headerStyle: 'accent-bar', skillsLayout: 'pills' },
+    { id: 'photo-forest-ops', name: 'Forest Operations Lead', badge: 'Ops Photo', layout: 'two-column-right', photoPosition: 'sidebar-top', defaultPhotoShape: 'circle', accentColor: '#15803d', fontFamily: 'font-sans', headerStyle: 'left-accent', skillsLayout: 'pills' },
+    { id: 'photo-graphite-analyst', name: 'Graphite Data Analyst', badge: 'Data Photo', layout: 'timeline-split', photoPosition: 'header-left', defaultPhotoShape: 'rounded', accentColor: '#475569', fontFamily: 'font-sans', headerStyle: 'minimal-line', skillsLayout: 'pills' },
+    { id: 'photo-magenta-brand', name: 'Magenta Brand Studio', badge: 'Brand Photo', layout: 'two-column-dark', photoPosition: 'sidebar-top', defaultPhotoShape: 'circle', accentColor: '#be185d', fontFamily: 'font-sans', headerStyle: 'dark-banner', skillsLayout: 'pills' },
+    { id: 'photo-sapphire-campus', name: 'Sapphire Graduate', badge: 'Grad Photo', layout: 'fresher-grid', photoPosition: 'header-left', defaultPhotoShape: 'circle', accentColor: '#2563eb', fontFamily: 'font-sans', headerStyle: 'accent-bar', skillsLayout: 'pills' },
+    { id: 'photo-titanium-ultra', name: 'Titanium Ultra Compact', badge: 'Dense Photo', layout: 'compact-page', photoPosition: 'header-left', defaultPhotoShape: 'rounded', accentColor: '#0f172a', fontFamily: 'font-sans', headerStyle: 'minimal-line', skillsLayout: 'inline-pipe' },
+  ].map((t) => ({
+    ...t,
+    category: 'photo-modern',
+    categoryLabel: 'Photo Modern',
+    description: `Modern photo-ready ${t.layout.replace(/-/g, ' ')} layout with clean optional portrait framing and full ATS readability.`,
+    dividerStyle: 'solid-accent',
+    density: 'balanced',
+    bulletStyle: 'disc',
+    supportsPhoto: true,
+  })),
 ];
 
 // Helper to find a template by ID

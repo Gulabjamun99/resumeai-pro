@@ -60,6 +60,21 @@ export default function ResumeCanvas({
     : 'border-l-2 pl-3 py-0.5 break-inside-avoid';
   const projectCardStyle = useProjectBoxes ? undefined : { borderColor: activeAccent };
 
+  const canShowPhoto = Boolean(header.photo && header.showPhoto !== false);
+  const resolvedPhotoShape = header.photoShape || templateConfig.defaultPhotoShape || 'circle';
+  const photoShapeClass = resolvedPhotoShape === 'rounded' ? 'rounded-xl' : 'rounded-full';
+  const renderPhotoAvatar = (sizeClass = 'w-20 h-20', extraClass = '') => {
+    if (!canShowPhoto) return null;
+    return (
+      <img
+        src={header.photo}
+        alt={header.name || 'Candidate Photo'}
+        className={`${sizeClass} object-cover shrink-0 border-2 shadow-xs ${photoShapeClass} ${extraClass}`}
+        style={{ borderColor: activeAccent }}
+      />
+    );
+  };
+
   const renderCustomSectionsBlock = () => {
     if (!customSections.length) return null;
     return customSections.map((sec, sIdx) => (
@@ -222,7 +237,7 @@ export default function ResumeCanvas({
   // ========================================================
   // 1. CLASSIC IVY LEAGUE (Centred, Serif, Formal)
   // ========================================================
-  if (activeTemplate === 'classic-ivy') {
+  if (activeTemplate === 'classic-ivy' || templateConfig.layout === 'classic-ivy') {
     return (
       <div
         id={id}
@@ -230,7 +245,8 @@ export default function ResumeCanvas({
         style={{ ...a4CanvasStyle, color: '#111827' }}
       >
       {renderCustomThemeCss()}
-        <header className="text-center border-b pb-4 mb-4" style={{ borderColor: '#d1d5db' }}>
+        <header className="text-center border-b pb-4 mb-4 flex flex-col items-center" style={{ borderColor: '#d1d5db' }}>
+          {renderPhotoAvatar('w-20 h-20', 'mb-2.5')}
           <h1 className="text-2xl sm:text-3xl font-bold tracking-wide uppercase text-slate-950">
             {header.name || "Candidate Name"}
           </h1>
@@ -394,7 +410,7 @@ export default function ResumeCanvas({
   // ========================================================
   // 2. TECH MINIMALIST (Modern Tech / Engineering)
   // ========================================================
-  if (activeTemplate === 'tech-minimal') {
+  if (activeTemplate === 'tech-minimal' || templateConfig.layout === 'tech-minimal') {
     return (
       <div
         id={id}
@@ -402,28 +418,34 @@ export default function ResumeCanvas({
         style={a4CanvasStyle}
       >
       {renderCustomThemeCss()}
-        <header className="flex flex-col sm:flex-row sm:items-end justify-between border-b pb-3.5 mb-4 gap-2" style={{ borderColor: '#e2e8f0' }}>
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-              {header.name || "Candidate Name"}
-            </h1>
-            {header.title && (
-              <p className="text-xs sm:text-sm font-semibold tracking-wide mt-1" style={{ color: activeAccent }}>
-                {header.title}
-              </p>
-            )}
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between border-b pb-3.5 mb-4 gap-3" style={{ borderColor: '#e2e8f0' }}>
+          <div className="flex items-center gap-3.5">
+            {templateConfig.photoPosition === 'header-left' && renderPhotoAvatar('w-16 h-16')}
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+                {header.name || "Candidate Name"}
+              </h1>
+              {header.title && (
+                <p className="text-xs sm:text-sm font-semibold tracking-wide mt-1" style={{ color: activeAccent }}>
+                  {header.title}
+                </p>
+              )}
+            </div>
           </div>
 
-          <div className="flex flex-col sm:items-end text-xs text-slate-600 gap-0.5">
-            {contact.email && <span>{contact.email}</span>}
-            <div className="flex items-center gap-2 text-[11px] text-slate-500">
-              {contact.phone && <span>{contact.phone}</span>}
-              {contact.location && <span>• {contact.location}</span>}
+          <div className="flex items-center gap-3">
+            <div className="flex flex-col sm:items-end text-xs text-slate-600 gap-0.5">
+              {contact.email && <span>{contact.email}</span>}
+              <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                {contact.phone && <span>{contact.phone}</span>}
+                {contact.location && <span>• {contact.location}</span>}
+              </div>
+              <div className="flex items-center gap-2 text-[10.5px] font-mono mt-0.5" style={{ color: activeAccent }}>
+                {contact.github && <span>{contact.github.replace(/^https?:\/\//i, '')}</span>}
+                {contact.linkedin && <span>• {contact.linkedin.replace(/^https?:\/\/(www\.)?linkedin\.com\/in\//i, 'in/')}</span>}
+              </div>
             </div>
-            <div className="flex items-center gap-2 text-[10.5px] font-mono mt-0.5" style={{ color: activeAccent }}>
-              {contact.github && <span>{contact.github.replace(/^https?:\/\//i, '')}</span>}
-              {contact.linkedin && <span>• {contact.linkedin.replace(/^https?:\/\/(www\.)?linkedin\.com\/in\//i, 'in/')}</span>}
-            </div>
+            {templateConfig.photoPosition !== 'header-left' && renderPhotoAvatar('w-16 h-16')}
           </div>
         </header>
 
@@ -545,7 +567,7 @@ export default function ResumeCanvas({
   // ========================================================
   // 3. COMPACT ATS PRO (Maximum Content Density)
   // ========================================================
-  if (activeTemplate === 'compact-ats') {
+  if (activeTemplate === 'compact-ats' || templateConfig.layout === 'compact-page') {
     return (
       <div
         id={id}
@@ -553,25 +575,29 @@ export default function ResumeCanvas({
         style={a4CanvasStyle}
       >
       {renderCustomThemeCss()}
-        <header className="border-b pb-2.5 mb-3" style={{ borderColor: activeAccent }}>
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between">
-            <h1 className="text-xl sm:text-2xl font-black uppercase text-slate-950 tracking-tight">
-              {header.name || "Candidate Name"}
-            </h1>
-            {header.title && (
-              <span className="text-xs font-bold" style={{ color: activeAccent }}>
-                {header.title}
-              </span>
-            )}
-          </div>
+        <header className="border-b pb-2.5 mb-3 flex items-center justify-between gap-3" style={{ borderColor: activeAccent }}>
+          {templateConfig.photoPosition === 'header-left' && renderPhotoAvatar('w-14 h-14')}
+          <div className="flex-1 min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between">
+              <h1 className="text-xl sm:text-2xl font-black uppercase text-slate-950 tracking-tight">
+                {header.name || "Candidate Name"}
+              </h1>
+              {header.title && (
+                <span className="text-xs font-bold" style={{ color: activeAccent }}>
+                  {header.title}
+                </span>
+              )}
+            </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[11px] text-slate-600">
-            {contact.phone && <span>{contact.phone}</span>}
-            {contact.email && <span>• {contact.email}</span>}
-            {contact.location && <span>• {contact.location}</span>}
-            {contact.linkedin && <span>• {contact.linkedin.replace(/^https?:\/\/(www\.)?linkedin\.com\/in\//i, 'in/')}</span>}
-            {contact.github && <span>• {contact.github.replace(/^https?:\/\/(www\.)?github\.com\//i, 'github/')}</span>}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[11px] text-slate-600">
+              {contact.phone && <span>{contact.phone}</span>}
+              {contact.email && <span>• {contact.email}</span>}
+              {contact.location && <span>• {contact.location}</span>}
+              {contact.linkedin && <span>• {contact.linkedin.replace(/^https?:\/\/(www\.)?linkedin\.com\/in\//i, 'in/')}</span>}
+              {contact.github && <span>• {contact.github.replace(/^https?:\/\/(www\.)?github\.com\//i, 'github/')}</span>}
+            </div>
           </div>
+          {templateConfig.photoPosition !== 'header-left' && renderPhotoAvatar('w-14 h-14')}
         </header>
 
         {header.summary && (
@@ -704,7 +730,11 @@ export default function ResumeCanvas({
     'banner-two-column',
     'two-column-bento',
     'two-column-header-span',
-    'two-column-timeline'
+    'two-column-timeline',
+    'two-column-nordic',
+    'two-column-royal',
+    'two-column-slate',
+    'two-column-mint'
   ].includes(templateConfig.layout) || activeTemplate === 'two-column-pro';
 
   if (isTwoColLayout) {
@@ -749,6 +779,11 @@ export default function ResumeCanvas({
 
     const renderSidebarContent = () => (
       <>
+        {canShowPhoto && !hasTopFullHeader && (
+          <div className="flex justify-center pb-1">
+            {renderPhotoAvatar('w-24 h-24')}
+          </div>
+        )}
         {!hasTopFullHeader && (
           <section className={`break-inside-avoid ${cardBoxClass}`}>
             <h3
@@ -1094,18 +1129,24 @@ export default function ResumeCanvas({
         style={a4CanvasStyle}
       >
       {renderCustomThemeCss()}
-        <header className="border-b-2 pb-3.5 mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2" style={{ borderColor: activeAccent }}>
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 uppercase">
-              {header.name || "Candidate Name"}
-            </h1>
-            {header.title && <p className="text-sm font-bold mt-0.5" style={{ color: activeAccent }}>{header.title}</p>}
+        <header className="border-b-2 pb-3.5 mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3" style={{ borderColor: activeAccent }}>
+          <div className="flex items-center gap-3.5">
+            {templateConfig.photoPosition === 'header-left' && renderPhotoAvatar('w-16 h-16')}
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 uppercase">
+                {header.name || "Candidate Name"}
+              </h1>
+              {header.title && <p className="text-sm font-bold mt-0.5" style={{ color: activeAccent }}>{header.title}</p>}
+            </div>
           </div>
-          <div className="flex flex-wrap sm:justify-end gap-x-3 gap-y-0.5 text-[11px] text-slate-600">
-            {contact.email && <span>{contact.email}</span>}
-            {contact.phone && <span>• {contact.phone}</span>}
-            {contact.location && <span>• {contact.location}</span>}
-            {contact.github && <a href={contact.github} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">• GitHub</a>}
+          <div className="flex items-center gap-3">
+            <div className="flex flex-wrap sm:justify-end gap-x-3 gap-y-0.5 text-[11px] text-slate-600">
+              {contact.email && <span>{contact.email}</span>}
+              {contact.phone && <span>• {contact.phone}</span>}
+              {contact.location && <span>• {contact.location}</span>}
+              {contact.github && <a href={contact.github} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">• GitHub</a>}
+            </div>
+            {templateConfig.photoPosition !== 'header-left' && renderPhotoAvatar('w-16 h-16')}
           </div>
         </header>
 
@@ -1210,10 +1251,14 @@ export default function ResumeCanvas({
       {renderCustomThemeCss()}
         {/* Bento Grid Header */}
         <header className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
-          <div className="sm:col-span-2 p-3.5 rounded-xl border border-slate-200 bg-slate-50/80 flex flex-col justify-center">
-            <h1 className="text-2xl font-black tracking-tight text-slate-950">{header.name || "Candidate Name"}</h1>
-            {header.title && <p className="text-xs font-mono font-bold mt-0.5" style={{ color: activeAccent }}>{header.title}</p>}
-            {header.summary && <p className="text-[11px] text-slate-600 mt-1.5 leading-snug">{header.summary}</p>}
+          <div className="sm:col-span-2 p-3.5 rounded-xl border border-slate-200 bg-slate-50/80 flex items-center gap-3.5">
+            {templateConfig.photoPosition === 'header-left' && renderPhotoAvatar('w-16 h-16')}
+            <div className="flex-1 min-w-0">
+              <h1 className="text-2xl font-black tracking-tight text-slate-950">{header.name || "Candidate Name"}</h1>
+              {header.title && <p className="text-xs font-mono font-bold mt-0.5" style={{ color: activeAccent }}>{header.title}</p>}
+              {header.summary && <p className="text-[11px] text-slate-600 mt-1.5 leading-snug">{header.summary}</p>}
+            </div>
+            {templateConfig.photoPosition !== 'header-left' && renderPhotoAvatar('w-16 h-16')}
           </div>
           <div className="p-3 rounded-xl border text-[11px] flex flex-col justify-center gap-1 bg-white" style={{ borderColor: `${activeAccent}44` }}>
             {contact.email && <div className="truncate font-medium text-slate-800">{contact.email}</div>}
@@ -1344,16 +1389,20 @@ export default function ResumeCanvas({
         style={a4CanvasStyle}
       >
       {renderCustomThemeCss()}
-        <header className="border-b-2 pb-2.5 mb-3 text-center" style={{ borderColor: activeAccent }}>
-          <h1 className="text-2xl font-black tracking-tight text-slate-950 uppercase">{header.name || "Candidate Name"}</h1>
-          {header.title && <p className="text-xs font-bold mt-0.5" style={{ color: activeAccent }}>{header.title}</p>}
-          <div className="flex flex-wrap justify-center gap-x-3 gap-y-0.5 mt-1.5 text-[11px] text-slate-600">
-            {contact.email && <span>{contact.email}</span>}
-            {contact.phone && <span>• {contact.phone}</span>}
-            {contact.location && <span>• {contact.location}</span>}
-            {contact.github && <a href={contact.github} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">• GitHub</a>}
-            {contact.linkedin && <a href={contact.linkedin} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">• LinkedIn</a>}
+        <header className="border-b-2 pb-2.5 mb-3 flex items-center justify-between gap-3" style={{ borderColor: activeAccent }}>
+          {templateConfig.photoPosition === 'header-left' && renderPhotoAvatar('w-16 h-16')}
+          <div className={`flex-1 min-w-0 ${canShowPhoto ? 'text-left' : 'text-center'}`}>
+            <h1 className="text-2xl font-black tracking-tight text-slate-950 uppercase">{header.name || "Candidate Name"}</h1>
+            {header.title && <p className="text-xs font-bold mt-0.5" style={{ color: activeAccent }}>{header.title}</p>}
+            <div className={`flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5 text-[11px] text-slate-600 ${canShowPhoto ? 'justify-start' : 'justify-center'}`}>
+              {contact.email && <span>{contact.email}</span>}
+              {contact.phone && <span>• {contact.phone}</span>}
+              {contact.location && <span>• {contact.location}</span>}
+              {contact.github && <a href={contact.github} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">• GitHub</a>}
+              {contact.linkedin && <a href={contact.linkedin} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">• LinkedIn</a>}
+            </div>
           </div>
+          {templateConfig.photoPosition !== 'header-left' && renderPhotoAvatar('w-16 h-16')}
         </header>
 
         {header.summary && (
@@ -1669,61 +1718,90 @@ export default function ResumeCanvas({
       );
     }
 
-    // Default: Accent Bar
+    if (headerStyle === 'dark-banner') {
+      return (
+        <header className="px-6 py-4 rounded-xl text-white mb-3.5 flex items-center justify-between gap-4" style={{ backgroundColor: activeAccent }}>
+          {templateConfig.photoPosition === 'header-left' && renderPhotoAvatar('w-16 h-16', 'border-white/80')}
+          <div className="flex-1 min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight uppercase text-white">
+              {header.name || "Candidate Name"}
+            </h1>
+            {header.title && (
+              <p className="text-sm font-semibold mt-0.5 tracking-wide text-white/90">
+                {header.title}
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] text-white/90 font-medium">
+              {contact.email && <span>{contact.email}</span>}
+              {contact.phone && <span>• {contact.phone}</span>}
+              {contact.location && <span>• {contact.location}</span>}
+              {contact.linkedin && <span>• {contact.linkedin.replace(/^https?:\/\/(www\.|[a-z]{2}\.)?linkedin\.com\/in\//i, 'in/').replace(/\/+$/, '')}</span>}
+            </div>
+          </div>
+          {templateConfig.photoPosition !== 'header-left' && renderPhotoAvatar('w-16 h-16', 'border-white/80')}
+        </header>
+      );
+    }
+
+    // Default: Accent Bar / Minimal Line
     return (
-      <header className="border-b-2 pb-3 mb-3.5" style={{ borderColor: activeAccent }}>
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 uppercase">
-          {header.name || "Candidate Name"}
-        </h1>
-        {header.title && (
-          <p className="text-sm sm:text-base font-semibold mt-1 tracking-wide" style={{ color: activeAccent }}>
-            {header.title}
-          </p>
-        )}
-        <div className="flex flex-wrap items-start gap-x-4 gap-y-1.5 mt-2 text-xs leading-snug text-slate-600 font-medium">
-          {contact.email && (
-            <span className="inline-flex items-start gap-1.5">
-              <Mail className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
-              <span>{contact.email}</span>
-            </span>
+      <header className="border-b-2 pb-3 mb-3.5 flex items-center justify-between gap-4" style={{ borderColor: activeAccent }}>
+        {templateConfig.photoPosition === 'header-left' && renderPhotoAvatar('w-16 h-16')}
+        <div className="flex-1 min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 uppercase">
+            {header.name || "Candidate Name"}
+          </h1>
+          {header.title && (
+            <p className="text-sm sm:text-base font-semibold mt-1 tracking-wide" style={{ color: activeAccent }}>
+              {header.title}
+            </p>
           )}
-          {contact.phone && (
-            <span className="inline-flex items-start gap-1.5">
-              <Phone className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
-              <span>{contact.phone}</span>
-            </span>
-          )}
-          {contact.location && (
-            <span className="inline-flex items-start gap-1.5">
-              <MapPin className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
-              <span>{contact.location}</span>
-            </span>
-          )}
-          {contact.linkedin && (
-            <span className="inline-flex items-start gap-1.5">
-              <Globe className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
-              <a href={contact.linkedin} target="_blank" rel="noreferrer" className="text-slate-600 hover:text-blue-600 hover:underline">
-                {contact.linkedin.replace(/^https?:\/\/(www\.|[a-z]{2}\.)?linkedin\.com\/in\//i, 'in/').replace(/\/+$/, '')}
-              </a>
-            </span>
-          )}
-          {contact.github && contact.github.replace(/^https?:\/\/(www\.)?github\.com\/?/i, '').replace(/\/+$/, '') && (
-            <span className="inline-flex items-start gap-1.5">
-              <Code className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
-              <a href={contact.github} target="_blank" rel="noreferrer" className="text-slate-600 hover:text-blue-600 hover:underline">
-                {`github.com/${contact.github.replace(/^https?:\/\/(www\.)?github\.com\/?/i, '').replace(/\/+$/, '')}`}
-              </a>
-            </span>
-          )}
-          {(contact.website || contact.portfolio) && (
-            <span className="inline-flex items-start gap-1.5">
-              <Globe className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
-              <a href={contact.website || contact.portfolio} target="_blank" rel="noreferrer" className="text-slate-600 hover:text-blue-600 hover:underline">
-                {(contact.website || contact.portfolio).replace(/^https?:\/\//i, '').replace(/\/+$/, '')}
-              </a>
-            </span>
-          )}
+          <div className="flex flex-wrap items-start gap-x-4 gap-y-1.5 mt-2 text-xs leading-snug text-slate-600 font-medium">
+            {contact.email && (
+              <span className="inline-flex items-start gap-1.5">
+                <Mail className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
+                <span>{contact.email}</span>
+              </span>
+            )}
+            {contact.phone && (
+              <span className="inline-flex items-start gap-1.5">
+                <Phone className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
+                <span>{contact.phone}</span>
+              </span>
+            )}
+            {contact.location && (
+              <span className="inline-flex items-start gap-1.5">
+                <MapPin className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
+                <span>{contact.location}</span>
+              </span>
+            )}
+            {contact.linkedin && (
+              <span className="inline-flex items-start gap-1.5">
+                <Globe className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
+                <a href={contact.linkedin} target="_blank" rel="noreferrer" className="text-slate-600 hover:text-blue-600 hover:underline">
+                  {contact.linkedin.replace(/^https?:\/\/(www\.|[a-z]{2}\.)?linkedin\.com\/in\//i, 'in/').replace(/\/+$/, '')}
+                </a>
+              </span>
+            )}
+            {contact.github && contact.github.replace(/^https?:\/\/(www\.)?github\.com\/?/i, '').replace(/\/+$/, '') && (
+              <span className="inline-flex items-start gap-1.5">
+                <Code className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
+                <a href={contact.github} target="_blank" rel="noreferrer" className="text-slate-600 hover:text-blue-600 hover:underline">
+                  {`github.com/${contact.github.replace(/^https?:\/\/(www\.)?github\.com\/?/i, '').replace(/\/+$/, '')}`}
+                </a>
+              </span>
+            )}
+            {(contact.website || contact.portfolio) && (
+              <span className="inline-flex items-start gap-1.5">
+                <Globe className="w-[1em] h-[1em] text-slate-400 shrink-0 mt-[0.16em]" />
+                <a href={contact.website || contact.portfolio} target="_blank" rel="noreferrer" className="text-slate-600 hover:text-blue-600 hover:underline">
+                  {(contact.website || contact.portfolio).replace(/^https?:\/\//i, '').replace(/\/+$/, '')}
+                </a>
+              </span>
+            )}
+          </div>
         </div>
+        {templateConfig.photoPosition !== 'header-left' && renderPhotoAvatar('w-16 h-16')}
       </header>
     );
   };
