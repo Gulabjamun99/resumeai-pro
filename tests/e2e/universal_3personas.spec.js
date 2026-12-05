@@ -348,4 +348,17 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     await expect(page.locator('#resume-document img[alt="E2E Test Candidate"]')).toHaveCount(0);
   });
 
+  test('Mobile Studio UX: Edit & AI vs A4 Preview Switcher & Auto-Fit Zoom on Phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const fileInput = page.locator('input[type="file"]');
+    await fileInput.setInputFiles('tests/fixtures/e2e_test_candidate.txt');
+    await expect(page.locator('button:has-text("Edit & AI")')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('button:has-text("A4 Preview")')).toBeVisible();
+
+    // Switch to A4 Preview on phone -> Resume canvas becomes visible cleanly
+    await page.click('button:has-text("A4 Preview")');
+    await expect(page.locator('#resume-document')).toBeVisible();
+    await expect(page.locator('#resume-document')).toContainText('E2E Test Candidate');
+  });
+
 });

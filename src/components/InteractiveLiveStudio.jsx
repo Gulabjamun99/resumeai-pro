@@ -296,9 +296,16 @@ export default function InteractiveLiveStudio({
   const [activeTab, setActiveTab] = useState(
     initialMode === 'jd' || initialMode === 'tailor' ? 'jd' : 'chat'
   );
+  const getFitZoomPercent = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      return Math.max(40, Math.min(85, Math.floor(((window.innerWidth - 28) / 794) * 100)));
+    }
+    return 85;
+  };
+  const [mobilePane, setMobilePane] = useState('editor'); // 'editor' | 'preview'
   const [promptInput, setPromptInput] = useState('');
   const [isAiProcessing, setIsAiProcessing] = useState(false);
-  const [zoomLevel, setZoomLevel] = useState(85);
+  const [zoomLevel, setZoomLevel] = useState(getFitZoomPercent);
   const [selectedTemplate, setSelectedTemplate] = useState(
     resume?.styleProfile?.templateId || resume?.templateId || 'modern-executive'
   );
@@ -669,9 +676,48 @@ export default function InteractiveLiveStudio({
 
   return (
     <div className="w-full h-screen flex flex-col md:flex-row overflow-hidden bg-slate-100">
-      
-      {/* LEFT CONTROL PANEL (40% width) */}
-      <aside className="no-print w-full md:w-[42%] lg:w-[40%] flex flex-col h-full bg-white border-r border-slate-200 z-10 shadow-sm">
+      {/* MOBILE STUDIO SWITCHER BAR (Edit & AI vs Live A4 Preview + Quick PDF) */}
+      <div className="no-print md:hidden flex items-center justify-between gap-2 px-3 py-2 bg-white border-b border-slate-200 shrink-0 z-20 shadow-2xs">
+        <div className="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200 flex-1">
+          <button
+            type="button"
+            onClick={() => setMobilePane('editor')}
+            className={`flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+              mobilePane === 'editor' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600'
+            }`}
+          >
+            <Pencil className="w-3.5 h-3.5" />
+            <span>Edit & AI</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setZoomLevel(getFitZoomPercent());
+              setMobilePane('preview');
+            }}
+            className={`flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+              mobilePane === 'preview' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600'
+            }`}
+          >
+            <Layout className="w-3.5 h-3.5" />
+            <span>A4 Preview</span>
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={handleOpenDownloadPreview}
+          disabled={isExportingPdf}
+          className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-xs shrink-0 cursor-pointer"
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span>PDF</span>
+        </button>
+      </div>
+
+      {/* LEFT CONTROL PANEL (40% width on desktop, toggled pane on mobile) */}
+      <aside className={`no-print w-full md:w-[42%] lg:w-[40%] flex-col md:h-full bg-white border-r border-slate-200 z-10 shadow-sm overflow-hidden ${
+        mobilePane === 'editor' ? 'flex flex-1 min-h-0' : 'hidden md:flex'
+      }`}>
         
         {/* Studio Navigation Header */}
         <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
@@ -1639,21 +1685,23 @@ export default function InteractiveLiveStudio({
         )}
       </aside>
 
-      {/* RIGHT PREVIEW CANVAS PANEL (60% width) */}
-      <main className="flex-1 flex flex-col h-full overflow-hidden bg-slate-200/60 relative">
+      {/* RIGHT PREVIEW CANVAS PANEL (60% width on desktop, toggled pane on mobile) */}
+      <main className={`flex-col md:h-full overflow-hidden bg-slate-200/60 relative ${
+        mobilePane === 'preview' ? 'flex flex-1 min-h-0' : 'hidden md:flex md:flex-1'
+      }`}>
         {/* Floating Top Control Toolbar */}
-        <div className="no-print sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-2.5 flex items-center justify-between shadow-2xs">
+        <div className="no-print sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
           {/* Zoom Controls & Page Info */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              onClick={() => setZoomLevel(prev => Math.max(50, prev - 10))}
+              onClick={() => setZoomLevel(prev => Math.max(40, prev - 10))}
               className="p-1.5 rounded-md hover:bg-slate-100 text-slate-600 transition cursor-pointer"
               title="Zoom Out"
             >
               <ZoomOut className="w-4 h-4" />
             </button>
-            <span className="text-xs font-mono font-semibold text-slate-700 w-12 text-center">
+            <span className="text-xs font-mono font-semibold text-slate-700 w-10 sm:w-12 text-center">
               {zoomLevel}%
             </span>
             <button
@@ -1666,8 +1714,8 @@ export default function InteractiveLiveStudio({
             </button>
             <button
               type="button"
-              onClick={() => setZoomLevel(85)}
-              className="text-[11px] text-slate-500 hover:text-slate-800 font-medium px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 transition cursor-pointer ml-1"
+              onClick={() => setZoomLevel(getFitZoomPercent())}
+              className="text-[11px] text-slate-500 hover:text-slate-800 font-medium px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
             >
               Fit
             </button>
