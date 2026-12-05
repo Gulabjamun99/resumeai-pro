@@ -37,39 +37,50 @@ export default async function handler(req, res) {
       });
     }
 
-    const GEMINI_API_KEY = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
+    const rawKeys = process.env.GEMINI_API_KEYS || process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEYS || process.env.VITE_GEMINI_API_KEY || '';
+    const geminiKeys = rawKeys.split(/[,;\s]+/).map(k => k.trim()).filter(Boolean);
     const GROQ_API_KEY = process.env.GROQ_API_KEY;
 
-    // 4. Primary Provider: Google Gemini
-    if (GEMINI_API_KEY) {
+    // 4. Primary Provider: Google Gemini (Multi-Key + Multi-Model Auto-Rotation)
+    if (geminiKeys.length > 0) {
       const serverModels = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
-      for (const model of serverModels) {
-        try {
-          const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
-          const geminiRes = await fetch(geminiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [{ text: `${systemInstruction ? systemInstruction + '\n\n' : ''}${promptText}` }]
-              }],
-              generationConfig: { temperature: 0.1, maxOutputTokens: 8192 }
-            }),
-            signal: AbortSignal.timeout(25000)
-          });
+      // Spread load across keys on each request, falling back sequentially if any key hits 429/quota
+      const startIdx = Math.floor(Math.random() * geminiKeys.length);
+      const orderedKeys = geminiKeys.map((_, idx) => geminiKeys[(startIdx + idx) % geminiKeys.length]);
 
-          if (geminiRes.ok) {
-            const data = await geminiRes.json();
-            const candidateText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (candidateText) {
-              return res.status(200).json({
-                provider: `GEMINI_${model.toUpperCase()}`,
-                resultText: candidateText.trim()
-              });
+      for (const apiKey of orderedKeys) {
+        for (const model of serverModels) {
+          try {
+            const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            const geminiRes = await fetch(geminiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [{ text: `${systemInstruction ? systemInstruction + '\n\n' : ''}${promptText}` }]
+                }],
+                generationConfig: { temperature: 0.1, maxOutputTokens: 8192 }
+              }),
+              signal: AbortSignal.timeout(25000)
+            });
+
+            if (geminiRes.ok) {
+              const data = await geminiRes.json();
+              const candidateText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (candidateText) {
+                return res.status(200).json({
+                  provider: `GEMINI_${model.toUpperCase()}`,
+                  resultText: candidateText.trim()
+                });
+              }
             }
+            if (geminiRes.status === 429 || geminiRes.status === 403 || geminiRes.status === 503) {
+              console.warn(`Gemini (${model}) key rotated due to status ${geminiRes.status}`);
+              continue;
+            }
+          } catch (geminiErr) {
+            console.warn(`Gemini (${model}) failed on server:`, geminiErr.message);
           }
-        } catch (geminiErr) {
-          console.warn(`Gemini (${model}) failed on server:`, geminiErr.message);
         }
       }
     }
