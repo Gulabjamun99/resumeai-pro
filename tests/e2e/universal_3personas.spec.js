@@ -361,4 +361,22 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     await expect(page.locator('#resume-document')).toContainText('E2E Test Candidate');
   });
 
+  test('DPDP Compliance: First-Visit Notice (EN/HI), Decline Optional AI & Deep-Link Privacy Center', async ({ page }) => {
+    await expect(page.locator('text=Your Privacy & Data Control (DPDP Act 2023)')).toBeVisible();
+    await page.click('button:has-text("हिंदी")');
+    await expect(page.locator('text=आपकी गोपनीयता और डेटा नियंत्रण (DPDP Act 2023)')).toBeVisible();
+
+    // Decline Optional AI -> banner closes & consent event is recorded
+    await page.click('button:has-text("बिना AI के जारी रखें")');
+    await expect(page.locator('text=आपकी गोपनीयता और डेटा नियंत्रण')).toHaveCount(0);
+
+    const eventsRaw = await page.evaluate(() => localStorage.getItem('resuframe_consent_events_v1'));
+    expect(eventsRaw).toContain('"action":"denied"');
+
+    // Deep-link ?legal=privacy opens Privacy & Rights modal directly
+    await page.goto('/?legal=privacy');
+    await expect(page.locator('text=Download My Data (JSON)')).toBeVisible();
+    await expect(page.locator('text=Erase My Data')).toBeVisible();
+  });
+
 });

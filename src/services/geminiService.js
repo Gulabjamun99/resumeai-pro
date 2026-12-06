@@ -9,6 +9,8 @@
  * 5. Strict Language Mandate: 100% Prestigious Corporate English inside the CV
  */
 
+import { stripContactPiiForAi, restoreContactPiiAfterAi } from '../utils/privacyConsent.js';
+
 const CANDIDATE_MODELS = [
   'gemini-2.5-flash',
   'gemini-3.5-flash-lite'
@@ -1071,10 +1073,11 @@ JSON RESPONSE FORMAT:
   "planSummary": "Short 1-line title of change applied (e.g. 'Enhanced professional summary & added key metrics')"
 }`;
 
+  const maskedCv = stripContactPiiForAi(currentCv);
   const prompt = `User Request: "${userInstruction}"
 
 Current CV State:
-${JSON.stringify(currentCv, null, 2)}
+${JSON.stringify(maskedCv, null, 2)}
 
 Apply the requested changes and return strictly valid JSON:`;
 
@@ -1082,7 +1085,7 @@ Apply the requested changes and return strictly valid JSON:`;
     const rawResult = await callGeminiApi(prompt, systemInstruction, chatHistory, { responseMimeType: "application/json" });
     const parsed = parseJsonSafely(rawResult);
     if (parsed && (parsed.updatedCv || parsed.cv)) {
-      let cvObj = parsed.updatedCv || parsed.cv;
+      let cvObj = restoreContactPiiAfterAi(parsed.updatedCv || parsed.cv, currentCv);
 
       // Ensure projects[].tech is always a clean comma-separated string, never an array
       if (Array.isArray(cvObj.projects)) {
@@ -1377,13 +1380,14 @@ JSON RESPONSE FORMAT:
   "planSummary": "Tailored resume to target Job Description"
 }`;
 
-  const prompt = `Target Job Description:\n"""\n${jdText.slice(0, 5000)}\n"""\n\nCurrent Candidate CV:\n${JSON.stringify(currentCv, null, 2)}\n\nAlign the CV and return strictly valid JSON:`;
+  const maskedCv = stripContactPiiForAi(currentCv);
+  const prompt = `Target Job Description:\n"""\n${jdText.slice(0, 5000)}\n"""\n\nCurrent Candidate CV:\n${JSON.stringify(maskedCv, null, 2)}\n\nAlign the CV and return strictly valid JSON:`;
 
   try {
     const rawResult = await callGeminiApi(prompt, systemInstruction, [], { responseMimeType: "application/json" });
     const parsed = parseJsonSafely(rawResult);
     if (parsed && (parsed.updatedCv || parsed.cv)) {
-      const cvObj = parsed.updatedCv || parsed.cv;
+      const cvObj = restoreContactPiiAfterAi(parsed.updatedCv || parsed.cv, currentCv);
       const allCommonTech = ['Python', 'Java', 'SQL', 'React', 'Docker', 'AWS', 'Kubernetes', 'TypeScript', 'Node.js', 'Go', 'Git', 'GraphQL', 'Next.js', 'PostgreSQL', 'MongoDB', 'Redis', 'CI/CD', 'Microservices', 'Linux', 'TailwindCSS'];
       const jdLower = jdText.toLowerCase();
       const currentSkillsLower = new Set((cvObj.skills || []).map(s => s.toLowerCase()));

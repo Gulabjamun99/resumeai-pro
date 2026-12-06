@@ -1,0 +1,20 @@
+# GAP REPORT — ResuFrame Web & API (`resume_ai_clean`)
+
+| Req ID | Requirement | Status | Evidence | Fix Needed | Effort | Priority |
+| :--- | :--- | :--- | :--- | :--- | :---: | :---: |
+| U1 | Data Minimisation | Partial | `photo` optional; no Aadhaar/PAN asked; **Gap:** `refineCvWithAi` / `tailorCvToJd` send full `contact` (email/phone) to LLM unnecessarily | Mask/strip `contact.email` & `contact.phone` before sending to AI in `geminiService.js` and restore locally | S | P0 |
+| U2 | Standalone Privacy Notice (EN + HI) | Partial | `SiteInfoModals.jsx:101-118` has English DPDP summary only; no Hindi, no itemised table, no retention periods, no vendor countries, no Board complaint flow | Upgrade `SiteInfoModals.jsx` + create standalone `/privacy` / EN+HI notice with itemised table, retention, vendors, Board complaint & placeholders | M | P1 |
+| U3 | Granular Consent UX & Withdrawal | Missing | No first-visit consent banner/modal before AI processing; no "Privacy & Data" withdrawal toggles | Add `PrivacyNoticeBanner.jsx` + Privacy & Data settings tab (AI Processing toggle ON only on affirmative consent; core Manual Edit/Templates work if declined) | M | P1 |
+| U4 | Consent Records (Sec 6(10) Proof) | Missing | No append-only consent ledger | Add `privacyConsent.js` storing append-only consent events (`purposeId`, `action`, `timestampUtc`, `noticeVersion`, `language`, `platform`, `pseudonymId`) | S | P1 |
+| U5 | Existing-User Notice (Sec 5(2)) | Missing | No version-check trigger for prior users | Trigger notice modal once when `noticeVersion` changes | S | P1 |
+| U6 | User Rights (Export, Erase, Nominate, Grievance) | Partial | `SiteInfoModals.jsx` has a UI-only contact form (`contactSent` state, no ticket ID/SLA/export/nominee/erase-all) | Add real Download My Data (JSON), Erase All Local Data, Nominee flow, and Grievance ticket generator with SLA & placeholders | M | P1 |
+| U7 | Retention Schedule & Purge | Missing | No documented retention policy or auto-purge of abandoned drafts | Document `compliance/RETENTION_POLICY.md` + provide one-click local purge | S | P1 |
+| U8 | Security Safeguards | Partial | HTTPS on Vercel; no private keys in client; **Gaps:** No `vercel.json` security headers (CSP/HSTS/X-Content-Type-Options/Referrer-Policy); `Access-Control-Allow-Origin: *` in `api/*.js`; no PII redaction in `console.error` | Add `vercel.json` security headers; restrict CORS helper to allowed origins; scrub PII in `api/` logs | S | P0 |
+| U9 | Breach Readiness | Missing | No `compliance/BREACH_RUNBOOK.md` | Create `compliance/BREACH_RUNBOOK.md` with Rule 7 72h Board & user templates | S | P1 |
+| U10 | Vendor Register | Missing | No `compliance/VENDOR_REGISTER.md` | Create `compliance/VENDOR_REGISTER.md` (Vercel, Gemini, Groq, OpenRouter) | S | P1 |
+| U12 | Public Pages (Privacy, Terms, Deletion, Grievance) | Partial | Only inside modal on landing page, no standalone URLs or version/date | Support URL hash/query routes (`?legal=privacy`, `?legal=deletion`, `?legal=grievance`, `?legal=terms`) + version + last-updated date + Sec 15 user duties | S | P1 |
+| U15 | Change Control | Missing | No `compliance/CHANGE_TRIGGERS.md` | Create `compliance/CHANGE_TRIGGERS.md` | S | P2 |
+| M-CHILD | Mixed Audience / Under-18 Safeguard | Missing | Fresher Wizard / ATS tools accessible to <18 students without 18+ notice or child-safe flag | Add clear 18+ / student safety notice + config flag in `SiteInfoModals` & `privacyConsent.js` | S | P0 |
+| M-HR-RESUME | Resume Minimization & Temp Cleanup | Done/Partial | Photo/DOB/gender optional; exports generated on demand in memory | Explicitly warn users not to upload Aadhaar/PAN/Govt IDs | S | P1 |
+| M-MEDIA-AI | AI Disclosure & Prompt Minimization | Partial | `SiteInfoModals.jsx:112` mentions AI; **Gap:** no opt-in AI consent gate before `/api/cv/update` | Gate `/api/cv/update` calls behind `hasConsent('ai_processing')` or in-context prompt + strip contact PII | M | P0 |
+| M-WEB | Web Security Headers & Footer Links | Partial | Footer links exist; **Gap:** missing `vercel.json` security headers | Add `vercel.json` headers | S | P0 |

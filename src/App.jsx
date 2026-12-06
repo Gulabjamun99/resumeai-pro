@@ -4,6 +4,7 @@ import InteractiveLiveStudio from './components/InteractiveLiveStudio.jsx';
 import FresherWizardModal from './components/FresherWizardModal.jsx';
 import ResuFrameStoryStage from './components/ResuFrameStoryStage.jsx';
 import SiteInfoModals from './components/SiteInfoModals.jsx';
+import PrivacyNoticeBanner from './components/PrivacyNoticeBanner.jsx';
 import { parseDocumentFile } from './services/documentParser.js';
 import { createEmptyCv, normalizeCvSchema } from './utils/cvNormalizer.js';
 import { 
@@ -148,7 +149,13 @@ export default function App() {
   const [tailorJdText, setTailorJdText] = useState('');
   const [heroSlide, setHeroSlide] = useState(0);
   const [themeIdx, setThemeIdx] = useState(0);
-  const [siteModalTab, setSiteModalTab] = useState(null);
+  const [siteModalTab, setSiteModalTab] = useState(() => {
+    if (typeof window === 'undefined') return null;
+    const legalParam = new URLSearchParams(window.location.search).get('legal');
+    if (!legalParam) return null;
+    const map = { privacy: 'privacy', deletion: 'deletion', grievance: 'contact', contact: 'contact', terms: 'terms' };
+    return map[legalParam.toLowerCase()] || 'privacy';
+  });
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const fileInputRef = useRef(null);
@@ -927,7 +934,11 @@ export default function App() {
         isOpen={Boolean(siteModalTab)}
         initialTab={siteModalTab || 'terms'}
         onClose={() => setSiteModalTab(null)}
+        currentCv={cvData}
+        onEraseAllData={() => handleStartNewResume()}
       />
+
+      <PrivacyNoticeBanner onOpenFullNotice={() => setSiteModalTab('privacy')} />
 
       {/* Fresher 1-Page Guided Wizard Modal */}
       <FresherWizardModal
