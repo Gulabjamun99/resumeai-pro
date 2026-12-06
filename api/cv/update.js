@@ -37,16 +37,23 @@ export default async function handler(req, res) {
       });
     }
 
-    const rawKeys = process.env.GEMINI_API_KEYS || process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEYS || process.env.VITE_GEMINI_API_KEY || '';
-    const geminiKeys = rawKeys.split(/[,;\s]+/).map(k => k.trim()).filter(Boolean);
-    const GROQ_API_KEY = process.env.GROQ_API_KEY;
+    const parseKeys = (raw = '') => {
+      const list = String(raw).split(/[,;\s]+/).map(k => k.trim()).filter(Boolean);
+      if (list.length <= 1) return list;
+      const start = Math.floor(Math.random() * list.length);
+      return list.map((_, idx) => list[(start + idx) % list.length]);
+    };
+
+    const geminiKeys = parseKeys(
+      process.env.GEMINI_API_KEYS || process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEYS || process.env.VITE_GEMINI_API_KEY || ''
+    );
+    const groqKeys = parseKeys(process.env.GROQ_API_KEYS || process.env.GROQ_API_KEY || '');
+    const openRouterKeys = parseKeys(process.env.OPENROUTER_API_KEYS || process.env.OPENROUTER_API_KEY || '');
 
     // 4. Primary Provider: Google Gemini (Multi-Key + Multi-Model Auto-Rotation)
     if (geminiKeys.length > 0) {
       const serverModels = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
-      // Spread load across keys on each request, falling back sequentially if any key hits 429/quota
-      const startIdx = Math.floor(Math.random() * geminiKeys.length);
-      const orderedKeys = geminiKeys.map((_, idx) => geminiKeys[(startIdx + idx) % geminiKeys.length]);
+      const orderedKeys = geminiKeys;
 
       for (const apiKey of orderedKeys) {
         for (const model of serverModels) {
@@ -85,14 +92,14 @@ export default async function handler(req, res) {
       }
     }
 
-    // 5. Fallback Provider: Groq
-    if (GROQ_API_KEY) {
+    // 5. Fallback Provider 1: Groq (Multi-Key Auto-Rotation)
+    for (const groqKey of groqKeys) {
       try {
         const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${GROQ_API_KEY}`
+            'Authorization': `Bearer ${groqKey}`
           },
           body: JSON.stringify({
             model: 'llama-3.3-70b-versatile',
@@ -101,7 +108,8 @@ export default async function handler(req, res) {
               { role: 'user', content: promptText }
             ],
             temperature: 0.2
-          })
+          }),
+          signal: AbortSignal.timeout(20000)
         });
 
         if (groqRes.ok) {
@@ -119,7 +127,53 @@ export default async function handler(req, res) {
       }
     }
 
-    // 6. Dual-Provider Failure Safe Stop
+    // 6. Fallback Provider 2: OpenRouter (Multi-Key + Free Models Auto-Rotation)
+    if (openRouterKeys.length > 0) {
+      const openRouterModels = [
+        'google/gemini-2.0-flash-exp:free',
+        'meta-llama/llama-3.3-70b-instruct:free',
+        'qwen/qwen-2.5-72b-instruct:free'
+      ];
+      for (const orKey of openRouterKeys) {
+        for (const orModel of openRouterModels) {
+          try {
+            const orRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${orKey}`,
+                'HTTP-Referer': 'https://resumeai-pro.vercel.app',
+                'X-Title': 'ResuFrame AI'
+              },
+              body: JSON.stringify({
+                model: orModel,
+                messages: [
+                  { role: 'system', content: systemInstruction || 'You are an ATS CV Optimization Engine. Preserve candidate facts.' },
+                  { role: 'user', content: promptText }
+                ],
+                temperature: 0.2
+              }),
+              signal: AbortSignal.timeout(20000)
+            });
+
+            if (orRes.ok) {
+              const orData = await orRes.json();
+              const orText = orData.choices?.[0]?.message?.content;
+              if (orText) {
+                return res.status(200).json({
+                  provider: `OPENROUTER_${orModel}`,
+                  resultText: orText.trim()
+                });
+              }
+            }
+          } catch (orErr) {
+            console.warn(`OpenRouter (${orModel}) failed:`, orErr.message);
+          }
+        }
+      }
+    }
+
+    // 7. Multi-Provider Failure Safe Stop
     return res.status(503).json({
       error: 'AI processing is temporarily unavailable. All candidate facts and baseline data remain preserved.',
       safeStop: true
