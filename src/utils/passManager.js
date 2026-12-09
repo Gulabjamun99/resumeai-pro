@@ -94,10 +94,20 @@ export function canUseAiCall() {
   };
 }
 
+function syncPassUsageToServer(action, passCode) {
+  if (!passCode || typeof fetch === 'undefined') return;
+  fetch('/api/entitlements/verify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, passCode, platform: 'web' })
+  }).catch(() => {});
+}
+
 export function consumeAiCall() {
   const state = readRawPass();
   if (state.activePass) {
     state.activePass.aiCallsUsed = (state.activePass.aiCallsUsed || 0) + 1;
+    syncPassUsageToServer('consume_ai', state.activePass.passCode);
   } else {
     state.freeAiUsed = (state.freeAiUsed || 0) + 1;
   }
@@ -116,8 +126,31 @@ export function consumeDownloadSlot() {
   const state = readRawPass();
   if (!state.activePass) return state;
   state.activePass.editsUsed = (state.activePass.editsUsed || 0) + 1;
+  syncPassUsageToServer('consume_download', state.activePass.passCode);
   writeRawPass(state);
   return state;
+}
+
+export async function restorePassByCode(passCode) {
+  const clean = String(passCode || '').trim().toUpperCase();
+  if (!clean) return { ok: false, message: 'Please enter your Pass Code (e.g. RF-XXXX-XXXX).' };
+  try {
+    const resp = await fetch('/api/entitlements/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'restore', passCode: clean, platform: 'web' })
+    });
+    const data = await resp.json();
+    if (!data?.ok || !data?.pass) {
+      return { ok: false, message: data?.message || 'Pass Code not found or expired.' };
+    }
+    const state = readRawPass();
+    state.activePass = data.pass;
+    writeRawPass(state);
+    return { ok: true, passState: state, pass: data.pass };
+  } catch {
+    return { ok: false, message: 'Could not reach server to restore Pass Code.' };
+  }
 }
 
 export async function verifyAndActivatePass(planId = 'pro_39', couponCode = '', platform = 'web') {
@@ -167,7 +200,9 @@ export async function verifyAndActivatePass(planId = 'pro_39', couponCode = '', 
   const state = readRawPass();
   const now = Date.now();
   const validMs = (result.validHours || plan.validHours || 48) * 60 * 60 * 1000;
+  const fallbackCode = `RF-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
   state.activePass = {
+    passCode: result.passCode || result.pass?.passCode || fallbackCode,
     planId: plan.id,
     name: plan.name,
     priceInr: result.finalPriceInr ?? plan.priceInr,

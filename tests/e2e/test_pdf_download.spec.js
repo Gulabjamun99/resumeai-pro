@@ -38,9 +38,11 @@ test('Debug PDF Download and Capture Console Errors', async ({ page }) => {
   await page.locator('button[title="Decrease font size (1%)"]').click();
   await page.locator('button:has-text("Compact")').last().click();
 
-  // Unlock 48h Pass with RESUFREE & Click Confirm & Download PDF
+  // Verify Restore Pass button is visible, then unlock 48h Pass with RESUFREE & verify Pass Code
+  await expect(page.locator('button:has-text("Already Paid? Restore Pass")')).toBeVisible();
   await page.locator('input[placeholder*="RESUFREE"]').fill('RESUFREE');
   await page.click('button:has-text("Unlock Free (RESUFREE)")');
+  await expect(page.locator('text=Code: RF-')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('button:has-text("Confirm & Download PDF")')).toBeVisible({ timeout: 5000 });
   await page.waitForTimeout(400);
   await page.click('button:has-text("Confirm & Download PDF")');

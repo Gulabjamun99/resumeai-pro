@@ -3,7 +3,7 @@ import {
   X, Download, FileDown, Minus, Plus, RotateCcw,
   CheckCircle2, AlertTriangle, RefreshCw, Sparkles, Lock, Unlock, ShieldCheck, Edit3
 } from 'lucide-react';
-import { PASS_PLANS, verifyAndActivatePass } from '../utils/passManager.js';
+import { PASS_PLANS, verifyAndActivatePass, restorePassByCode } from '../utils/passManager.js';
 
 export default function DownloadPreviewModal({
   isOpen,
@@ -27,6 +27,8 @@ export default function DownloadPreviewModal({
 }) {
   const [selectedPlanId, setSelectedPlanId] = useState('pro_39');
   const [couponInput, setCouponInput] = useState('');
+  const [restoreCodeInput, setRestoreCodeInput] = useState('');
+  const [showRestoreBox, setShowRestoreBox] = useState(false);
   const [couponFeedback, setCouponFeedback] = useState(null);
   const [isUnlocking, setIsUnlocking] = useState(false);
 
@@ -76,6 +78,24 @@ export default function DownloadPreviewModal({
               : `${res.plan?.name} activated (₹${res.finalPriceInr}) — ${res.maxEdits} downloads & ${res.maxAiCalls} AI calls valid for 48h.`
         });
         if (onPassActivated) onPassActivated(res.passState);
+      }
+    } finally {
+      setIsUnlocking(false);
+    }
+  };
+
+  const handleRestoreCode = async () => {
+    if (!restoreCodeInput.trim()) return;
+    setIsUnlocking(true);
+    setCouponFeedback(null);
+    try {
+      const res = await restorePassByCode(restoreCodeInput);
+      if (res.ok) {
+        setCouponFeedback({ ok: true, text: `Pass ${res.pass.passCode} restored (${res.pass.name})!` });
+        setShowRestoreBox(false);
+        if (onPassActivated) onPassActivated(res.passState);
+      } else {
+        setCouponFeedback({ ok: false, text: res.message });
       }
     } finally {
       setIsUnlocking(false);
@@ -345,14 +365,43 @@ export default function DownloadPreviewModal({
                   </button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-                >
-                  Back to Editor
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowRestoreBox((v) => !v)}
+                    className="text-[11px] font-bold text-blue-700 hover:underline cursor-pointer"
+                  >
+                    Already Paid? Restore Pass
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                  >
+                    Back to Editor
+                  </button>
+                </div>
               </div>
+
+              {showRestoreBox && (
+                <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={restoreCodeInput}
+                    onChange={(e) => setRestoreCodeInput(e.target.value)}
+                    placeholder="Enter Pass Code (e.g. RF-XXXX-XXXX)"
+                    className="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-mono font-semibold w-56 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleRestoreCode}
+                    disabled={isUnlocking}
+                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
+                  >
+                    Restore 48h Pass
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -367,7 +416,8 @@ export default function DownloadPreviewModal({
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                   <span>
-                    {activePass.name}: {downloadsLeft}/{activePass.maxEdits} downloads left • {aiCallsLeft} AI tweaks left (48h)
+                    {activePass.name}: {downloadsLeft}/{activePass.maxEdits} downloads • {aiCallsLeft} AI left (48h)
+                    {activePass.passCode ? ` • Code: ${activePass.passCode}` : ''}
                   </span>
                 </span>
               </div>
