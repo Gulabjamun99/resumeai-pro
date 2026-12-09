@@ -1,9 +1,30 @@
 // Vercel Serverless Function: /api/entitlements/verify
-// Unified Coupon, ₹50 Early-Access Pass & Ad-Free Entitlement Check for Web + Android App
+// Unified ₹29 Quick Pass (2 Edits / 48h), ₹39 Pro Pass (5 Edits / 48h) & Coupon Check for Web + Android
 
 import { applyCors, checkRateLimit } from '../_security.js';
 
-const BASE_PRICE_INR = 50;
+const PLAN_CATALOG = {
+  quick_29: {
+    id: 'quick_29',
+    name: 'Quick Pass',
+    basePriceInr: 29,
+    maxEdits: 2,
+    maxAiCalls: 3, // 1 free preview parse/tailor + 2 AI edits
+    validHours: 48,
+    adFree: false,
+    tagline: '2 Edits & Re-Downloads • 3 AI Calls • 48h'
+  },
+  pro_39: {
+    id: 'pro_39',
+    name: 'Pro Pass',
+    basePriceInr: 39,
+    maxEdits: 5,
+    maxAiCalls: 6, // 1 free preview parse/tailor + 5 AI edits
+    validHours: 48,
+    adFree: true,
+    tagline: '5 Edits & Re-Downloads • 6 AI Calls • 48h • Ad-Free'
+  }
+};
 
 const COUPON_CATALOG = {
   RESUFREE: { discountPct: 100, adFree: true, label: 'Launch Offer: 100% Free Unlock' },
@@ -20,19 +41,25 @@ export default async function handler(req, res) {
   if (!checkRateLimit(req, res, 30)) return;
 
   try {
-    const { couponCode = '', platform = 'web' } = req.body || {};
+    const { couponCode = '', planId = 'pro_39', platform = 'web' } = req.body || {};
+    const selectedPlan = PLAN_CATALOG[planId] || PLAN_CATALOG.pro_39;
     const normalized = String(couponCode).trim().toUpperCase();
 
     if (!normalized) {
       return res.status(200).json({
         ok: true,
         platform,
-        basePriceInr: BASE_PRICE_INR,
-        finalPriceInr: BASE_PRICE_INR,
+        plan: selectedPlan,
+        plans: Object.values(PLAN_CATALOG),
+        basePriceInr: selectedPlan.basePriceInr,
+        finalPriceInr: selectedPlan.basePriceInr,
         discountPct: 0,
-        adFree: false,
+        maxEdits: selectedPlan.maxEdits,
+        maxAiCalls: selectedPlan.maxAiCalls,
+        validHours: selectedPlan.validHours,
+        adFree: selectedPlan.adFree,
         valid: false,
-        message: 'Standard Early-Access Pass'
+        message: `${selectedPlan.name} (₹${selectedPlan.basePriceInr} for ${selectedPlan.maxEdits} edits / ${selectedPlan.validHours}h)`
       });
     }
 
@@ -41,29 +68,38 @@ export default async function handler(req, res) {
       return res.status(200).json({
         ok: false,
         platform,
-        basePriceInr: BASE_PRICE_INR,
-        finalPriceInr: BASE_PRICE_INR,
+        plan: selectedPlan,
+        plans: Object.values(PLAN_CATALOG),
+        basePriceInr: selectedPlan.basePriceInr,
+        finalPriceInr: selectedPlan.basePriceInr,
         discountPct: 0,
-        adFree: false,
+        maxEdits: selectedPlan.maxEdits,
+        maxAiCalls: selectedPlan.maxAiCalls,
+        validHours: selectedPlan.validHours,
+        adFree: selectedPlan.adFree,
         valid: false,
         message: `Coupon "${normalized}" is not valid.`
       });
     }
 
-    const finalPriceInr = Math.round(BASE_PRICE_INR * (1 - match.discountPct / 100));
+    const finalPriceInr = Math.round(selectedPlan.basePriceInr * (1 - match.discountPct / 100));
     return res.status(200).json({
       ok: true,
       platform,
       couponCode: normalized,
-      basePriceInr: BASE_PRICE_INR,
+      plan: selectedPlan,
+      plans: Object.values(PLAN_CATALOG),
+      basePriceInr: selectedPlan.basePriceInr,
       finalPriceInr,
       discountPct: match.discountPct,
-      adFree: match.adFree,
+      maxEdits: selectedPlan.maxEdits,
+      maxAiCalls: selectedPlan.maxAiCalls,
+      validHours: selectedPlan.validHours,
+      adFree: selectedPlan.adFree || match.adFree,
       valid: true,
       message: match.label
     });
   } catch (err) {
-    console.error('Entitlement verify error:', err);
-    return res.status(500).json({ error: 'Failed to verify entitlement.' });
+    return res.status(500).json({ error: err.message || 'Entitlement check failed.' });
   }
 }

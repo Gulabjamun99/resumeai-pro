@@ -41,7 +41,7 @@ test.describe('Auto-Fit 1/2-Page Engine, Multicolor/Fonts & Vector PDF', () => {
     await expect(page.locator('#resume-document')).not.toContainText('Python', { timeout: 10000 });
 
     // Open Templates & Styles tab and verify 19 fonts + Text/Box/Column Colors
-    await page.click('button:has-text("Templates & Styles")');
+    await page.click('button:has-text("Templates (230)")');
     await page.click('button:has-text("Modern Two-Column Pro")');
     await page.click('button:has-text("Colors & Cards")');
     await expect(page.locator('text=Accent & Heading Color')).toBeVisible();
@@ -60,9 +60,16 @@ test.describe('Auto-Fit 1/2-Page Engine, Multicolor/Fonts & Vector PDF', () => {
     await expect(page.locator('text=Exact Download Preview (A4)')).toBeVisible({ timeout: 10000 });
     await expect(page.locator('img[alt="Resume Page 1"]')).toBeVisible({ timeout: 15000 });
 
-    // Adjust font size smaller (-) in Download Preview Modal
+    // Adjust font size smaller (-) and Compact margins in Download Preview Modal
+    await expect(page.locator('text=Before You Download Checklist:')).toBeVisible();
     await page.locator('button[title="Decrease font size (1%)"]').click();
+    await page.locator('button:has-text("Compact")').last().click();
     await page.waitForTimeout(400);
+
+    // Unlock 48h Pass with RESUFREE coupon & verify Confirm & Download PDF
+    await page.locator('input[placeholder*="RESUFREE"]').fill('RESUFREE');
+    await page.getByRole('button', { name: /Unlock Free \(RESUFREE\)/i }).click();
+    await expect(page.getByRole('button', { name: /Confirm & Download PDF/i })).toBeVisible({ timeout: 5000 });
 
     // Click Confirm & Download PDF and verify selectable ATS text + details
     const downloadPromise = page.waitForEvent('download', { timeout: 15000 });

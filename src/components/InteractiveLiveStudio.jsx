@@ -15,6 +15,13 @@ import { exportResumeToDocx } from '../utils/docxExporter.js';
 import { refineCvWithAi, tailorCvToJd, analyzeCvJdMatch } from '../services/geminiService.js';
 import { calculateAutoFitTokens } from '../utils/autoFitEngine.js';
 import { RESUME_FONTS, ACCENT_PALETTE, TEXT_COLOR_PALETTE, COLUMN_BG_PALETTE } from '../utils/resumeStyles.js';
+import {
+  getPassState,
+  canUseAiCall,
+  consumeAiCall,
+  canDownloadResume,
+  consumeDownloadSlot
+} from '../utils/passManager.js';
 import confetti from 'canvas-confetti';
 
 export { TEMPLATES };
@@ -343,6 +350,7 @@ export default function InteractiveLiveStudio({
   const [previewPages, setPreviewPages] = useState([]);
   const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
   const [manualScaleOverride, setManualScaleOverride] = useState(null);
+  const [passState, setPassState] = useState(() => getPassState());
 
   const effectiveAutoFitTokens = manualScaleOverride
     ? { ...autoFitTokens, ...manualScaleOverride }
@@ -483,6 +491,21 @@ export default function InteractiveLiveStudio({
     const text = (textToSend || promptInput).trim();
     if (!text || isAiProcessing) return;
 
+    const aiGate = canUseAiCall();
+    if (!aiGate.allowed) {
+      setChatMessages(prev => [
+        ...prev,
+        {
+          id: `msg-gate-${Date.now()}`,
+          sender: 'ai',
+          text: `🔒 ${aiGate.message}`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }
+      ]);
+      setIsPreviewOpen(true);
+      return;
+    }
+
     const userMsg = {
       id: `msg-${Date.now()}`,
       sender: 'user',
@@ -498,6 +521,7 @@ export default function InteractiveLiveStudio({
       const result = await refineCvWithAi(text, resume, chatMessages);
       const updatedCv = result?.updatedCv || result?.cv;
       if (updatedCv) {
+        setPassState(consumeAiCall());
         onUpdateResume(updatedCv, result.planSummary || `Applied edit: "${text.slice(0, 30)}..."`);
         
         // Trigger soft visual highlight on updated fields for 2.5 seconds
@@ -557,12 +581,21 @@ export default function InteractiveLiveStudio({
   // Handle JD Tailoring
   const handleTailorToJd = async () => {
     if (!jdInputText.trim() || isAiProcessing) return;
+
+    const aiGate = canUseAiCall();
+    if (!aiGate.allowed) {
+      alert(aiGate.message);
+      setIsPreviewOpen(true);
+      return;
+    }
+
     setIsAiProcessing(true);
 
     try {
       const result = await tailorCvToJd(resume, jdInputText);
       const updatedCv = result?.updatedCv || result?.cv;
       if (updatedCv) {
+        setPassState(consumeAiCall());
         onUpdateResume(updatedCv, `Target JD Tailoring: ${result.matchScore || 95}% ATS Match`);
         setJdMatchResult({
           beforeScore: result.beforeScore ?? jdAnalysis?.currentMatchScore ?? null,
@@ -630,10 +663,16 @@ export default function InteractiveLiveStudio({
   };
 
   const handleExportPdf = async () => {
+    const gate = canDownloadResume();
+    if (!gate.allowed) {
+      setIsPreviewOpen(true);
+      return;
+    }
     setIsExportingPdf(true);
     try {
       const candidateName = resume?.header?.name || 'Candidate';
       await exportResumeToPdf('resume-document', candidateName, pageMode);
+      setPassState(consumeDownloadSlot());
     } catch (err) {
       console.error("PDF Export failed:", err);
       alert(`PDF Export Failed: ${err.message}`);
@@ -643,6 +682,11 @@ export default function InteractiveLiveStudio({
   };
 
   const handleExportDocx = async () => {
+    const gate = canDownloadResume();
+    if (!gate.allowed) {
+      setIsPreviewOpen(true);
+      return;
+    }
     setIsExportingDocx(true);
     try {
       const tplMeta = getTemplateById(selectedTemplate);
@@ -666,6 +710,7 @@ export default function InteractiveLiveStudio({
         }
       };
       await exportResumeToDocx(resumeWithLiveStyle);
+      setPassState(consumeDownloadSlot());
     } catch (err) {
       console.error("DOCX Export failed:", err);
       alert(`DOCX Export Failed: ${err.message}`);
@@ -1824,21 +1869,37 @@ export default function InteractiveLiveStudio({
         </div>
       </main>
 
-      {/* Exact Download Preview Modal with Live Font Size (- / +) & Line Spacing Controls */}
+      {/* Exact Download Preview Modal with Live Font Size (- / +), Margins & 48h Pass Gate */}
       <DownloadPreviewModal
         isOpen={isPreviewOpen}
         onClose={() => setIsPreviewOpen(false)}
+        onGoToManualEdit={() => {
+          setIsPreviewOpen(false);
+          setActiveTab('edit');
+        }}
         previewPages={previewPages}
         isGeneratingPreview={isGeneratingPreview}
         fontScale={effectiveAutoFitTokens.fontScale}
         lineHeight={effectiveAutoFitTokens.lineHeight}
+        sectionSpacingPx={effectiveAutoFitTokens.sectionSpacingPx}
         pageMode={pageMode}
-        onAdjustScale={(newFontScale, newLineHeight) => setManualScaleOverride({ fontScale: newFontScale, lineHeight: newLineHeight })}
+        onChangePageMode={setPageMode}
+        onAdjustScale={(newFontScale, newLineHeight, newSectionSpacingPx, newItemSpacingPx) =>
+          setManualScaleOverride({
+            fontScale: newFontScale,
+            lineHeight: newLineHeight,
+            ...(newSectionSpacingPx !== undefined
+              ? { sectionSpacingPx: newSectionSpacingPx, itemSpacingPx: newItemSpacingPx }
+              : {})
+          })
+        }
         onResetScale={() => setManualScaleOverride(null)}
         onConfirmPdfDownload={handleExportPdf}
         onConfirmDocxDownload={handleExportDocx}
         isExportingPdf={isExportingPdf}
         isExportingDocx={isExportingDocx}
+        passState={passState}
+        onPassActivated={(next) => setPassState(next)}
       />
 
     </div>

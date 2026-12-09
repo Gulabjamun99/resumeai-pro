@@ -138,6 +138,7 @@ export function eraseAllLocalData() {
   [
     'RESUMEAI_GEMINI_KEY',
     'resuframe_web_draft_v1',
+    'resuframe_pass_v1',
     CONSENT_STATE_KEY,
     CONSENT_EVENTS_KEY,
     NOTICE_SEEN_KEY,
