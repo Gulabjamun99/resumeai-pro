@@ -130,6 +130,8 @@ function CartoonResumeBackdrop({ accentColor }) {
   );
 }
 
+const WEB_DRAFT_KEY = 'resuframe_web_draft_v1';
+
 export default function App() {
   // App views: 'landing' | 'studio'
   const [view, setView] = useState('landing');
@@ -159,6 +161,44 @@ export default function App() {
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const fileInputRef = useRef(null);
+
+  // Restore saved Web draft ("Start From Where You Left")
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(WEB_DRAFT_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.cvData && typeof parsed.cvData === 'object') {
+        const restored = normalizeCvSchema(parsed.cvData);
+        setCvData(restored);
+        setVersionHistory([restored]);
+        setHistoryIndex(0);
+        if (parsed.tailorJdText) setTailorJdText(String(parsed.tailorJdText));
+        if (parsed.view === 'studio') setView('studio');
+      }
+    } catch {
+      // Ignore corrupted draft
+    }
+  }, []);
+
+  // Auto-save Web draft when editing in Studio
+  useEffect(() => {
+    try {
+      if (cvData && view === 'studio') {
+        window.localStorage.setItem(
+          WEB_DRAFT_KEY,
+          JSON.stringify({
+            cvData,
+            tailorJdText,
+            view,
+            updatedAt: Date.now(),
+          })
+        );
+      }
+    } catch {
+      // Ignore storage quota errors (e.g. very large base64 photo)
+    }
+  }, [cvData, tailorJdText, view]);
 
   const COUPONS = {
     RESUFREE: { discountPct: 100, label: 'Launch Offer: 100% Free Unlock' },
@@ -244,6 +284,11 @@ export default function App() {
 
   // Start fresh or switch CV (Zero mock retention)
   const handleStartNewResume = () => {
+    try {
+      window.localStorage.removeItem(WEB_DRAFT_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
     setCvData(null);
     setVersionHistory([]);
     setHistoryIndex(-1);

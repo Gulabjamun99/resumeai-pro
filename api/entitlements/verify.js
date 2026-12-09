@@ -1,6 +1,8 @@
 // Vercel Serverless Function: /api/entitlements/verify
 // Unified Coupon, ₹50 Early-Access Pass & Ad-Free Entitlement Check for Web + Android App
 
+import { applyCors, checkRateLimit } from '../_security.js';
+
 const BASE_PRICE_INR = 50;
 
 const COUPON_CATALOG = {
@@ -10,18 +12,12 @@ const COUPON_CATALOG = {
 };
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST,OPTIONS');
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
-  );
-
-  if (req.method === 'OPTIONS') return res.status(200).end();
+  const cors = applyCors(req, res);
+  if (cors.handled) return;
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed. Use POST.' });
   }
+  if (!checkRateLimit(req, res, 30)) return;
 
   try {
     const { couponCode = '', platform = 'web' } = req.body || {};

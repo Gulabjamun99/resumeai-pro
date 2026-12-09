@@ -71,10 +71,30 @@ export default function SiteInfoModals({
     setTimeout(() => setErasedDone(false), 4000);
   };
 
-  const handleContactSubmit = (e) => {
+  const handleContactSubmit = async (e) => {
     e.preventDefault();
     if (!contactForm.name.trim() || !contactForm.email.trim() || !contactForm.message.trim()) return;
-    const generated = `RF-GRV-${Date.now().toString(36).toUpperCase()}`;
+    const payload = {
+      name: contactForm.name.trim(),
+      email: contactForm.email.trim(),
+      type: contactForm.type || 'Grievance',
+      message: contactForm.message.trim(),
+      platform: 'web',
+    };
+    let generated = `RF-GRV-${Date.now().toString(36).toUpperCase()}`;
+    try {
+      const resp = await fetch('/api/privacy/grievance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (resp.ok) {
+        const data = await resp.json().catch(() => null);
+        if (data?.ticketId) generated = data.ticketId;
+      }
+    } catch {
+      // Fallback to local ticket ID when offline or in preview sandbox
+    }
     setTicketId(generated);
     setContactForm({ name: '', email: '', type: 'Grievance', message: '' });
   };

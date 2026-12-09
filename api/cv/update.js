@@ -2,20 +2,18 @@
 // Secure server-side dual-provider LLM routing (Gemini Primary -> Groq Fallback -> Safe Stop)
 // PRIVATE KEYS ARE NEVER EXPOSED TO CLIENT JAVASCRIPT
 
-export default async function handler(req, res) {
-  // 1. CORS & HTTP Method Validation
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version');
+import { applyCors, checkRateLimit } from '../_security.js';
 
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
-  }
+export default async function handler(req, res) {
+  // 1. CORS & IP Rate-Limit Protection
+  const cors = applyCors(req, res);
+  if (cors.handled) return;
 
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed. Use POST.' });
   }
+
+  if (!checkRateLimit(req, res, 25)) return;
 
   try {
     const { promptText, systemInstruction } = req.body || {};

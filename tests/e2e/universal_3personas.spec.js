@@ -379,4 +379,23 @@ test.describe('ResumeAI Pro — Universal 3-Persona & 75-Template E2E Suite', ()
     await expect(page.locator('text=Erase My Data')).toBeVisible();
   });
 
+  test('Start From Where You Left: Web Auto-Save Draft Restores After Reload & Clears on New Resume', async ({ page }) => {
+    const fileInput = page.locator('input[type="file"]');
+    await fileInput.setInputFiles('tests/fixtures/e2e_test_candidate.txt');
+    await expect(page.locator('#resume-document')).toContainText('E2E Test Candidate', { timeout: 10000 });
+
+    // Verify draft is persisted in localStorage
+    const savedDraft = await page.evaluate(() => localStorage.getItem('resuframe_web_draft_v1'));
+    expect(savedDraft).toContain('E2E Test Candidate');
+
+    // Reload page -> Studio should reopen automatically with candidate name preserved
+    await page.reload();
+    await expect(page.locator('#resume-document')).toContainText('E2E Test Candidate', { timeout: 10000 });
+
+    // Click Start New -> Draft clears and returns to landing
+    await page.click('button:has-text("New")');
+    const clearedDraft = await page.evaluate(() => localStorage.getItem('resuframe_web_draft_v1'));
+    expect(clearedDraft).toBeNull();
+  });
+
 });

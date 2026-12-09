@@ -2,20 +2,15 @@
 // Unified 100-Point ATS Audit Endpoint shared by Web & Flutter Android App
 
 import { evaluateCvAtsScore } from '../../src/utils/atsScorer.js';
+import { applyCors, checkRateLimit } from '../_security.js';
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST,OPTIONS');
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
-  );
-
-  if (req.method === 'OPTIONS') return res.status(200).end();
+  const cors = applyCors(req, res);
+  if (cors.handled) return;
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed. Use POST.' });
   }
+  if (!checkRateLimit(req, res, 40)) return;
 
   try {
     const { cv, jdText = '' } = req.body || {};
