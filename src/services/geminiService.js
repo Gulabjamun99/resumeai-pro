@@ -9,7 +9,7 @@
  * 5. Strict Language Mandate: 100% Prestigious Corporate English inside the CV
  */
 
-import { stripContactPiiForAi, restoreContactPiiAfterAi } from '../utils/privacyConsent.js';
+import { stripContactPiiForAi, restoreContactPiiAfterAi, isAiConsentGranted } from '../utils/privacyConsent.js';
 
 const CANDIDATE_MODELS = [
   'gemini-2.5-flash',
@@ -54,6 +54,12 @@ function getApiKeys() {
  * Universal Gemini API Caller (Text + Multi-Modal Images + Serverless Fallback)
  */
 export async function callGeminiApi(promptText, systemInstruction = "", chatHistory = [], customConfig = {}, inlineImages = []) {
+  // DPDP Sec 6 / U3 Gate: Never send user data to cloud AI unless optional AI consent is granted
+  if (typeof window !== 'undefined' && !isAiConsentGranted()) {
+    console.info('ResuFrame Privacy Gate: Cloud AI call skipped because optional AI consent is not granted.');
+    return null;
+  }
+
   const apiKeys = getApiKeys();
 
   // 1. If Client API Key is available, call Gemini directly
