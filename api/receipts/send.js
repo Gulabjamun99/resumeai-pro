@@ -45,9 +45,12 @@ async function storeAuditInvoiceInFirestore(invoice) {
     body: JSON.stringify({
       fields: {
         invoiceNo: { stringValue: invoice.invoiceNo },
+        receiptType: { stringValue: invoice.receiptType },
         passCode: { stringValue: invoice.passCode },
         planId: { stringValue: invoice.planId },
         planName: { stringValue: invoice.planName },
+        basePriceInr: { integerValue: String(invoice.basePriceInr) },
+        discountInr: { integerValue: String(invoice.discountInr) },
         amountInr: { integerValue: String(invoice.amountInr) },
         couponCode: { stringValue: invoice.couponCode || '' },
         platform: { stringValue: invoice.platform },
@@ -64,18 +67,26 @@ async function sendResendEmail({ toEmail, invoice }) {
   if (!apiKey || !toEmail) return { sent: false, reason: 'not_configured_or_no_email' };
 
   const fromAddress = (process.env.RESEND_FROM_EMAIL || 'ResuFrame Receipts <onboarding@resend.dev>').trim();
+  const discountRow = invoice.discountInr > 0
+    ? `<tr><td style="padding: 6px 0; color: #64748b;">Coupon Discount (${invoice.couponCode || 'PROMO'}):</td><td style="padding: 6px 0; color: #059669; font-weight: bold;">- INR ${invoice.discountInr}</td></tr>`
+    : '';
+
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
-      <h2 style="margin: 0 0 8px; color: #1d4ed8;">Thank You for Choosing ResuFrame!</h2>
-      <p style="font-size: 14px; color: #475569; margin: 0 0 16px;">
-        Your 48-Hour Resume Pass is active. Keep this receipt for your records and cross-device access.
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h2 style="margin: 0; color: #1d4ed8; font-size: 18px;">Payment Receipt (Bill of Supply)</h2>
+      </div>
+      <p style="font-size: 13px; color: #475569; margin: 0 0 16px;">
+        Thank you for choosing <strong>ResuFrame</strong> ({{DEVELOPER_NAME}}). Your 48-Hour Resume Pass is active.
       </p>
       <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px;">
-        <tr><td style="padding: 6px 0; color: #64748b;">Invoice No:</td><td style="padding: 6px 0; font-weight: bold;">${invoice.invoiceNo}</td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Receipt No:</td><td style="padding: 6px 0; font-weight: bold;">${invoice.invoiceNo}</td></tr>
         <tr><td style="padding: 6px 0; color: #64748b;">Plan:</td><td style="padding: 6px 0; font-weight: bold;">${invoice.planName} (${invoice.maxEdits} Downloads • ${invoice.validHours}h)</td></tr>
-        <tr><td style="padding: 6px 0; color: #64748b;">Amount Paid:</td><td style="padding: 6px 0; font-weight: bold;">INR ${invoice.amountInr}</td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Base Price:</td><td style="padding: 6px 0;">INR ${invoice.basePriceInr}</td></tr>
+        ${discountRow}
+        <tr style="border-top: 1px solid #e2e8f0;"><td style="padding: 8px 0; font-weight: bold;">Total Paid:</td><td style="padding: 8px 0; font-weight: bold; font-size: 15px;">INR ${invoice.amountInr}</td></tr>
         <tr><td style="padding: 6px 0; color: #64748b;">48h Pass Code:</td><td style="padding: 6px 0; font-weight: bold; color: #047857; font-size: 15px;">${invoice.passCode}</td></tr>
-        <tr><td style="padding: 6px 0; color: #64748b;">Issued (UTC):</td><td style="padding: 6px 0;">${invoice.issuedAt}</td></tr>
+        <tr><td style="padding: 6px 0; color: #64748b;">Date (UTC):</td><td style="padding: 6px 0;">${invoice.issuedAt}</td></tr>
       </table>
       <p style="font-size: 12px; color: #475569; background: #f8fafc; padding: 12px; border-radius: 8px;">
         <strong>How to restore on another device:</strong> Open Download Preview (Web or Android) &rarr; tap <em>"Already Paid? Restore Pass"</em> &rarr; enter <strong>${invoice.passCode}</strong>.<br/>
@@ -123,6 +134,8 @@ export default async function handler(req, res) {
       passCode = '',
       planId = 'pro_39',
       planName = 'Pro Pass',
+      basePriceInr = 39,
+      discountInr = 0,
       amountInr = 39,
       maxEdits = 5,
       validHours = 48,
@@ -135,12 +148,19 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Invalid email address format.' });
     }
 
+    const parsedBase = Number(basePriceInr) || Number(amountInr) || 0;
+    const parsedPaid = Number(amountInr) || 0;
+    const parsedDiscount = Number(discountInr) || Math.max(0, parsedBase - parsedPaid);
+
     const invoice = {
       invoiceNo: generateInvoiceNo(),
+      receiptType: 'PAYMENT_RECEIPT_NON_GST',
       passCode: String(passCode || '').trim().toUpperCase() || 'RF-LOCAL',
       planId,
       planName,
-      amountInr: Number(amountInr) || 0,
+      basePriceInr: parsedBase,
+      discountInr: parsedDiscount,
+      amountInr: parsedPaid,
       maxEdits: Number(maxEdits) || 2,
       validHours: Number(validHours) || 48,
       couponCode: String(couponCode || '').trim().toUpperCase() || null,
