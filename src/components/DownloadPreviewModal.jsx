@@ -27,6 +27,7 @@ export default function DownloadPreviewModal({
 }) {
   const [selectedPlanId, setSelectedPlanId] = useState('pro_39');
   const [couponInput, setCouponInput] = useState('');
+  const [receiptEmail, setReceiptEmail] = useState('');
   const [restoreCodeInput, setRestoreCodeInput] = useState('');
   const [showRestoreBox, setShowRestoreBox] = useState(false);
   const [couponFeedback, setCouponFeedback] = useState(null);
@@ -66,16 +67,17 @@ export default function DownloadPreviewModal({
     setIsUnlocking(true);
     setCouponFeedback(null);
     try {
-      const res = await verifyAndActivatePass(selectedPlanId, couponInput, 'web');
+      const res = await verifyAndActivatePass(selectedPlanId, couponInput, 'web', receiptEmail);
       if (couponInput.trim() && !res.valid) {
         setCouponFeedback({ ok: false, text: res.message || 'Invalid coupon code.' });
       } else {
+        const emailNote = res.emailSent ? ` Receipt emailed!` : '';
         setCouponFeedback({
           ok: true,
           text:
             res.finalPriceInr === 0
-              ? `${res.plan?.name} unlocked FREE (${res.couponCode})! ${res.maxEdits} edits valid for 48h.`
-              : `${res.plan?.name} activated (₹${res.finalPriceInr}) — ${res.maxEdits} downloads & ${res.maxAiCalls} AI calls valid for 48h.`
+              ? `${res.plan?.name} unlocked FREE (${res.couponCode})! Invoice: ${res.invoiceNo}.${emailNote}`
+              : `${res.plan?.name} activated (₹${res.finalPriceInr}) • Invoice: ${res.invoiceNo}.${emailNote}`
         });
         if (onPassActivated) onPassActivated(res.passState);
       }
@@ -342,13 +344,20 @@ export default function DownloadPreviewModal({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <input
+                    type="email"
+                    value={receiptEmail}
+                    onChange={(e) => setReceiptEmail(e.target.value)}
+                    placeholder="Email for receipt (optional)"
+                    className="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs w-48 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
                   <input
                     type="text"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
                     placeholder="Coupon (e.g. RESUFREE)"
-                    className="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold w-44 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold w-40 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                   <button
                     type="button"
@@ -418,6 +427,7 @@ export default function DownloadPreviewModal({
                   <span>
                     {activePass.name}: {downloadsLeft}/{activePass.maxEdits} downloads • {aiCallsLeft} AI left (48h)
                     {activePass.passCode ? ` • Code: ${activePass.passCode}` : ''}
+                    {activePass.invoiceNo ? ` • Inv: ${activePass.invoiceNo}` : ''}
                   </span>
                 </span>
               </div>

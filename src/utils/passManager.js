@@ -153,7 +153,7 @@ export async function restorePassByCode(passCode) {
   }
 }
 
-export async function verifyAndActivatePass(planId = 'pro_39', couponCode = '', platform = 'web') {
+export async function verifyAndActivatePass(planId = 'pro_39', couponCode = '', platform = 'web', receiptEmail = '') {
   const plan = PASS_PLANS[planId] || PASS_PLANS.pro_39;
   const cleanCode = String(couponCode || '').trim().toUpperCase();
   let result = null;
@@ -201,21 +201,55 @@ export async function verifyAndActivatePass(planId = 'pro_39', couponCode = '', 
   const now = Date.now();
   const validMs = (result.validHours || plan.validHours || 48) * 60 * 60 * 1000;
   const fallbackCode = `RF-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  const passCode = result.passCode || result.pass?.passCode || fallbackCode;
+  const finalPriceInr = result.finalPriceInr ?? plan.priceInr;
+  const maxEdits = result.maxEdits ?? plan.maxEdits;
+  const validHours = result.validHours ?? plan.validHours;
+
+  let invoiceNo = `RF-INV-${new Date().toISOString().slice(0, 7).replace('-', '')}-${passCode.slice(-4)}`;
+  let emailSent = false;
+  try {
+    const invResp = await fetch('/api/receipts/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: String(receiptEmail || '').trim(),
+        passCode,
+        planId: plan.id,
+        planName: plan.name,
+        amountInr: finalPriceInr,
+        maxEdits,
+        validHours,
+        couponCode: result.couponCode || null,
+        platform
+      })
+    });
+    if (invResp.ok) {
+      const invData = await invResp.json();
+      if (invData?.invoiceNo) invoiceNo = invData.invoiceNo;
+      emailSent = Boolean(invData?.emailSent);
+    }
+  } catch {
+    // Offline fallback invoiceNo already generated
+  }
+
   state.activePass = {
-    passCode: result.passCode || result.pass?.passCode || fallbackCode,
+    passCode,
+    invoiceNo,
+    emailSent,
     planId: plan.id,
     name: plan.name,
-    priceInr: result.finalPriceInr ?? plan.priceInr,
-    maxEdits: result.maxEdits ?? plan.maxEdits,
+    priceInr: finalPriceInr,
+    maxEdits,
     editsUsed: 0,
     maxAiCalls: result.maxAiCalls ?? plan.maxAiCalls,
     aiCallsUsed: Math.min(state.freeAiUsed || 0, 1), // 1st free call counts toward total quota
-    validHours: result.validHours ?? plan.validHours,
+    validHours,
     adFree: Boolean(result.adFree),
     couponCode: result.couponCode || null,
     unlockedAt: now,
     expiresAt: now + validMs
   };
   writeRawPass(state);
-  return { ...result, activated: true, passState: state };
+  return { ...result, activated: true, invoiceNo, emailSent, passState: state };
 }
