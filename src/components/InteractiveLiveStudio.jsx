@@ -22,6 +22,7 @@ import {
   canDownloadResume,
   consumeDownloadSlot
 } from '../utils/passManager.js';
+import { isAiConsentGranted, recordConsentDecision } from '../utils/privacyConsent.js';
 import confetti from 'canvas-confetti';
 
 export { TEMPLATES };
@@ -491,6 +492,27 @@ export default function InteractiveLiveStudio({
     const text = (textToSend || promptInput).trim();
     if (!text || isAiProcessing) return;
 
+    if (!isAiConsentGranted()) {
+      setChatMessages(prev => [
+        ...prev,
+        {
+          id: `msg-user-${Date.now()}`,
+          sender: 'user',
+          text,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        },
+        {
+          id: `msg-consent-${Date.now() + 1}`,
+          sender: 'ai',
+          text: '🔒 Cloud AI is currently paused (Privacy Control). Click below to allow AI processing (your email, phone & photo stay masked locally) and run this update:',
+          pendingAiPrompt: text,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }
+      ]);
+      if (!textToSend) setPromptInput('');
+      return;
+    }
+
     const aiGate = canUseAiCall();
     if (!aiGate.allowed) {
       setChatMessages(prev => [
@@ -581,6 +603,21 @@ export default function InteractiveLiveStudio({
   // Handle JD Tailoring
   const handleTailorToJd = async () => {
     if (!jdInputText.trim() || isAiProcessing) return;
+
+    if (!isAiConsentGranted()) {
+      setActiveTab('chat');
+      setChatMessages(prev => [
+        ...prev,
+        {
+          id: `msg-jd-consent-${Date.now()}`,
+          sender: 'ai',
+          text: '🔒 Cloud AI is currently paused (Privacy Control). Click below to enable AI processing and tailor your CV to this JD:',
+          pendingJdTailor: true,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }
+      ]);
+      return;
+    }
 
     const aiGate = canUseAiCall();
     if (!aiGate.allowed) {
@@ -884,6 +921,26 @@ export default function InteractiveLiveStudio({
                     }`}
                   >
                     <p className="whitespace-pre-wrap">{msg.text}</p>
+                    {(msg.pendingAiPrompt || msg.pendingJdTailor) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          recordConsentDecision({
+                            purposeId: 'ai_processing',
+                            action: 'granted',
+                            sourceUi: 'studio_chat_inline'
+                          });
+                          if (msg.pendingAiPrompt) {
+                            handleSendMessage(msg.pendingAiPrompt);
+                          } else if (msg.pendingJdTailor) {
+                            handleTailorToJd();
+                          }
+                        }}
+                        className="mt-2 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold shadow-xs cursor-pointer"
+                      >
+                        Allow AI &amp; Run Request
+                      </button>
+                    )}
                     {msg.planSummary && (
                       <span className="inline-block mt-1.5 text-[10px] font-mono bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-200/60">
                         ⚡ {msg.planSummary}

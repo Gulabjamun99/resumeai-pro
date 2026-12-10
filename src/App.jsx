@@ -7,6 +7,7 @@ import SiteInfoModals from './components/SiteInfoModals.jsx';
 import PrivacyNoticeBanner from './components/PrivacyNoticeBanner.jsx';
 import { parseDocumentFile } from './services/documentParser.js';
 import { createEmptyCv, normalizeCvSchema } from './utils/cvNormalizer.js';
+import { isAiConsentGranted, recordConsentDecision } from './utils/privacyConsent.js';
 import { 
   Upload, Sparkles, Briefcase, FileText, 
   ArrowRight, ShieldCheck, Zap, AlertCircle, RefreshCw, FileCheck, Wand2,
@@ -147,6 +148,8 @@ export default function App() {
   const [isParsing, setIsParsing] = useState(false);
   const [parsingStep, setParsingStep] = useState('');
   const [parseError, setParseError] = useState(null);
+  const [lastUploadedFile, setLastUploadedFile] = useState(null);
+  const [needsAiReparse, setNeedsAiReparse] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [tailorJdText, setTailorJdText] = useState('');
   const [heroSlide, setHeroSlide] = useState(0);
@@ -294,12 +297,16 @@ export default function App() {
     setHistoryIndex(-1);
     setParseError(null);
     setParsingStep('');
+    setLastUploadedFile(null);
+    setNeedsAiReparse(false);
     setView('landing');
   };
 
   // Process Document File (Persona 1 & Persona 3)
   const handleProcessFile = async (file) => {
     if (!file) return;
+    setLastUploadedFile(file);
+    setNeedsAiReparse(!isAiConsentGranted());
     setIsParsing(true);
     setParseError(null);
     setParsingStep('Reading document structure...');
@@ -402,6 +409,37 @@ export default function App() {
           }}
         />
         <main className="flex-1 flex flex-col overflow-hidden">
+          {needsAiReparse && lastUploadedFile && !isAiConsentGranted() && (
+            <div className="no-print bg-amber-50 border-b border-amber-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
+              <span>
+                <strong>Local Parser Mode:</strong> Cloud AI was paused (Privacy Control), so headings/alignment used basic local parsing.
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    recordConsentDecision({
+                      purposeId: 'ai_processing',
+                      action: 'granted',
+                      sourceUi: 'studio_reparse_banner'
+                    });
+                    setNeedsAiReparse(false);
+                    handleProcessFile(lastUploadedFile);
+                  }}
+                  className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer"
+                >
+                  Allow AI &amp; Auto-Align CV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNeedsAiReparse(false)}
+                  className="px-2 py-1 rounded-lg text-amber-800 hover:bg-amber-100 font-semibold cursor-pointer"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          )}
           <InteractiveLiveStudio
             resume={cvData}
             onUpdateResume={handleUpdateCv}

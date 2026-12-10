@@ -15,7 +15,7 @@ export function applyCors(req, res) {
   const isAllowed =
     !origin ||
     ALLOWED_ORIGINS.has(origin) ||
-    /^https:\/\/resumeai-pro-[a-z0-9-]+\.vercel\.app$/i.test(origin);
+    /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin);
 
   if (origin && isAllowed) {
     res.setHeader('Access-Control-Allow-Origin', origin);

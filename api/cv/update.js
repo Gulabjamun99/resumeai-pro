@@ -50,7 +50,7 @@ export default async function handler(req, res) {
 
     // 4. Primary Provider: Google Gemini (Multi-Key + Multi-Model Auto-Rotation)
     if (geminiKeys.length > 0) {
-      const serverModels = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+      const serverModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
       const orderedKeys = geminiKeys;
 
       for (const apiKey of orderedKeys) {
