@@ -86,6 +86,14 @@ export function isAiConsentGranted() {
   return getConsentState().ai_processing === true;
 }
 
+export function isAiExplicitlyDenied() {
+  if (typeof window === 'undefined' || !window.localStorage) return false;
+  const events = getConsentEvents().filter((e) => e?.purposeId === 'ai_processing');
+  if (!events.length) return false;
+  const latest = events[events.length - 1];
+  return latest.action === 'denied' || latest.action === 'withdrawn';
+}
+
 export function stripContactPiiForAi(cv) {
   if (!cv || typeof cv !== 'object') return cv;
   const clone = JSON.parse(JSON.stringify(cv));

@@ -22,7 +22,7 @@ import {
   canDownloadResume,
   consumeDownloadSlot
 } from '../utils/passManager.js';
-import { isAiConsentGranted, recordConsentDecision } from '../utils/privacyConsent.js';
+import { isAiExplicitlyDenied, recordConsentDecision } from '../utils/privacyConsent.js';
 import confetti from 'canvas-confetti';
 
 export { TEMPLATES };
@@ -492,7 +492,7 @@ export default function InteractiveLiveStudio({
     const text = (textToSend || promptInput).trim();
     if (!text || isAiProcessing) return;
 
-    if (!isAiConsentGranted()) {
+    if (isAiExplicitlyDenied()) {
       setChatMessages(prev => [
         ...prev,
         {
@@ -604,7 +604,7 @@ export default function InteractiveLiveStudio({
   const handleTailorToJd = async () => {
     if (!jdInputText.trim() || isAiProcessing) return;
 
-    if (!isAiConsentGranted()) {
+    if (isAiExplicitlyDenied()) {
       setActiveTab('chat');
       setChatMessages(prev => [
         ...prev,

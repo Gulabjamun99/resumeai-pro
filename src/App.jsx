@@ -7,7 +7,7 @@ import SiteInfoModals from './components/SiteInfoModals.jsx';
 import PrivacyNoticeBanner from './components/PrivacyNoticeBanner.jsx';
 import { parseDocumentFile } from './services/documentParser.js';
 import { createEmptyCv, normalizeCvSchema } from './utils/cvNormalizer.js';
-import { isAiConsentGranted, recordConsentDecision } from './utils/privacyConsent.js';
+import { isAiExplicitlyDenied, recordConsentDecision } from './utils/privacyConsent.js';
 import { 
   Upload, Sparkles, Briefcase, FileText, 
   ArrowRight, ShieldCheck, Zap, AlertCircle, RefreshCw, FileCheck, Wand2,
@@ -306,7 +306,7 @@ export default function App() {
   const handleProcessFile = async (file) => {
     if (!file) return;
     setLastUploadedFile(file);
-    setNeedsAiReparse(!isAiConsentGranted());
+    setNeedsAiReparse(isAiExplicitlyDenied());
     setIsParsing(true);
     setParseError(null);
     setParsingStep('Reading document structure...');
@@ -409,7 +409,7 @@ export default function App() {
           }}
         />
         <main className="flex-1 flex flex-col overflow-hidden">
-          {needsAiReparse && lastUploadedFile && !isAiConsentGranted() && (
+          {needsAiReparse && lastUploadedFile && isAiExplicitlyDenied() && (
             <div className="no-print bg-amber-50 border-b border-amber-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
               <span>
                 <strong>Local Parser Mode:</strong> Cloud AI was paused (Privacy Control), so headings/alignment used basic local parsing.
