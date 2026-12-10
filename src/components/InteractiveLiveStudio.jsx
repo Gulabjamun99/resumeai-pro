@@ -676,6 +676,7 @@ export default function InteractiveLiveStudio({
   const refreshDownloadPreview = async () => {
     setIsGeneratingPreview(true);
     try {
+      await new Promise((r) => requestAnimationFrame(r));
       const res = await generatePdfPreview('resume-document');
       setPreviewPages(res?.pages || []);
     } catch (err) {
@@ -1152,13 +1153,12 @@ export default function InteractiveLiveStudio({
                             : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-xs'
                         }`}
                       >
-                        {/* Real Scaled Template Preview */}
+                        {/* Instant Lightweight Blueprint Preview (0ms render, zero UI freeze) */}
                         <div className="relative w-full">
-                          <LiveMiniTemplatePreview
-                            resume={resume}
+                          <TemplateThumbnail
                             tpl={tpl}
+                            isSelected={isSelected}
                             accentColor={tpl.accentColor || selectedAccent}
-                            fontFamily={tpl.fontFamily || selectedFont}
                           />
                           {isSelected && (
                             <span className="absolute top-2 right-2 bg-blue-600 text-white p-1 rounded-full shadow-sm">

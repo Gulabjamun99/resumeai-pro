@@ -236,12 +236,12 @@ export function parseDeterministicCvText(rawText, fileName = "Resume.pdf") {
   let summary = "";
 
   const SECTION_EXP = /^(?:professional\s+|work\s+|career\s+|relevant\s+|employment\s+)?(?:experience|history|employment|work|background|internships?)$/i;
-  const SECTION_SKILLS = /^(?:technical\s+|core\s+|key\s+|professional\s+)?(?:skills|competencies|proficiencies|technologies|tools\s*&?\s*technologies|expertise)$/i;
+  const SECTION_SKILLS = /^(?:technical\s+|core\s+|key\s+|professional\s+)?(?:skills?|competencies|proficiencies|technologies|tools\s*&?\s*technologies|expertise)$/i;
   const SECTION_EDU = /^(?:education|academics|qualifications|academic\s+background|educational\s+details)$/i;
-  const SECTION_PROJ = /^(?:key\s+|technical\s+|academic\s+|personal\s+)?(?:projects|work\s+samples)$/i;
-  const SECTION_CERT = /^(?:certifications|certificates|courses\s*&?\s*certifications)$/i;
+  const SECTION_PROJ = /^(?:key\s+|technical\s+|academic\s+|personal\s+)?(?:projects?|work\s+samples)$/i;
+  const SECTION_CERT = /^(?:certifications?|certificates?|courses\s*&?\s*certifications)$/i;
   const SECTION_SUMM = /^(?:executive\s+|professional\s+)?(?:summary|profile|about\s*me|objective)$/i;
-  const SECTION_LANG = /^(?:languages|languages\s+known)$/i;
+  const SECTION_LANG = /^(?:languages?|languages\s+known)$/i;
   const SECTION_CUSTOM = /^(?:(?:key|academic|scholastic|notable|major|professional)\s+)?(?:achievements|awards(?:\s*(?:&|and)\s*(?:honors|achievements|recognition))?|honors|publications(?:\s*(?:&|and)\s*research)?|research(?:\s+experience)?|clinical\s+(?:rotations|experience|training)|medical\s+licenses?|licenses?(?:\s*(?:&|and)\s*registrations?)?|patents?|hackathons?|open\s+source|volunteering|volunteer\s+(?:experience|work)|key\s+campaigns|campaigns|conferences?(?:\s*(?:&|and)\s*workshops?)?|workshops?|teaching\s+experience|bar\s+admissions?|(?:extra|co)-?curricular(?:\s+activities)?|activities|industrial\s+training|hobbies|interests)(?:\s*(?:&|and)\s*(?:achievements|awards|activities|honors))?$/i;
 
   let currentSection = "header";

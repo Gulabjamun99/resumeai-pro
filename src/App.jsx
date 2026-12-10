@@ -506,7 +506,7 @@ export default function App() {
             <div className="lg:col-span-6 text-center lg:text-left">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-700 text-xs font-bold mb-5 shadow-2xs">
                 <Sparkles className="w-3.5 h-3.5 text-rose-600" />
-                <span>75+ ATS Templates • Live A4 Preview • PDF &amp; Word</span>
+                <span>230+ ATS Templates • Live A4 Preview • PDF &amp; Word</span>
               </div>
 
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-[1.1]">
@@ -830,7 +830,7 @@ export default function App() {
                 <div className="w-9 h-9 rounded-xl bg-pink-100 text-pink-700 font-black text-sm flex items-center justify-center mb-4">2</div>
                 <h3 className="font-bold text-slate-900 text-base">Style &amp; Tailor with AI</h3>
                 <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                  Switch across 75+ modern templates, customize colors &amp; fonts, check your 100-point ATS score, and align with any Job Description.
+                  Switch across 230+ modern templates, customize colors &amp; fonts, check your 100-point ATS score, and align with any Job Description.
                 </p>
               </div>
 
@@ -865,7 +865,7 @@ export default function App() {
                 </div>
                 <h4 className="font-bold text-sm text-slate-900">1. Existing CV Enhancer Studio</h4>
                 <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                  Upload PDF, Word, or scanned CVs. Switch across 75+ ATS templates, 19 fonts, custom colors, and With/Without Box project layouts.
+                  Upload PDF, Word, or scanned CVs. Switch across 230+ ATS templates, 19 fonts, custom colors, and With/Without Box project layouts.
                 </p>
               </div>
               <button

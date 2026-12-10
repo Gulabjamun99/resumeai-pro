@@ -115,7 +115,7 @@ export default function Header({
           <button
             type="button"
             onClick={() => setShowAtsModal(true)}
-            className="relative inline-flex items-center gap-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm shadow-emerald-500/25 transition cursor-pointer"
+            className="relative inline-flex items-center gap-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl shadow-sm shadow-emerald-500/25 transition cursor-pointer whitespace-nowrap shrink-0"
             title="Upload your CV to check instant ATS Score"
           >
             <span className="relative flex h-2 w-2">
@@ -123,7 +123,7 @@ export default function Header({
               <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-300"></span>
             </span>
             <TrendingUp className="w-3.5 h-3.5" />
-            <span className="animate-pulse">Check Your CV ATS Score</span>
+            <span className="animate-pulse"><span className="hidden sm:inline">Check Your CV </span>ATS Score</span>
           </button>
 
           {onUndo && (

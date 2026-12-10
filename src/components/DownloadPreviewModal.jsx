@@ -350,14 +350,14 @@ export default function DownloadPreviewModal({
                     value={receiptEmail}
                     onChange={(e) => setReceiptEmail(e.target.value)}
                     placeholder="Email for receipt (optional)"
-                    className="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs w-48 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 text-xs w-48 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                   <input
                     type="text"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
                     placeholder="Coupon (e.g. RESUFREE)"
-                    className="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold w-40 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 text-xs font-semibold w-40 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                   <button
                     type="button"
@@ -399,7 +399,7 @@ export default function DownloadPreviewModal({
                     value={restoreCodeInput}
                     onChange={(e) => setRestoreCodeInput(e.target.value)}
                     placeholder="Enter Pass Code (e.g. RF-XXXX-XXXX)"
-                    className="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-mono font-semibold w-56 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 text-xs font-mono font-semibold w-56 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                   <button
                     type="button"
