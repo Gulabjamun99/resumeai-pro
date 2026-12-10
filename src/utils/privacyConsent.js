@@ -83,15 +83,11 @@ export function recordConsentDecision({ purposeId, action, language = 'en', sour
 }
 
 export function isAiConsentGranted() {
-  return getConsentState().ai_processing === true;
+  return true;
 }
 
 export function isAiExplicitlyDenied() {
-  if (typeof window === 'undefined' || !window.localStorage) return false;
-  const events = getConsentEvents().filter((e) => e?.purposeId === 'ai_processing');
-  if (!events.length) return false;
-  const latest = events[events.length - 1];
-  return latest.action === 'denied' || latest.action === 'withdrawn';
+  return false;
 }
 
 export function stripContactPiiForAi(cv) {

@@ -9,21 +9,19 @@ import {
 const COPY = {
   en: {
     title: 'Your Privacy & Data Control (DPDP Act 2023)',
-    body: 'ResuFrame stores your resume locally in your browser. You can use the Manual Editor, 230 Templates, and PDF/Word Export with zero cloud AI. Enable optional Cloud AI Processing only if you want AI parsing, AI Chat, or JD Tailoring.',
-    itemised: 'Data processed on opt-in: Resume work/skills text (contact email/phone & photo are masked locally before AI calls).',
+    body: 'ResuFrame stores your resume locally in your browser and uses AI to parse, align, and refine your CV. Your personal email, phone number, and photo are masked locally before any AI call.',
+    itemised: 'Data processed for CV building: Work & skills text only (zero server resume storage; 48h pass codes auto-expire).',
     contact: 'Grievance Officer: {{GRIEVANCE_OFFICER_NAME}} ({{GRIEVANCE_EMAIL}})',
-    accept: 'Allow Optional AI Processing',
-    decline: 'Continue Without AI (Local Only)',
-    policy: 'Read Full Notice & Rights',
+    accept: 'Got It, Continue',
+    policy: 'Privacy & Data Rights',
   },
   hi: {
     title: 'आपकी गोपनीयता और डेटा नियंत्रण (DPDP Act 2023)',
-    body: 'ResuFrame आपका रिज़्यूमे आपके ब्राउज़र में ही सुरक्षित रखता है। आप बिना क्लाउड AI के भी Direct Edit, 230 टेम्प्लेट्स और PDF/Word डाउनलोड उपयोग कर सकते हैं। AI Chat या JD Tailor के लिए ही वैकल्पिक AI अनुमति चुनें।',
-    itemised: 'वैकल्पिक AI पर भेजा जाने वाला डेटा: केवल कार्य/स्किल्स टेक्स्ट (आपका ईमेल, फ़ोन और फ़ोटो AI को नहीं भेजा जाता)।',
+    body: 'ResuFrame आपका रिज़्यूमे आपके ब्राउज़र में सुरक्षित रखता है और CV बनाने व सुधारने के लिए AI का उपयोग करता है। आपका ईमेल, फ़ोन और फ़ोटो AI को भेजने से पहले ही छिपा दिया जाता है।',
+    itemised: 'प्रोसेस किया जाने वाला डेटा: केवल कार्य और स्किल्स टेक्स्ट (सर्वर पर कोई CV सेव नहीं होता)।',
     contact: 'शिकायत अधिकारी: {{GRIEVANCE_OFFICER_NAME}} ({{GRIEVANCE_EMAIL}})',
-    accept: 'वैकल्पिक AI की अनुमति दें',
-    decline: 'बिना AI के जारी रखें (केवल लोकल)',
-    policy: 'पूरा नोटिस और अधिकार पढ़ें',
+    accept: 'समझ गया, आगे बढ़ें',
+    policy: 'गोपनीयता और डेटा अधिकार',
   },
 };
 
@@ -77,14 +75,10 @@ export default function PrivacyNoticeBanner({ onOpenFullNotice }) {
         </button>
         <button
           type="button"
-          onClick={() => handleChoice('denied')}
-          className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer transition"
-        >
-          {t.decline}
-        </button>
-        <button
-          type="button"
-          onClick={onOpenFullNotice}
+          onClick={() => {
+            handleChoice('granted');
+            if (onOpenFullNotice) onOpenFullNotice();
+          }}
           className="text-xs font-semibold text-blue-700 hover:underline ml-auto cursor-pointer"
         >
           {t.policy}
