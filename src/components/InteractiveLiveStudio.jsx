@@ -1794,7 +1794,7 @@ export default function InteractiveLiveStudio({
         {/* Floating Top Control Toolbar */}
         <div className="no-print sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
           {/* Zoom Controls & Page Info */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setZoomLevel(prev => Math.max(40, prev - 10))}
@@ -1829,7 +1829,7 @@ export default function InteractiveLiveStudio({
               <button
                 type="button"
                 onClick={() => setPageMode(1)}
-                className={`px-2.5 py-1 text-xs font-semibold rounded-md transition cursor-pointer flex items-center gap-1.5 ${
+                className={`px-2 py-1 text-xs font-semibold rounded-md transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
                   pageMode === 1
                     ? 'bg-blue-600 text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -1844,7 +1844,7 @@ export default function InteractiveLiveStudio({
               <button
                 type="button"
                 onClick={() => setPageMode(2)}
-                className={`px-2.5 py-1 text-xs font-semibold rounded-md transition cursor-pointer flex items-center gap-1.5 ${
+                className={`px-2 py-1 text-xs font-semibold rounded-md transition cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
                   pageMode === 2
                     ? 'bg-blue-600 text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -1860,7 +1860,7 @@ export default function InteractiveLiveStudio({
 
             {/* Dynamic Auto-Fit Indicator */}
             {autoFitTokens.fontScale < 1 && (
-              <span className="hidden sm:inline-flex text-[10.5px] font-mono font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full items-center gap-1">
+              <span className="hidden sm:inline-flex text-[10.5px] font-mono font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full items-center gap-1 whitespace-nowrap shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span>Auto-Fit: {Math.round(autoFitTokens.fontScale * 100)}%</span>
               </span>
