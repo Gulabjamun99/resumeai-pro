@@ -49,19 +49,56 @@ export function extractLinesFromPdfItems(items) {
   const validItems = items.filter(it => (it.str || "").trim().length > 0 && it.transform);
   if (validItems.length === 0) return "";
 
-  // Check if page has a 2-column layout by checking x distribution
-  const xPositions = validItems.map(it => it.transform[4]);
-  const minX = Math.min(...xPositions);
-  const maxX = Math.max(...xPositions);
+  // Detect true 2-column layout by finding an actual vertical whitespace gutter
+  // (prevents 1-column resumes with multi-chunk lines or right-aligned dates from being split vertically)
+  const xStarts = validItems.map(it => it.transform[4]);
+  const xEnds = validItems.map(it => it.transform[4] + (Number(it.width) || 0));
+  const minX = Math.min(...xStarts);
+  const maxX = Math.max(...xEnds);
   const width = maxX - minX;
 
-  if (width > 280) {
-    const midX = minX + width * 0.40;
-    const leftItems = validItems.filter(it => it.transform[4] < midX);
-    const rightItems = validItems.filter(it => it.transform[4] >= midX);
+  if (width > 280 && validItems.length >= 12) {
+    let bestSplitX = null;
+    let bestScore = -1;
 
-    // If both columns have significant content (>20% each), extract column-by-column
-    if (leftItems.length >= validItems.length * 0.20 && rightItems.length >= validItems.length * 0.20) {
+    for (let frac = 0.25; frac <= 0.56; frac += 0.02) {
+      const candX = minX + width * frac;
+      // Count items whose bounding box physically crosses candX (true 1-column sentences cross the middle)
+      const crossingCount = validItems.filter(it => {
+        const start = it.transform[4];
+        const end = start + (Number(it.width) || 0);
+        return start < candX - 4 && end > candX + 4;
+      }).length;
+
+      // Also check how many items sit inside a 14px gutter band around candX
+      const inGutterCount = validItems.filter(it => {
+        const start = it.transform[4];
+        const end = start + (Number(it.width) || 0);
+        return !(end <= candX - 6 || start >= candX + 6);
+      }).length;
+
+      if (crossingCount > Math.max(2, validItems.length * 0.04)) continue;
+      if (inGutterCount > Math.max(3, validItems.length * 0.06)) continue;
+
+      const leftItems = validItems.filter(it => (it.transform[4] + (Number(it.width) || 0)) <= candX + 4);
+      const rightItems = validItems.filter(it => it.transform[4] >= candX - 4);
+      if (leftItems.length < validItems.length * 0.15 || rightItems.length < validItems.length * 0.15) continue;
+
+      // Reject 1-column resumes where the right side is mostly short date/location tokens on the same Y lines
+      const rightTextLen = rightItems.reduce((acc, it) => acc + (it.str || "").trim().length, 0);
+      const leftTextLen = leftItems.reduce((acc, it) => acc + (it.str || "").trim().length, 0);
+      if (rightTextLen < 80 || leftTextLen < 60) continue;
+
+      const score = Math.min(leftItems.length, rightItems.length) - inGutterCount * 5;
+      if (score > bestScore) {
+        bestScore = score;
+        bestSplitX = candX;
+      }
+    }
+
+    if (bestSplitX !== null) {
+      const leftItems = validItems.filter(it => it.transform[4] < bestSplitX);
+      const rightItems = validItems.filter(it => it.transform[4] >= bestSplitX);
       const leftText = sortAndJoinColumnItems(leftItems);
       const rightText = sortAndJoinColumnItems(rightItems);
       return `${leftText}\n\n${rightText}`;

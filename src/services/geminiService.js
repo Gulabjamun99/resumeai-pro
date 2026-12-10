@@ -153,7 +153,8 @@ export async function callGeminiApi(promptText, systemInstruction = "", chatHist
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         promptText,
-        systemInstruction
+        systemInstruction,
+        responseMimeType: customConfig?.responseMimeType || undefined
       }),
       signal: AbortSignal.timeout(30000)
     });
@@ -284,7 +285,9 @@ CRITICAL EXTRACTION RULES:
    - Zero hallucinated companies, degrees, or dates.
 2. MULTI-COLUMN RESOLUTION:
    - Accurately reassemble text blocks even if reading order was interleaved by two-column PDF formats.
-3. EXACT FIELD PLACEMENT:
+3. EXACT FIELD PLACEMENT & ORDER:
+   - Preserve the EXACT top-to-bottom order of experiences as written in the CV (Current/Most Recent job FIRST, oldest job LAST). Never reorder or swap companies/dates.
+   - Keep each job's exact company name, role, period, location, and bullets strictly bound to that single entry — never mix dates or bullets from one company into another.
    - Place Professional Summary / Executive Profile / Objective strictly in header.summary (never inside experience or customSections).
    - Keep job title in role and organization in company (never duplicate role into company; use "Freelance / Independent" if self-employed).
    - Place domain-specific extra sections (e.g. IT Skills, Skills/Position Hired For, Achievements, Awards, Publications) in customSections.

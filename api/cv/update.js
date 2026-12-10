@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   if (!checkRateLimit(req, res, 25)) return;
 
   try {
-    const { promptText, systemInstruction } = req.body || {};
+    const { promptText, systemInstruction, responseMimeType } = req.body || {};
 
     // 2. Payload Validation & Sanitization
     if (!promptText || typeof promptText !== 'string') {
@@ -64,7 +64,12 @@ export default async function handler(req, res) {
                 contents: [{
                   parts: [{ text: `${systemInstruction ? systemInstruction + '\n\n' : ''}${promptText}` }]
                 }],
-                generationConfig: { temperature: 0.1, maxOutputTokens: 8192 }
+                generationConfig: {
+                  temperature: 0.1,
+                  maxOutputTokens: 8192,
+                  ...(responseMimeType ? { responseMimeType } : {}),
+                  ...(model.startsWith('gemini-2.5') ? { thinkingConfig: { thinkingBudget: 0 } } : {})
+                }
               }),
               signal: AbortSignal.timeout(25000)
             });
