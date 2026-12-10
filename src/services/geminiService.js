@@ -284,7 +284,11 @@ CRITICAL EXTRACTION RULES:
    - Zero hallucinated companies, degrees, or dates.
 2. MULTI-COLUMN RESOLUTION:
    - Accurately reassemble text blocks even if reading order was interleaved by two-column PDF formats.
-3. PRESTIGIOUS CORPORATE ENGLISH:
+3. EXACT FIELD PLACEMENT:
+   - Place Professional Summary / Executive Profile / Objective strictly in header.summary (never inside experience or customSections).
+   - Keep job title in role and organization in company (never duplicate role into company; use "Freelance / Independent" if self-employed).
+   - Place domain-specific extra sections (e.g. IT Skills, Skills/Position Hired For, Achievements, Awards, Publications) in customSections.
+4. PRESTIGIOUS CORPORATE ENGLISH:
    - Ensure clear professional grammar and formatting throughout.`;
 
   const prompt = `Raw Document Text:\n"""\n${extractedText.slice(0, 30000)}\n"""\n\nParse into strictly valid JSON matching this schema:\n${COMMON_PARSING_SCHEMA_PROMPT}`;

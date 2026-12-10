@@ -26,8 +26,8 @@ export function normalizeCvSchema(rawCv) {
   cv.contact.email = cv.contact.email || cv.email || "";
   cv.contact.phone = cv.contact.phone || cv.phone || "";
   cv.contact.location = cv.contact.location || cv.contact.address || cv.location || cv.address || "";
-  cv.contact.linkedin = cv.contact.linkedin || cv.linkedin || "";
-  cv.contact.github = cv.contact.github || cv.github || "";
+  cv.contact.linkedin = (cv.contact.linkedin || cv.linkedin || "").replace(/(?:https?:\/\/)?(?:www\.|[a-z]{2}\.)?linkedin\.com\/in\/(?:https?:\/\/)?(?:www\.|[a-z]{2}\.)?linkedin\.com\/in\//i, 'https://linkedin.com/in/');
+  cv.contact.github = (cv.contact.github || cv.github || "").replace(/(?:https?:\/\/)?(?:www\.)?github\.com\/(?:https?:\/\/)?(?:www\.)?github\.com\//i, 'https://github.com/');
   cv.contact.website = cv.contact.website || cv.website || cv.portfolio || "";
 
   // 3. Skills Normalization (handles flat array, categorized object, or comma-separated string)
@@ -54,10 +54,15 @@ export function normalizeCvSchema(rawCv) {
       bulletsList = exp.description.split(/\n+/).map(b => b.replace(/^[•▪*\-]\s*/, '').trim()).filter(Boolean);
     }
 
+    const roleVal = exp.role || exp.title || exp.designation || exp.position || "Professional";
+    let companyVal = exp.company || exp.organization || exp.employer || exp.hospital || exp.firm || exp.institution || exp.client || exp.org || "Organization";
+    if (companyVal.trim().toLowerCase() === roleVal.trim().toLowerCase()) {
+      companyVal = /freelance|independent|self/i.test(roleVal) ? "Freelance / Independent" : "Independent Practice";
+    }
     return {
       id: exp.id || `exp-${idx + 1}`,
-      role: exp.role || exp.title || exp.designation || exp.position || "Professional",
-      company: exp.company || exp.organization || exp.employer || exp.hospital || exp.firm || exp.institution || exp.client || exp.org || "Organization",
+      role: roleVal,
+      company: companyVal,
       period: exp.period || exp.duration || exp.dates || exp.year || exp.timeframe || "",
       location: exp.location || exp.city || exp.country || "",
       bullets: bulletsList
