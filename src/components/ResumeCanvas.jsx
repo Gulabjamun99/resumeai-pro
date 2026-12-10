@@ -634,7 +634,7 @@ export default function ResumeCanvas({
                     <div>
                       <span className="font-bold text-slate-900">{exp.role}</span>
                       <span className="text-slate-600 font-semibold">, {exp.company}</span>
-                      {exp.location && <span className="text-slate-500 text-[10.5px]"> ({exp.location})</span>}
+                      {exp.location && !(exp.company || '').toLowerCase().includes(exp.location.toLowerCase()) && <span className="text-slate-500 text-[10.5px]"> ({exp.location})</span>}
                     </div>
                     <span className="text-[10px] font-mono text-slate-500">{exp.period}</span>
                   </div>
@@ -754,7 +754,7 @@ export default function ResumeCanvas({
       ? contact.linkedin.replace(/^https?:\/\/(www\.|[a-z]{2}\.)?linkedin\.com\/in\//i, 'in/').replace(/\/+$/, '')
       : '';
     const rawGithubHandle = contact.github
-      ? contact.github.replace(/^https?:\/\/(www\.)?github\.com\/?/i, '').replace(/\/+$/, '')
+      ? contact.github.replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\/?/i, '').replace(/\/+$/, '')
       : '';
     const cleanGithubLabel = rawGithubHandle ? `github.com/${rawGithubHandle}` : '';
     const portfolioUrl = contact.website || contact.portfolio || '';
@@ -962,7 +962,7 @@ export default function ResumeCanvas({
                     <div className="flex flex-wrap items-baseline gap-x-1.5">
                       <span className="text-[12px] font-bold text-slate-900">{exp.role}</span>
                       {exp.company && <span className="text-[11.5px] font-semibold text-slate-600">— {exp.company}</span>}
-                      {exp.location && <span className="text-[11px] text-slate-500">({exp.location})</span>}
+                      {exp.location && !(exp.company || '').toLowerCase().includes(exp.location.toLowerCase()) && <span className="text-[11px] text-slate-500">({exp.location})</span>}
                     </div>
                     <span className="text-[10px] font-mono font-medium text-slate-500 whitespace-nowrap bg-slate-100 px-1.5 py-0.5 rounded">
                       {exp.period}
@@ -2378,7 +2378,7 @@ export default function ResumeCanvas({
                   <div className="flex flex-wrap items-baseline gap-1.5">
                     <span className="text-xs font-bold text-slate-900">{exp.role}</span>
                     <span className="text-xs font-semibold text-slate-600">• {exp.company}</span>
-                    {exp.location && <span className="text-xs text-slate-500">({exp.location})</span>}
+                    {exp.location && !(exp.company || '').toLowerCase().includes(exp.location.toLowerCase()) && <span className="text-xs text-slate-500">({exp.location})</span>}
                   </div>
                   <span className="text-[11px] font-mono text-slate-500 font-medium whitespace-nowrap bg-slate-50 border border-slate-200 px-2 py-0.5 rounded">
                     {exp.period}

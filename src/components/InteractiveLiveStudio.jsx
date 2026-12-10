@@ -757,7 +757,7 @@ export default function InteractiveLiveStudio({
   };
 
   return (
-    <div className="w-full h-screen flex flex-col md:flex-row overflow-hidden bg-slate-100">
+    <div className="w-full flex-1 min-h-0 h-full flex flex-col md:flex-row overflow-hidden bg-slate-100">
       {/* MOBILE STUDIO SWITCHER BAR (Edit & AI vs Live A4 Preview + Quick PDF) */}
       <div className="no-print md:hidden flex items-center justify-between gap-2 px-3 py-2 bg-white border-b border-slate-200 shrink-0 z-20 shadow-2xs">
         <div className="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200 flex-1">

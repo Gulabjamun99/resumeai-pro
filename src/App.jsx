@@ -393,7 +393,7 @@ export default function App() {
   // If in studio view with active CV
   if (view === 'studio' && cvData) {
     return (
-      <div className="min-h-screen bg-slate-100 flex flex-col font-sans">
+      <div className="h-screen bg-slate-100 flex flex-col font-sans overflow-hidden">
         <Header 
           onNewResume={handleStartNewResume}
           onGoHome={() => setView('landing')}
@@ -408,7 +408,7 @@ export default function App() {
             setView('studio');
           }}
         />
-        <main className="flex-1 flex flex-col overflow-hidden">
+        <main className="flex-1 min-h-0 flex flex-col overflow-hidden">
           {needsAiReparse && lastUploadedFile && isAiExplicitlyDenied() && (
             <div className="no-print bg-amber-50 border-b border-amber-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
               <span>
