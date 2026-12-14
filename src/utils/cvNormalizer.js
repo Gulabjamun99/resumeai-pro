@@ -118,8 +118,33 @@ export function normalizeCvSchema(rawCv) {
     return { name: l.name || l.language || "", level: l.level || l.proficiency || "Proficient" };
   });
 
-  // 9. Custom Sections
-  cv.customSections = (Array.isArray(cv.customSections) ? cv.customSections : []).filter(Boolean);
+  // 9. Custom Sections (merge IT/Technical Skills variants into cv.skills so Skills never split awkwardly)
+  const SKILL_SECTION_MERGE_RE = /^(?:it\s+skills?|technical\s+skills?|software\s+skills?|core\s+(?:skills?|competencies)|tools(?:\s*(?:&|and)\s*technologies)?)$/i;
+  const rawCustom = (Array.isArray(cv.customSections) ? cv.customSections : []).filter(Boolean);
+  const keptCustom = [];
+  const existingSkillSet = new Set(cv.skills.map(s => s.toLowerCase()));
+
+  for (const sec of rawCustom) {
+    const titleStr = String(sec.title || '').trim();
+    const itemsArr = Array.isArray(sec.items) ? sec.items : [];
+    if (SKILL_SECTION_MERGE_RE.test(titleStr)) {
+      for (const item of itemsArr) {
+        String(item || '')
+          .split(/[,|•;·\n]+/)
+          .map(s => s.trim())
+          .filter(Boolean)
+          .forEach(token => {
+            if (!existingSkillSet.has(token.toLowerCase())) {
+              existingSkillSet.add(token.toLowerCase());
+              cv.skills.push(token);
+            }
+          });
+      }
+    } else {
+      keptCustom.push(sec);
+    }
+  }
+  cv.customSections = keptCustom;
 
   // 10. Layout & Style Profile
   const templateId = cv.styleProfile?.templateId || cv.templateId || (cv.layoutType === 'two-column-sidebar' ? 'two-column-pro' : 'modern-executive');

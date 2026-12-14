@@ -748,6 +748,7 @@ export default function ResumeCanvas({
     const isBentoCols = templateConfig.layout === 'two-column-bento';
     const isTimelineMain = templateConfig.layout === 'two-column-timeline';
     const hasTopFullHeader = isBannerTop || isHeaderSpan;
+    const isLongTwoPageTwoCol = experiences.length >= 4;
 
     // Cleanly extract social handles so empty base URLs like "github.com/" never render
     const cleanLinkedinHandle = contact.linkedin
@@ -858,7 +859,7 @@ export default function ResumeCanvas({
           </section>
         )}
 
-        {education.length > 0 && (
+        {!isLongTwoPageTwoCol && education.length > 0 && (
           <section className={`break-inside-avoid ${cardBoxClass} ${getHighlightClass('education')}`}>
             <h3
               className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
@@ -882,7 +883,7 @@ export default function ResumeCanvas({
           </section>
         )}
 
-        {certifications.length > 0 && (
+        {!isLongTwoPageTwoCol && certifications.length > 0 && (
           <section className={`break-inside-avoid ${cardBoxClass}`}>
             <h3
               className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
@@ -1031,6 +1032,42 @@ export default function ResumeCanvas({
             </ul>
           </section>
         ))}
+
+        {isLongTwoPageTwoCol && education.length > 0 && (
+          <section className={`break-inside-avoid ${getHighlightClass('education')}`}>
+            <h2 className="text-xs font-bold text-slate-950 uppercase tracking-wider border-b border-slate-200 pb-1 mb-2">
+              Education
+            </h2>
+            <div className="space-y-1.5">
+              {education.map((edu, idx) => (
+                <div key={idx} className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5 text-xs">
+                  <div>
+                    <span className="font-bold text-slate-900">{edu.degree}</span>
+                    {edu.institution && <span className="text-slate-600"> — {edu.institution}</span>}
+                    {edu.grade && <span className="text-[11px] text-slate-500 ml-1.5">({edu.grade})</span>}
+                  </div>
+                  {edu.year && <span className="text-[10.5px] font-mono text-slate-500 shrink-0">{edu.year}</span>}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {isLongTwoPageTwoCol && certifications.length > 0 && (
+          <section className="break-inside-avoid">
+            <h2 className="text-xs font-bold text-slate-950 uppercase tracking-wider border-b border-slate-200 pb-1 mb-2">
+              Certifications
+            </h2>
+            <ul className="space-y-1 text-[11px] text-slate-700 leading-snug">
+              {certifications.map((c, idx) => (
+                <li key={idx} className="flex items-start gap-1.5">
+                  <span className="shrink-0 font-bold select-none" style={{ color: activeAccent }}>•</span>
+                  <span className="flex-1">{typeof c === 'string' ? c : c.name || ''}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </main>
     );
 

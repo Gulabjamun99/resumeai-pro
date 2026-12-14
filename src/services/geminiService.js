@@ -290,7 +290,8 @@ CRITICAL EXTRACTION RULES:
    - Keep each job's exact company name, role, period, location, and bullets strictly bound to that single entry — never mix dates or bullets from one company into another.
    - Place Professional Summary / Executive Profile / Objective strictly in header.summary (never inside experience or customSections).
    - Keep job title in role and organization in company (never duplicate role into company; use "Freelance / Independent" if self-employed).
-   - Place domain-specific extra sections (e.g. IT Skills, Skills/Position Hired For, Achievements, Awards, Publications) in customSections.
+   - Merge IT Skills / Technical Skills / Software Skills / Tools into the main skills array (do NOT create a duplicate customSection for IT Skills).
+   - Place truly domain-specific extra sections (e.g. Achievements, Awards, Publications, Clinical Rotations, Medical Licenses, Bar/ICAI Registrations, Subjects Taught, Research Papers, Skills/Position Hired For, Campaigns, Hackathons) in customSections under their exact heading.
 4. PRESTIGIOUS CORPORATE ENGLISH:
    - Ensure clear professional grammar and formatting throughout.`;
 
