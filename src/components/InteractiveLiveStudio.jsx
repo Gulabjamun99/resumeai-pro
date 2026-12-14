@@ -49,13 +49,15 @@ const QUICK_PROMPTS = [
  * Real Scaled Live Miniature of ResumeCanvas inside each Template Tile Card.
  * Lets users see the exact final design (with their own CV data) before clicking!
  */
-function LiveMiniTemplatePreview({ resume, tpl, accentColor, fontFamily }) {
+const LiveMiniTemplatePreview = React.memo(function LiveMiniTemplatePreview({ resume, tpl, accentColor, fontFamily }) {
   const boxRef = useRef(null);
   const [scale, setScale] = useState(0.22);
+  const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const el = boxRef.current;
     if (!el) return undefined;
+
     const updateScale = () => {
       if (el.clientWidth > 0) {
         setScale(el.clientWidth / 794);
@@ -64,7 +66,27 @@ function LiveMiniTemplatePreview({ resume, tpl, accentColor, fontFamily }) {
     updateScale();
     const ro = new ResizeObserver(updateScale);
     ro.observe(el);
-    return () => ro.disconnect();
+
+    let io = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            setInView(true);
+            io.disconnect();
+          }
+        },
+        { rootMargin: '120px' }
+      );
+      io.observe(el);
+    } else {
+      setInView(true);
+    }
+
+    return () => {
+      ro.disconnect();
+      if (io) io.disconnect();
+    };
   }, []);
 
   const hasContent = Boolean(
@@ -89,24 +111,28 @@ function LiveMiniTemplatePreview({ resume, tpl, accentColor, fontFamily }) {
       ref={boxRef}
       className="w-full aspect-[210/250] rounded-xl border border-slate-200 bg-white overflow-hidden relative pointer-events-none select-none shadow-2xs"
     >
-      <div
-        style={{
-          width: '794px',
-          transform: `scale(${scale})`,
-          transformOrigin: 'top left'
-        }}
-      >
-        <ResumeCanvas
-          id={`mini-tpl-${tpl.id}`}
-          resume={previewCv}
-          templateId={tpl.id}
-          accentColor={accentColor}
-          fontFamily={fontFamily}
-        />
-      </div>
+      {inView ? (
+        <div
+          style={{
+            width: '794px',
+            transform: `scale(${scale})`,
+            transformOrigin: 'top left'
+          }}
+        >
+          <ResumeCanvas
+            id={`mini-tpl-${tpl.id}`}
+            resume={previewCv}
+            templateId={tpl.id}
+            accentColor={accentColor}
+            fontFamily={fontFamily}
+          />
+        </div>
+      ) : (
+        <TemplateThumbnail tpl={tpl} isSelected={false} accentColor={accentColor} />
+      )}
     </div>
   );
-}
+});
 
 /**
  * Visual Template Thumbnail Component
@@ -362,10 +388,10 @@ export default function InteractiveLiveStudio({
   const [templateSearchQuery, setTemplateSearchQuery] = useState('');
   const [templateViewMode, setTemplateViewMode] = useState('tile'); // 'tile' | 'list'
   const [designSubTab, setDesignSubTab] = useState('layouts'); // 'layouts' | 'colors' | 'fonts'
-  const [visibleTemplateCount, setVisibleTemplateCount] = useState(24);
+  const [visibleTemplateCount, setVisibleTemplateCount] = useState(12);
 
   useEffect(() => {
-    setVisibleTemplateCount(24);
+    setVisibleTemplateCount(12);
   }, [selectedCategory, templateSearchQuery]);
 
   const [chatMessages, setChatMessages] = useState([
@@ -1153,12 +1179,13 @@ export default function InteractiveLiveStudio({
                             : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-xs'
                         }`}
                       >
-                        {/* Instant Lightweight Blueprint Preview (0ms render, zero UI freeze) */}
+                        {/* Lazy Real Scaled Template Preview with User's Own CV Data */}
                         <div className="relative w-full">
-                          <TemplateThumbnail
+                          <LiveMiniTemplatePreview
+                            resume={resume}
                             tpl={tpl}
-                            isSelected={isSelected}
                             accentColor={tpl.accentColor || selectedAccent}
+                            fontFamily={tpl.fontFamily || selectedFont}
                           />
                           {isSelected && (
                             <span className="absolute top-2 right-2 bg-blue-600 text-white p-1 rounded-full shadow-sm">
