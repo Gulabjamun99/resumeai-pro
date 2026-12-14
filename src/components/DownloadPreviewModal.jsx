@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   X, Download, FileDown, Minus, Plus, RotateCcw,
-  CheckCircle2, AlertTriangle, RefreshCw, Sparkles, Lock, Unlock, ShieldCheck, Edit3
+  CheckCircle2, AlertTriangle, RefreshCw, Sparkles, Edit3
 } from 'lucide-react';
-import { PASS_PLANS, verifyAndActivatePass, restorePassByCode } from '../utils/passManager.js';
 
 export default function DownloadPreviewModal({
   isOpen,
@@ -21,34 +20,13 @@ export default function DownloadPreviewModal({
   onConfirmPdfDownload,
   onConfirmDocxDownload,
   isExportingPdf = false,
-  isExportingDocx = false,
-  passState = null,
-  onPassActivated
+  isExportingDocx = false
 }) {
-  const [selectedPlanId, setSelectedPlanId] = useState('pro_39');
-  const [couponInput, setCouponInput] = useState('');
-  const [receiptEmail, setReceiptEmail] = useState('');
-  const [restoreCodeInput, setRestoreCodeInput] = useState('');
-  const [showRestoreBox, setShowRestoreBox] = useState(false);
-  const [couponFeedback, setCouponFeedback] = useState(null);
-  const [isUnlocking, setIsUnlocking] = useState(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      setCouponFeedback(null);
-    }
-  }, [isOpen]);
-
   if (!isOpen) return null;
 
   const totalPages = previewPages.length || 1;
   const fitsTarget = totalPages <= pageMode;
   const scalePercent = Math.round(fontScale * 100);
-
-  const activePass = passState?.activePass || null;
-  const downloadsLeft = activePass ? Math.max(0, (activePass.maxEdits || 0) - (activePass.editsUsed || 0)) : 0;
-  const aiCallsLeft = activePass ? Math.max(0, (activePass.maxAiCalls || 0) - (activePass.aiCallsUsed || 0)) : 0;
-  const isPassActive = Boolean(activePass && downloadsLeft > 0);
 
   const densityLabel = sectionSpacingPx <= 10 ? 'Compact' : sectionSpacingPx >= 18 ? 'Spacious' : 'Normal';
 
@@ -62,49 +40,6 @@ export default function DownloadPreviewModal({
       onAdjustScale(1.0, 1.35, 14, 8);
     }
   };
-
-  const handleUnlockPlan = async () => {
-    setIsUnlocking(true);
-    setCouponFeedback(null);
-    try {
-      const res = await verifyAndActivatePass(selectedPlanId, couponInput, 'web', receiptEmail);
-      if (couponInput.trim() && !res.valid) {
-        setCouponFeedback({ ok: false, text: res.message || 'Invalid coupon code.' });
-      } else {
-        const emailNote = res.emailSent ? ` Receipt emailed!` : '';
-        setCouponFeedback({
-          ok: true,
-          text:
-            res.finalPriceInr === 0
-              ? `${res.plan?.name} unlocked FREE (${res.couponCode})! Invoice: ${res.invoiceNo}.${emailNote}`
-              : `${res.plan?.name} activated (₹${res.finalPriceInr}) • Invoice: ${res.invoiceNo}.${emailNote}`
-        });
-        if (onPassActivated) onPassActivated(res.passState);
-      }
-    } finally {
-      setIsUnlocking(false);
-    }
-  };
-
-  const handleRestoreCode = async () => {
-    if (!restoreCodeInput.trim()) return;
-    setIsUnlocking(true);
-    setCouponFeedback(null);
-    try {
-      const res = await restorePassByCode(restoreCodeInput);
-      if (res.ok) {
-        setCouponFeedback({ ok: true, text: `Pass ${res.pass.passCode} restored (${res.pass.name})!` });
-        setShowRestoreBox(false);
-        if (onPassActivated) onPassActivated(res.passState);
-      } else {
-        setCouponFeedback({ ok: false, text: res.message });
-      }
-    } finally {
-      setIsUnlocking(false);
-    }
-  };
-
-  const selectedPlan = PASS_PLANS[selectedPlanId] || PASS_PLANS.pro_39;
 
   return (
     <div className="no-print fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5">
@@ -298,171 +233,47 @@ export default function DownloadPreviewModal({
           )}
         </div>
 
-        {/* Modal Footer: 48-Hour Pass Gate OR Active Download Actions */}
-        <div className="px-4 sm:px-6 py-3 bg-white border-t border-slate-200 space-y-2.5">
-          {!isPassActive ? (
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                  <Lock className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Choose a 48-Hour Download &amp; Fix Pass (Manual Edit stays 100% Free!)</span>
-                </div>
-                {couponFeedback && (
-                  <span className={`text-[11px] font-bold ${couponFeedback.ok ? 'text-emerald-700' : 'text-red-600'}`}>
-                    {couponFeedback.text}
-                  </span>
+        {/* Modal Footer: Direct Download Actions */}
+        <div className="px-4 sm:px-6 py-3 bg-white border-t border-slate-200">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+            >
+              Back to Editor
+            </button>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onConfirmDocxDownload}
+                disabled={isExportingDocx || isGeneratingPreview}
+                className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center gap-1.5 shadow-2xs transition cursor-pointer disabled:opacity-50"
+              >
+                {isExportingDocx ? (
+                  <div className="w-3.5 h-3.5 border-2 border-slate-600 border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <FileDown className="w-4 h-4 text-blue-600" />
                 )}
-              </div>
+                <span>Download Word (.docx)</span>
+              </button>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {Object.values(PASS_PLANS).map((plan) => {
-                  const selected = selectedPlanId === plan.id;
-                  return (
-                    <button
-                      key={plan.id}
-                      type="button"
-                      onClick={() => setSelectedPlanId(plan.id)}
-                      className={`text-left p-2.5 rounded-xl border transition cursor-pointer flex items-center justify-between ${
-                        selected
-                          ? 'bg-blue-50 border-blue-500 ring-2 ring-blue-200'
-                          : 'bg-white border-slate-200 hover:border-slate-300'
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-black text-slate-900">{plan.name}</span>
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-900 text-white">
-                            {plan.badge}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-slate-600 mt-0.5">{plan.tagline}</p>
-                      </div>
-                      <span className="text-base font-black text-blue-700 shrink-0 ml-2">₹{plan.priceInr}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <input
-                    type="email"
-                    value={receiptEmail}
-                    onChange={(e) => setReceiptEmail(e.target.value)}
-                    placeholder="Email for receipt (optional)"
-                    className="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 text-xs w-48 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <input
-                    type="text"
-                    value={couponInput}
-                    onChange={(e) => setCouponInput(e.target.value)}
-                    placeholder="Coupon (e.g. RESUFREE)"
-                    className="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 text-xs font-semibold w-40 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleUnlockPlan}
-                    disabled={isUnlocking}
-                    className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white flex items-center gap-1.5 shadow-sm transition cursor-pointer disabled:opacity-50"
-                  >
-                    <Unlock className="w-3.5 h-3.5" />
-                    <span>
-                      {couponInput.trim().toUpperCase() === 'RESUFREE'
-                        ? 'Unlock Free (RESUFREE)'
-                        : `Activate ${selectedPlan.name} (₹${selectedPlan.priceInr})`}
-                    </span>
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowRestoreBox((v) => !v)}
-                    className="text-[11px] font-bold text-blue-700 hover:underline cursor-pointer"
-                  >
-                    Already Paid? Restore Pass
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-                  >
-                    Back to Editor
-                  </button>
-                </div>
-              </div>
-
-              {showRestoreBox && (
-                <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center gap-2">
-                  <input
-                    type="text"
-                    value={restoreCodeInput}
-                    onChange={(e) => setRestoreCodeInput(e.target.value)}
-                    placeholder="Enter Pass Code (e.g. RF-XXXX-XXXX)"
-                    className="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 text-xs font-mono font-semibold w-56 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleRestoreCode}
-                    disabled={isUnlocking}
-                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
-                  >
-                    Restore 48h Pass
-                  </button>
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={onConfirmPdfDownload}
+                disabled={isExportingPdf || isGeneratingPreview}
+                className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white flex items-center gap-1.5 shadow-md transition cursor-pointer disabled:opacity-50"
+              >
+                {isExportingPdf ? (
+                  <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <Download className="w-4 h-4" />
+                )}
+                <span>Confirm &amp; Download PDF</span>
+              </button>
             </div>
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
-                >
-                  Back to Editor
-                </button>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>
-                    {activePass.name}: {downloadsLeft}/{activePass.maxEdits} downloads • {aiCallsLeft} AI left (48h)
-                    {activePass.passCode ? ` • Code: ${activePass.passCode}` : ''}
-                    {activePass.invoiceNo ? ` • Inv: ${activePass.invoiceNo}` : ''}
-                  </span>
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={onConfirmDocxDownload}
-                  disabled={isExportingDocx || isGeneratingPreview}
-                  className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center gap-1.5 shadow-2xs transition cursor-pointer disabled:opacity-50"
-                >
-                  {isExportingDocx ? (
-                    <div className="w-3.5 h-3.5 border-2 border-slate-600 border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <FileDown className="w-4 h-4 text-blue-600" />
-                  )}
-                  <span>Download Word (.docx)</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onConfirmPdfDownload}
-                  disabled={isExportingPdf || isGeneratingPreview}
-                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white flex items-center gap-1.5 shadow-md transition cursor-pointer disabled:opacity-50"
-                >
-                  {isExportingPdf ? (
-                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <Download className="w-4 h-4" />
-                  )}
-                  <span>Confirm &amp; Download PDF</span>
-                </button>
-              </div>
-            </div>
-          )}
+          </div>
         </div>
       </div>
     </div>

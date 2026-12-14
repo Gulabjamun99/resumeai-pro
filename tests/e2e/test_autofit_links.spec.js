@@ -66,11 +66,6 @@ test.describe('Auto-Fit 1/2-Page Engine, Multicolor/Fonts & Vector PDF', () => {
     await page.locator('button:has-text("Compact")').last().click();
     await page.waitForTimeout(400);
 
-    // Unlock 48h Pass with RESUFREE coupon & verify Confirm & Download PDF
-    await page.locator('input[placeholder*="RESUFREE"]').fill('RESUFREE');
-    await page.getByRole('button', { name: /Unlock Free \(RESUFREE\)/i }).click();
-    await expect(page.getByRole('button', { name: /Confirm & Download PDF/i })).toBeVisible({ timeout: 5000 });
-
     // Click Confirm & Download PDF and verify selectable ATS text + details
     const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
     await page.getByRole('button', { name: /Confirm & Download PDF/i }).click();
