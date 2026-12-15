@@ -164,18 +164,27 @@ export default function ResumeCanvas({
             font-size: calc(11.5px * ${customFontScale}) !important;
             line-height: ${customLineHeight} !important;
           }
-          #${id} a {
+          #${id} span, #${id} a {
             font-size: calc(11px * ${customFontScale}) !important;
             line-height: ${customLineHeight} !important;
           }
           #${id} h1 {
-            font-size: calc(26px * ${customFontScale}) !important;
+            font-size: calc(25px * ${customFontScale}) !important;
           }
           #${id} h2, #${id} h3 {
             font-size: calc(11.5px * ${customFontScale}) !important;
+            margin-bottom: ${Math.max(3, Math.round(6 * customFontScale))}px !important;
+            padding-bottom: ${Math.max(1, Math.round(3 * customFontScale))}px !important;
+          }
+          #${id} section {
+            margin-bottom: ${autoFitTokens?.sectionSpacingPx ?? Math.max(4, Math.round(12 * customFontScale))}px !important;
           }
           #${id} main, #${id} aside {
-            gap: calc(12px * ${customFontScale}) !important;
+            padding: ${Math.max(14, Math.round(24 * customFontScale))}px !important;
+            gap: ${Math.max(6, Math.round(12 * customFontScale))}px !important;
+          }
+          #${id} > div.p-6, #${id} > div.p-7, #${id} > div.p-8 {
+            padding: ${Math.max(14, Math.round(24 * customFontScale))}px !important;
           }
         ` : ''}
         ${activeMainBg ? `

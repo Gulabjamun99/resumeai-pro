@@ -78,7 +78,7 @@ export function calculateAutoFitTokens(element, targetPages = 1) {
     return {
       fontScale: 0.86,
       lineHeight: 1.18,
-      sectionSpacingPx: 6,
+      sectionSpacingPx: 7,
       itemSpacingPx: 4,
       pageCount: targetPages,
       targetPages,
@@ -86,12 +86,25 @@ export function calculateAutoFitTokens(element, targetPages = 1) {
     };
   }
 
-  // Maximum safe compression (1.45x+)
+  // Heavy multi-experience overflow (1.45 to 1.85x)
+  if (overflowRatio <= 1.85) {
+    return {
+      fontScale: 0.79,
+      lineHeight: 1.13,
+      sectionSpacingPx: 5,
+      itemSpacingPx: 3,
+      pageCount: targetPages,
+      targetPages,
+      overflowRatio
+    };
+  }
+
+  // Maximum safe compression (1.85x+ — keeps 30+ bullet CVs within 2 A4 pages)
   return {
-    fontScale: 0.83,
-    lineHeight: 1.15,
-    sectionSpacingPx: 5,
-    itemSpacingPx: 3,
+    fontScale: 0.74,
+    lineHeight: 1.09,
+    sectionSpacingPx: 4,
+    itemSpacingPx: 2,
     pageCount: targetPages,
     targetPages,
     overflowRatio
