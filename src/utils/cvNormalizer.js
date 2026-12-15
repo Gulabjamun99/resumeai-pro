@@ -173,7 +173,9 @@ export function normalizeCvSchema(rawCv) {
     sidebarTextColor: cv.styleProfile?.sidebarTextColor || "#0f172a",
     fontFamily: cv.styleProfile?.fontFamily || "font-sans",
     headerAlignment: cv.styleProfile?.headerAlignment || "left",
-    projectBoxStyle: cv.styleProfile?.projectBoxStyle !== false
+    projectBoxStyle: typeof cv.styleProfile?.projectBoxStyle === 'string'
+      ? cv.styleProfile.projectBoxStyle
+      : (cv.styleProfile?.projectBoxStyle === false ? 'minimal-accent' : 'square-grid')
   };
 
   return cv;

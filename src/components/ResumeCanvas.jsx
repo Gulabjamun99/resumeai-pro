@@ -54,12 +54,29 @@ export default function ResumeCanvas({
   const activeFont = resolvedFont.baseClass;
   const activeNameColor = nameColor || cv.styleProfile?.nameColor || "";
   const activeTextColor = textColor || cv.styleProfile?.textColor || "";
-  const useProjectBoxes = cv.styleProfile?.projectBoxStyle !== false;
-  const projectGridClass = useProjectBoxes ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' : 'space-y-2.5';
-  const projectCardClass = useProjectBoxes
-    ? 'p-2.5 bg-slate-50 border border-slate-200 rounded-lg break-inside-avoid'
+  const rawProjectStyle = cv.styleProfile?.projectBoxStyle;
+  const projectStyleMode = typeof rawProjectStyle === 'string'
+    ? rawProjectStyle
+    : (rawProjectStyle === false ? 'minimal-accent' : 'square-grid');
+  const projectGridClass = projectStyleMode === 'square-grid'
+    ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5'
+    : projectStyleMode === 'tabular'
+    ? 'border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-200 bg-white'
+    : projectStyleMode === 'rect-banner'
+    ? 'space-y-2'
+    : 'space-y-2.5';
+  const projectCardClass = projectStyleMode === 'square-grid'
+    ? 'p-2.5 bg-slate-50 border border-slate-200 rounded-xl break-inside-avoid'
+    : projectStyleMode === 'rect-banner'
+    ? 'p-2.5 px-3 bg-slate-50/90 border border-slate-200 border-l-4 rounded-xl break-inside-avoid'
+    : projectStyleMode === 'tabular'
+    ? 'p-2.5 px-3 break-inside-avoid hover:bg-slate-50/50'
     : 'border-l-2 pl-3 py-0.5 break-inside-avoid';
-  const projectCardStyle = useProjectBoxes ? undefined : { borderColor: activeAccent };
+  const projectCardStyle = projectStyleMode === 'rect-banner'
+    ? { borderLeftColor: activeAccent }
+    : projectStyleMode === 'minimal-accent'
+    ? { borderColor: activeAccent }
+    : undefined;
 
   const canShowPhoto = Boolean(header.photo && header.showPhoto !== false);
   const resolvedPhotoShape = header.photoShape || templateConfig.defaultPhotoShape || 'circle';

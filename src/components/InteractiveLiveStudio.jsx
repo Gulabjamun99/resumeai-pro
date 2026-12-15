@@ -343,7 +343,11 @@ export default function InteractiveLiveStudio({
   const [selectedSidebarBg, setSelectedSidebarBg] = useState(resume?.styleProfile?.sidebarBg || '');
   const [selectedMainBg, setSelectedMainBg] = useState(resume?.styleProfile?.mainBg || '');
   const [selectedCardBg, setSelectedCardBg] = useState(resume?.styleProfile?.cardBg || '');
-  const [selectedProjectBoxStyle, setSelectedProjectBoxStyle] = useState(resume?.styleProfile?.projectBoxStyle !== false);
+  const [selectedProjectBoxStyle, setSelectedProjectBoxStyle] = useState(() => {
+    const raw = resume?.styleProfile?.projectBoxStyle;
+    if (typeof raw === 'string') return raw;
+    return raw === false ? 'minimal-accent' : 'square-grid';
+  });
   const [jdInputText, setJdInputText] = useState(initialJdText || '');
   const [jdAnalysis, setJdAnalysis] = useState(() =>
     initialJdText?.trim() ? analyzeCvJdMatch(resume, initialJdText) : null
@@ -1489,30 +1493,43 @@ export default function InteractiveLiveStudio({
                 ))}
               </div>
 
-              <label className="flex items-center gap-2.5 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer select-none hover:border-blue-400 transition">
-                <input
-                  type="checkbox"
-                  checked={selectedProjectBoxStyle}
-                  onChange={(e) =>
-                    handleUpdateStyle(
-                      selectedTemplate,
-                      selectedAccent,
-                      selectedFont,
-                      selectedTextColor,
-                      selectedSidebarBg,
-                      selectedNameColor,
-                      selectedMainBg,
-                      selectedCardBg,
-                      e.target.checked
-                    )
-                  }
-                  className="w-4 h-4 accent-blue-600 rounded cursor-pointer"
-                />
-                <div className="text-[11px] leading-tight">
-                  <span className="font-bold text-slate-800 block">Key Projects in Boxed Cards</span>
-                  <span className="text-[10px] text-slate-500">Default: With Box • Untick for clean borderless list</span>
+              <div>
+                <span className="text-[11px] font-bold text-slate-800 block mb-1.5">Key Projects Card Style</span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {[
+                    { id: 'square-grid', label: 'Rounded Square', desc: '2-Col Box Grid' },
+                    { id: 'rect-banner', label: 'Rounded Rect', desc: 'Full-Width Card' },
+                    { id: 'tabular', label: 'Tabular Rows', desc: 'Structured Table' },
+                    { id: 'minimal-accent', label: 'Minimal Line', desc: 'Compact ATS List' }
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() =>
+                        handleUpdateStyle(
+                          selectedTemplate,
+                          selectedAccent,
+                          selectedFont,
+                          selectedTextColor,
+                          selectedSidebarBg,
+                          selectedNameColor,
+                          selectedMainBg,
+                          selectedCardBg,
+                          opt.id
+                        )
+                      }
+                      className={`text-left p-2 rounded-xl border transition cursor-pointer ${
+                        selectedProjectBoxStyle === opt.id
+                          ? 'bg-blue-50 border-blue-500 text-blue-900 shadow-2xs'
+                          : 'bg-white border-slate-200 text-slate-700 hover:border-blue-300'
+                      }`}
+                    >
+                      <span className="text-[11px] font-bold block leading-tight">{opt.label}</span>
+                      <span className="text-[9.5px] text-slate-500 block mt-0.5">{opt.desc}</span>
+                    </button>
+                  ))}
                 </div>
-              </label>
+              </div>
             </div>
             </div>
             )}
