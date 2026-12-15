@@ -292,31 +292,6 @@ export default function ResumeCanvas({
           </section>
         )}
 
-        {itSkills.length > 0 && (
-          <section className={`break-inside-avoid ${getHighlightClass('itSkills')}`}>
-            <h3
-              className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
-              style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
-            >
-              IT &amp; Technical Tools
-            </h3>
-            <div className="flex flex-wrap gap-1">
-              {itSkills.map((t, idx) => (
-                <span
-                  key={idx}
-                  className={`text-[10px] font-medium px-2 py-0.5 rounded border ${
-                    isDarkSidebar
-                      ? 'bg-white/10 border-white/15 text-slate-100'
-                      : 'bg-white border-slate-200 text-slate-700'
-                  }`}
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          </section>
-        )}
-
         {education.length > 0 && (
           <section className="mb-4">
             <h2 className="text-xs font-bold uppercase tracking-widest border-b pb-1 mb-2 text-slate-900" style={{ borderColor: '#9ca3af' }}>
@@ -721,31 +696,6 @@ export default function ResumeCanvas({
                     <p className="text-slate-700 text-[10.5px] leading-tight mt-0.5">{proj.description}</p>
                   ) : null}
                 </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {itSkills.length > 0 && (
-          <section className={`break-inside-avoid ${getHighlightClass('itSkills')}`}>
-            <h3
-              className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
-              style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
-            >
-              IT &amp; Technical Tools
-            </h3>
-            <div className="flex flex-wrap gap-1">
-              {itSkills.map((t, idx) => (
-                <span
-                  key={idx}
-                  className={`text-[10px] font-medium px-2 py-0.5 rounded border ${
-                    isDarkSidebar
-                      ? 'bg-white/10 border-white/15 text-slate-100'
-                      : 'bg-white border-slate-200 text-slate-700'
-                  }`}
-                >
-                  {t}
-                </span>
               ))}
             </div>
           </section>
@@ -1344,32 +1294,7 @@ export default function ResumeCanvas({
               <p className="text-[11px] text-slate-700 leading-relaxed">{skills.join(' • ')}</p>
             </section>
           )}
-          {itSkills.length > 0 && (
-          <section className={`break-inside-avoid ${getHighlightClass('itSkills')}`}>
-            <h3
-              className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
-              style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
-            >
-              IT &amp; Technical Tools
-            </h3>
-            <div className="flex flex-wrap gap-1">
-              {itSkills.map((t, idx) => (
-                <span
-                  key={idx}
-                  className={`text-[10px] font-medium px-2 py-0.5 rounded border ${
-                    isDarkSidebar
-                      ? 'bg-white/10 border-white/15 text-slate-100'
-                      : 'bg-white border-slate-200 text-slate-700'
-                  }`}
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {education.length > 0 && (
+          {education.length > 0 && (
             <section className={`break-inside-avoid ${getHighlightClass('education')}`}>
               <h2 className="text-[11px] font-bold uppercase tracking-wider mb-1.5" style={{ color: activeAccent }}>Education</h2>
               {education.map((edu, idx) => (
@@ -1557,31 +1482,6 @@ export default function ResumeCanvas({
           <section className={`mb-2.5 break-inside-avoid ${getHighlightClass('header.summary')}`}>
             <h2 className="text-[11px] font-bold uppercase tracking-wider mb-1" style={{ color: activeAccent }}>Career Objective</h2>
             <p className="text-[11.5px] text-slate-700 leading-snug">{header.summary}</p>
-          </section>
-        )}
-
-        {itSkills.length > 0 && (
-          <section className={`break-inside-avoid ${getHighlightClass('itSkills')}`}>
-            <h3
-              className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
-              style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
-            >
-              IT &amp; Technical Tools
-            </h3>
-            <div className="flex flex-wrap gap-1">
-              {itSkills.map((t, idx) => (
-                <span
-                  key={idx}
-                  className={`text-[10px] font-medium px-2 py-0.5 rounded border ${
-                    isDarkSidebar
-                      ? 'bg-white/10 border-white/15 text-slate-100'
-                      : 'bg-white border-slate-200 text-slate-700'
-                  }`}
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
           </section>
         )}
 
@@ -1785,32 +1685,7 @@ export default function ResumeCanvas({
             </section>
           )}
 
-          {itSkills.length > 0 && (
-          <section className={`break-inside-avoid ${getHighlightClass('itSkills')}`}>
-            <h3
-              className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
-              style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
-            >
-              IT &amp; Technical Tools
-            </h3>
-            <div className="flex flex-wrap gap-1">
-              {itSkills.map((t, idx) => (
-                <span
-                  key={idx}
-                  className={`text-[10px] font-medium px-2 py-0.5 rounded border ${
-                    isDarkSidebar
-                      ? 'bg-white/10 border-white/15 text-slate-100'
-                      : 'bg-white border-slate-200 text-slate-700'
-                  }`}
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {education.length > 0 && (
+          {education.length > 0 && (
             <section className={`grid grid-cols-12 gap-3 pb-3 border-b border-slate-200 break-inside-avoid ${getHighlightClass('education')}`}>
               <h2 className="col-span-3 text-[10.5px] font-black uppercase tracking-widest pt-0.5" style={{ color: activeAccent }}>Education</h2>
               <div className="col-span-9 space-y-1.5">
@@ -1905,32 +1780,7 @@ export default function ResumeCanvas({
               </section>
             )}
 
-            {itSkills.length > 0 && (
-          <section className={`break-inside-avoid ${getHighlightClass('itSkills')}`}>
-            <h3
-              className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
-              style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
-            >
-              IT &amp; Technical Tools
-            </h3>
-            <div className="flex flex-wrap gap-1">
-              {itSkills.map((t, idx) => (
-                <span
-                  key={idx}
-                  className={`text-[10px] font-medium px-2 py-0.5 rounded border ${
-                    isDarkSidebar
-                      ? 'bg-white/10 border-white/15 text-slate-100'
-                      : 'bg-white border-slate-200 text-slate-700'
-                  }`}
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {education.length > 0 && (
+            {education.length > 0 && (
               <section className="break-inside-avoid">
                 <h3 className="text-[10.5px] font-black uppercase tracking-widest pb-1 mb-2 border-b" style={{ color: activeAccent, borderColor: `${activeAccent}44` }}>Education</h3>
                 <div className="space-y-2">
@@ -2089,32 +1939,7 @@ export default function ResumeCanvas({
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {itSkills.length > 0 && (
-          <section className={`break-inside-avoid ${getHighlightClass('itSkills')}`}>
-            <h3
-              className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
-              style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
-            >
-              IT &amp; Technical Tools
-            </h3>
-            <div className="flex flex-wrap gap-1">
-              {itSkills.map((t, idx) => (
-                <span
-                  key={idx}
-                  className={`text-[10px] font-medium px-2 py-0.5 rounded border ${
-                    isDarkSidebar
-                      ? 'bg-white/10 border-white/15 text-slate-100'
-                      : 'bg-white border-slate-200 text-slate-700'
-                  }`}
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {education.length > 0 && (
+          {education.length > 0 && (
             <section className="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-2xs break-inside-avoid">
               <h2 className="text-[10.5px] font-black uppercase tracking-widest mb-1.5" style={{ color: activeAccent }}>Education</h2>
               {education.map((edu, idx) => (
@@ -2223,32 +2048,7 @@ export default function ResumeCanvas({
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-            {itSkills.length > 0 && (
-          <section className={`break-inside-avoid ${getHighlightClass('itSkills')}`}>
-            <h3
-              className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
-              style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
-            >
-              IT &amp; Technical Tools
-            </h3>
-            <div className="flex flex-wrap gap-1">
-              {itSkills.map((t, idx) => (
-                <span
-                  key={idx}
-                  className={`text-[10px] font-medium px-2 py-0.5 rounded border ${
-                    isDarkSidebar
-                      ? 'bg-white/10 border-white/15 text-slate-100'
-                      : 'bg-white border-slate-200 text-slate-700'
-                  }`}
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {education.length > 0 && (
+            {education.length > 0 && (
               <section className="break-inside-avoid">
                 <h2 className="text-xs font-black uppercase tracking-widest mb-1.5" style={{ color: activeAccent }}>Education</h2>
                 {education.map((edu, idx) => (
@@ -2717,32 +2517,7 @@ export default function ResumeCanvas({
         <section className={sectionMarginMap[density] || 'mb-3'}>
           {renderDivider("Education & Credentials")}
           <div className="flex flex-wrap justify-between gap-4 text-xs text-slate-700">
-            {itSkills.length > 0 && (
-          <section className={`break-inside-avoid ${getHighlightClass('itSkills')}`}>
-            <h3
-              className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
-              style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
-            >
-              IT &amp; Technical Tools
-            </h3>
-            <div className="flex flex-wrap gap-1">
-              {itSkills.map((t, idx) => (
-                <span
-                  key={idx}
-                  className={`text-[10px] font-medium px-2 py-0.5 rounded border ${
-                    isDarkSidebar
-                      ? 'bg-white/10 border-white/15 text-slate-100'
-                      : 'bg-white border-slate-200 text-slate-700'
-                  }`}
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {education.length > 0 && (
+            {education.length > 0 && (
               <div className="flex flex-col gap-2 flex-1 min-w-[240px]">
                 {education.map((edu, idx) => (
                   <div key={idx} className="text-slate-700 font-medium text-[11px]">
