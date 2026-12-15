@@ -9,6 +9,8 @@ export default function DownloadPreviewModal({
   fontScale = 1.0,
   lineHeight = 1.35,
   pagePaddingPx = 20,
+  sidebarWidthPct = 31,
+  isTwoColumn = false,
   pageMode = 2,
   onAdjustScale,
   onResetScale,
@@ -68,7 +70,7 @@ export default function DownloadPreviewModal({
               <span className="text-[11px] font-bold text-slate-700 mr-1">Font Size:</span>
               <button
                 type="button"
-                onClick={() => onAdjustScale(Math.max(0.74, +(fontScale - 0.01).toFixed(2)), lineHeight, pagePaddingPx)}
+                onClick={() => onAdjustScale(Math.max(0.74, +(fontScale - 0.01).toFixed(2)), lineHeight, pagePaddingPx, sidebarWidthPct)}
                 disabled={isGeneratingPreview || fontScale <= 0.74}
                 className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
                 title="Decrease font size (1%)"
@@ -78,7 +80,7 @@ export default function DownloadPreviewModal({
               <span className="text-xs font-mono font-bold text-blue-700 w-11 text-center">{scalePercent}%</span>
               <button
                 type="button"
-                onClick={() => onAdjustScale(Math.min(1.16, +(fontScale + 0.01).toFixed(2)), lineHeight, pagePaddingPx)}
+                onClick={() => onAdjustScale(Math.min(1.16, +(fontScale + 0.01).toFixed(2)), lineHeight, pagePaddingPx, sidebarWidthPct)}
                 disabled={isGeneratingPreview || fontScale >= 1.16}
                 className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
                 title="Increase font size (1%)"
@@ -92,7 +94,7 @@ export default function DownloadPreviewModal({
               <span className="text-[11px] font-bold text-slate-700 mr-1">Line Gap:</span>
               <button
                 type="button"
-                onClick={() => onAdjustScale(fontScale, Math.max(1.08, +(lineHeight - 0.02).toFixed(2)), pagePaddingPx)}
+                onClick={() => onAdjustScale(fontScale, Math.max(1.08, +(lineHeight - 0.02).toFixed(2)), pagePaddingPx, sidebarWidthPct)}
                 disabled={isGeneratingPreview || lineHeight <= 1.08}
                 className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
                 title="Decrease line spacing"
@@ -102,7 +104,7 @@ export default function DownloadPreviewModal({
               <span className="text-xs font-mono font-bold text-slate-800 w-10 text-center">{lineHeight.toFixed(2)}</span>
               <button
                 type="button"
-                onClick={() => onAdjustScale(fontScale, Math.min(1.50, +(lineHeight + 0.02).toFixed(2)), pagePaddingPx)}
+                onClick={() => onAdjustScale(fontScale, Math.min(1.50, +(lineHeight + 0.02).toFixed(2)), pagePaddingPx, sidebarWidthPct)}
                 disabled={isGeneratingPreview || lineHeight >= 1.50}
                 className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
                 title="Increase line spacing"
@@ -122,7 +124,7 @@ export default function DownloadPreviewModal({
                 <button
                   key={m.label}
                   type="button"
-                  onClick={() => onAdjustScale(fontScale, lineHeight, m.px)}
+                  onClick={() => onAdjustScale(fontScale, lineHeight, m.px, sidebarWidthPct)}
                   disabled={isGeneratingPreview}
                   className={`px-2 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
                     pagePaddingPx === m.px
@@ -134,6 +136,32 @@ export default function DownloadPreviewModal({
                 </button>
               ))}
             </div>
+
+            {/* 2-Column Divider Split Control (1% increments) */}
+            {isTwoColumn && (
+              <div className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200">
+                <span className="text-[11px] font-bold text-slate-700 mr-1">Column Split:</span>
+                <button
+                  type="button"
+                  onClick={() => onAdjustScale(fontScale, lineHeight, pagePaddingPx, Math.max(24, sidebarWidthPct - 1))}
+                  disabled={isGeneratingPreview || sidebarWidthPct <= 24}
+                  className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
+                  title="Shift vertical divider left (1%)"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <span className="text-xs font-mono font-bold text-indigo-700 w-10 text-center">{sidebarWidthPct}%</span>
+                <button
+                  type="button"
+                  onClick={() => onAdjustScale(fontScale, lineHeight, pagePaddingPx, Math.min(38, sidebarWidthPct + 1))}
+                  disabled={isGeneratingPreview || sidebarWidthPct >= 38}
+                  className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
+                  title="Shift vertical divider right (1%)"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
 
             <button
               type="button"

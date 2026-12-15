@@ -152,8 +152,10 @@ export default function ResumeCanvas({
   const customFontScale = autoFitTokens?.fontScale || 1.0;
   const customLineHeight = autoFitTokens?.lineHeight || 1.35;
   const customSidePaddingPx = autoFitTokens?.pagePaddingPx;
+  const customSidebarWidthPct = autoFitTokens?.sidebarWidthPct;
   const hasCustomScale = Math.abs(customFontScale - 1.0) > 0.01 || Math.abs(customLineHeight - 1.35) > 0.02;
   const hasSideMarginOverride = typeof customSidePaddingPx === 'number';
+  const hasSidebarWidthOverride = typeof customSidebarWidthPct === 'number';
 
   const renderCustomThemeCss = () => {
     const colDark = isDarkHex(activeSidebarBg);
@@ -185,6 +187,25 @@ export default function ResumeCanvas({
           padding-top: 2px !important;
           padding-bottom: 3px !important;
         }
+        ${hasSidebarWidthOverride ? `
+          #${id} aside {
+            width: ${customSidebarWidthPct}% !important;
+            min-width: 0 !important;
+            flex-shrink: 0 !important;
+          }
+          #${id} main {
+            flex: 1 1 0% !important;
+            min-width: 0 !important;
+          }
+          #${id} .grid.grid-cols-12:has(> aside) {
+            grid-template-columns: ${customSidebarWidthPct}% minmax(0, 1fr) !important;
+          }
+          #${id} .grid.grid-cols-12:has(> aside) > aside,
+          #${id} .grid.grid-cols-12:has(> aside) > main {
+            grid-column: span 1 / span 1 !important;
+            width: 100% !important;
+          }
+        ` : ''}
         ${hasSideMarginOverride ? `
           #${id} main, #${id} aside {
             padding-left: ${customSidePaddingPx}px !important;

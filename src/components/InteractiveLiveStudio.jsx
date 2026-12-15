@@ -375,6 +375,15 @@ export default function InteractiveLiveStudio({
     ? { ...autoFitTokens, ...manualScaleOverride }
     : autoFitTokens;
 
+  const activeTplObj = getTemplateById(selectedTemplate);
+  const isTwoColumnTemplate = selectedTemplate === 'two-column-pro' || [
+    'two-column-left', 'two-column-sidebar', 'two-column-dark',
+    'two-column-right', 'two-column-right-dark', 'banner-two-column',
+    'two-column-bento', 'two-column-header-span', 'two-column-timeline',
+    'two-column-nordic', 'two-column-royal', 'two-column-slate',
+    'two-column-mint', 'photo-split'
+  ].includes(activeTplObj?.layout);
+
   // Template Picker State
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [templateSearchQuery, setTemplateSearchQuery] = useState('');
@@ -1922,12 +1931,15 @@ export default function InteractiveLiveStudio({
         fontScale={effectiveAutoFitTokens.fontScale}
         lineHeight={effectiveAutoFitTokens.lineHeight}
         pagePaddingPx={effectiveAutoFitTokens.pagePaddingPx ?? 20}
+        sidebarWidthPct={effectiveAutoFitTokens.sidebarWidthPct ?? 31}
+        isTwoColumn={isTwoColumnTemplate}
         pageMode={pageMode}
-        onAdjustScale={(newFontScale, newLineHeight, newPagePaddingPx) =>
+        onAdjustScale={(newFontScale, newLineHeight, newPagePaddingPx, newSidebarWidthPct) =>
           setManualScaleOverride({
             fontScale: newFontScale,
             lineHeight: newLineHeight,
-            ...(newPagePaddingPx !== undefined ? { pagePaddingPx: newPagePaddingPx } : {})
+            ...(newPagePaddingPx !== undefined ? { pagePaddingPx: newPagePaddingPx } : {}),
+            ...(newSidebarWidthPct !== undefined ? { sidebarWidthPct: newSidebarWidthPct } : {})
           })
         }
         onResetScale={() => setManualScaleOverride(null)}
