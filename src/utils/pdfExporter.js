@@ -199,8 +199,7 @@ function injectHtml2CanvasCalibration(clonedDoc) {
       .resume-canvas svg { position: relative !important; top: 0.22em !important; }
       .resume-canvas span.rounded-full.absolute { top: 0.50em !important; }
       .resume-canvas li > span:first-child { position: relative !important; top: 0.05em !important; }
-      .resume-canvas h2.border-b, .resume-canvas h3.border-b, .resume-canvas h2.border-b-2, .resume-canvas h3.border-b-2 { padding-bottom: 5px !important; }
-      .resume-canvas span.rounded, .resume-canvas span.rounded-md, .resume-canvas span.rounded-full { display: inline-flex !important; align-items: center !important; line-height: 1.25 !important; }
+      .resume-canvas span.rounded, .resume-canvas span.rounded-md, .resume-canvas span.rounded-full { display: inline-block !important; line-height: 1.3 !important; vertical-align: middle !important; padding-top: 2px !important; padding-bottom: 4px !important; }
     `;
     clonedDoc.head.appendChild(cal);
   } catch {

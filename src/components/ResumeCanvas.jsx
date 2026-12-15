@@ -156,7 +156,6 @@ export default function ResumeCanvas({
   const hasSideMarginOverride = typeof customSidePaddingPx === 'number';
 
   const renderCustomThemeCss = () => {
-    if (!activeNameColor && !activeTextColor && !activeSidebarBg && !activeMainBg && !activeCardBg && !hasCustomScale && !hasSideMarginOverride) return null;
     const colDark = isDarkHex(activeSidebarBg);
     const mainDark = isDarkHex(activeMainBg);
     const cardDark = isDarkHex(activeCardBg);
@@ -169,6 +168,22 @@ export default function ResumeCanvas({
         #${id} div.rounded-lg, #${id} div.rounded-xl {
           box-sizing: border-box;
           overflow: hidden;
+        }
+        #${id} h1 {
+          line-height: 1.15 !important;
+        }
+        #${id} h2, #${id} h3, #${id} h4 {
+          line-height: 1.3 !important;
+        }
+        #${id} h2.border-b, #${id} h3.border-b, #${id} h2.border-b-2, #${id} h3.border-b-2 {
+          padding-bottom: 5px !important;
+        }
+        #${id} span.rounded, #${id} span.rounded-md, #${id} span.rounded-full {
+          display: inline-block !important;
+          line-height: 1.3 !important;
+          vertical-align: middle !important;
+          padding-top: 2px !important;
+          padding-bottom: 3px !important;
         }
         ${hasSideMarginOverride ? `
           #${id} main, #${id} aside {
@@ -546,8 +561,10 @@ export default function ResumeCanvas({
               // Technical Projects
             </h2>
             <div className={projectGridClass}>
-              {projects.map((proj, idx) => (
-                <div key={idx} className={projectCardClass} style={projectCardStyle}>
+              {projects.map((proj, idx) => {
+                const isOddLastCard = projectGridClass.includes('grid-cols-2') && projects.length % 2 === 1 && idx === projects.length - 1;
+                return (
+                <div key={idx} className={`${projectCardClass}${isOddLastCard ? ' sm:col-span-2' : ''}`} style={projectCardStyle}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-900">{proj.title}</span>
                     {renderProjectLink(proj)}
@@ -566,7 +583,8 @@ export default function ResumeCanvas({
                     <p className="text-[11px] text-slate-600 mt-1 leading-snug">{proj.description}</p>
                   ) : null}
                 </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}
@@ -1047,9 +1065,9 @@ export default function ResumeCanvas({
                   )}
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5 break-inside-avoid">
                     <div className="flex flex-wrap items-baseline gap-x-1.5">
-                      <span className="text-[12px] font-bold text-slate-900">{exp.role}</span>
-                      {exp.company && <span className="text-[11.5px] font-semibold text-slate-600">— {exp.company}</span>}
-                      {exp.location && !(exp.company || '').toLowerCase().includes(exp.location.toLowerCase()) && <span className="text-[11px] text-slate-500">({exp.location})</span>}
+                      <span className="text-[12px] font-bold text-slate-900">{String(exp.role || '').trim()}</span>
+                      {exp.company && <span className="text-[11.5px] font-semibold text-slate-600">— {String(exp.company || '').trim()}</span>}
+                      {exp.location && !(exp.company || '').toLowerCase().includes(String(exp.location || '').trim().toLowerCase()) && <span className="text-[11px] text-slate-500">({String(exp.location || '').trim()})</span>}
                     </div>
                     <span className="text-[10px] font-mono font-medium text-slate-500 whitespace-nowrap bg-slate-100 px-1.5 py-0.5 rounded">
                       {exp.period}
@@ -1078,8 +1096,10 @@ export default function ResumeCanvas({
               Key Projects
             </h2>
             <div className={projectGridClass}>
-              {projects.map((proj, idx) => (
-                <div key={idx} className={projectCardClass} style={projectCardStyle}>
+              {projects.map((proj, idx) => {
+                const isOddLastCard = projectGridClass.includes('grid-cols-2') && projects.length % 2 === 1 && idx === projects.length - 1;
+                return (
+                <div key={idx} className={`${projectCardClass}${isOddLastCard ? ' sm:col-span-2' : ''}`} style={projectCardStyle}>
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-[11.5px] font-bold text-slate-900 leading-tight">{proj.title}</span>
                     {renderProjectLink(proj)}
@@ -1098,7 +1118,8 @@ export default function ResumeCanvas({
                     <p className="text-[10.5px] text-slate-600 mt-1 leading-snug">{proj.description}</p>
                   ) : null}
                 </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}
@@ -1142,12 +1163,12 @@ export default function ResumeCanvas({
                 )}
               </div>
               <div className="flex flex-col sm:items-end text-[11px] text-white/90 gap-0.5 font-medium">
-                {contact.email && <a href={`mailto:${contact.email}`} className="hover:underline">{contact.email}</a>}
-                {contact.phone && <span>{contact.phone}{contact.location ? ` • ${contact.location}` : ''}</span>}
+                {contact.email && <a href={`mailto:${contact.email}`} className="text-white hover:underline" style={{ color: '#ffffff' }}>{contact.email}</a>}
+                {contact.phone && <span>{contact.phone}{contact.location ? ` • ${String(contact.location).trim()}` : ''}</span>}
                 <div className="flex items-center gap-2 mt-0.5 font-mono text-[10px]">
-                  {cleanLinkedinHandle && <a href={contact.linkedin} target="_blank" rel="noreferrer" className="underline">LinkedIn</a>}
-                  {cleanGithubLabel && <a href={contact.github} target="_blank" rel="noreferrer" className="underline">GitHub</a>}
-                  {cleanPortfolioLabel && <a href={contact.portfolio} target="_blank" rel="noreferrer" className="underline">Portfolio</a>}
+                  {cleanLinkedinHandle && <a href={contact.linkedin} target="_blank" rel="noreferrer" className="text-white underline" style={{ color: '#ffffff' }}>LinkedIn</a>}
+                  {cleanGithubLabel && <a href={contact.github} target="_blank" rel="noreferrer" className="text-white underline" style={{ color: '#ffffff' }}>GitHub</a>}
+                  {cleanPortfolioLabel && <a href={contact.portfolio} target="_blank" rel="noreferrer" className="text-white underline" style={{ color: '#ffffff' }}>Portfolio</a>}
                 </div>
               </div>
             </header>
@@ -1285,8 +1306,10 @@ export default function ResumeCanvas({
               Key Projects
             </h2>
             <div className={projectGridClass}>
-              {projects.map((proj, idx) => (
-                <div key={idx} className={projectCardClass} style={projectCardStyle}>
+              {projects.map((proj, idx) => {
+                const isOddLastCard = projectGridClass.includes('grid-cols-2') && projects.length % 2 === 1 && idx === projects.length - 1;
+                return (
+                <div key={idx} className={`${projectCardClass}${isOddLastCard ? ' sm:col-span-2' : ''}`} style={projectCardStyle}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-900">{proj.title}</span>
                     {renderProjectLink(proj)}
@@ -1296,7 +1319,8 @@ export default function ResumeCanvas({
                     {Array.isArray(proj.bullets) && proj.bullets.length > 0 ? proj.bullets.join(' • ') : proj.description}
                   </p>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}
@@ -1394,8 +1418,10 @@ export default function ResumeCanvas({
               &lt;Shipped_Products_&_Projects /&gt;
             </h2>
             <div className={projectGridClass}>
-              {projects.map((proj, idx) => (
-                <div key={idx} className={projectCardClass} style={projectCardStyle}>
+              {projects.map((proj, idx) => {
+                const isOddLastCard = projectGridClass.includes('grid-cols-2') && projects.length % 2 === 1 && idx === projects.length - 1;
+                return (
+                <div key={idx} className={`${projectCardClass}${isOddLastCard ? ' sm:col-span-2' : ''}`} style={projectCardStyle}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-900">{proj.title}</span>
                     {renderProjectLink(proj)}
@@ -1409,7 +1435,8 @@ export default function ResumeCanvas({
                     <p className="text-[11px] text-slate-700 mt-1 leading-snug">{proj.description}</p>
                   ) : null}
                 </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}
@@ -1525,8 +1552,10 @@ export default function ResumeCanvas({
               Academic & Personal Projects (2x2 Matrix)
             </h2>
             <div className={projectGridClass}>
-              {projects.map((proj, idx) => (
-                <div key={idx} className={projectCardClass} style={projectCardStyle}>
+              {projects.map((proj, idx) => {
+                const isOddLastCard = projectGridClass.includes('grid-cols-2') && projects.length % 2 === 1 && idx === projects.length - 1;
+                return (
+                <div key={idx} className={`${projectCardClass}${isOddLastCard ? ' sm:col-span-2' : ''}`} style={projectCardStyle}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-900">{proj.title}</span>
                     {renderProjectLink(proj)}
@@ -1540,7 +1569,8 @@ export default function ResumeCanvas({
                     <p className="text-[10.5px] text-slate-700 mt-1 leading-tight">{proj.description}</p>
                   ) : null}
                 </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}
