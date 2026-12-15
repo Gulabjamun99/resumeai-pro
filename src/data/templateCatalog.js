@@ -1489,3 +1489,19 @@ export function getTemplateById(id) {
   const found = TEMPLATES.find(t => t.id === id);
   return found || TEMPLATES[0];
 }
+
+const PRO_LAYOUTS = new Set([
+  'banner-two-column', 'two-column-dark', 'two-column-right-dark',
+  'two-column-bento', 'two-column-timeline', 'two-column-header-span',
+  'bento-tech', 'timeline-split', 'header-banner', 'photo-split'
+]);
+
+// Classify every template into 'standard' (Quick Pass) or 'pro' (Pro Pass)
+export function getTemplateTier(tpl) {
+  if (!tpl) return 'standard';
+  if (tpl.tier === 'pro' || tpl.tier === 'featured') return 'pro';
+  if (tpl.tier === 'standard') return 'standard';
+  if (tpl.category === 'photo-modern' || tpl.category === 'two-column' || tpl.category === 'creative') return 'pro';
+  if (PRO_LAYOUTS.has(tpl.layout)) return 'pro';
+  return 'standard';
+}

@@ -9,7 +9,7 @@ import { processProfilePhotoFile } from '../utils/photoUtils.js';
 import ResumeCanvas from './ResumeCanvas.jsx';
 import ManualEditPanel from './ManualEditPanel.jsx';
 import DownloadPreviewModal from './DownloadPreviewModal.jsx';
-import { CATEGORIES, TEMPLATES, getTemplateById } from '../data/templateCatalog.js';
+import { CATEGORIES, TEMPLATES, getTemplateById, getTemplateTier } from '../data/templateCatalog.js';
 import { exportResumeToPdf, generatePdfPreview } from '../utils/pdfExporter.js';
 import { exportResumeToDocx } from '../utils/docxExporter.js';
 import { refineCvWithAi, tailorCvToJd, analyzeCvJdMatch } from '../services/geminiService.js';
@@ -1164,15 +1164,24 @@ export default function InteractiveLiveStudio({
                           )}
                         </div>
 
-                        {/* Template Details (Clean Title + Badge only, no paragraph clutter) */}
+                        {/* Template Details (Clean Title + Tier + Badge) */}
                         <div className="w-full">
                           <div className="flex items-center justify-between gap-1.5">
                             <span className="text-xs font-bold text-slate-900 line-clamp-1">{tpl.name}</span>
-                            <span className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${
-                              isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
-                            }`}>
-                              {tpl.badge}
-                            </span>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <span className={`text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full ${
+                                getTemplateTier(tpl) === 'pro'
+                                  ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                                  : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              }`}>
+                                {getTemplateTier(tpl) === 'pro' ? 'PRO' : 'STD'}
+                              </span>
+                              <span className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded-full ${
+                                isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
+                              }`}>
+                                {tpl.badge}
+                              </span>
+                            </div>
                           </div>
                         </div>
                       </button>
@@ -1199,9 +1208,16 @@ export default function InteractiveLiveStudio({
                           <TemplateThumbnail tpl={tpl} isSelected={isSelected} accentColor={tpl.accentColor || selectedAccent} />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1.5">
                             <span className="text-xs font-bold text-slate-900 truncate">{tpl.name}</span>
-                            <span className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-full ${
+                            <span className={`text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded-full shrink-0 ${
+                              getTemplateTier(tpl) === 'pro'
+                                ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                                : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            }`}>
+                              {getTemplateTier(tpl) === 'pro' ? 'PRO' : 'STD'}
+                            </span>
+                            <span className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-full shrink-0 ${
                               isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
                             }`}>
                               {tpl.badge}
