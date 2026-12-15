@@ -6,8 +6,8 @@
  * so content fits strictly into 1 or 2 A4 pages WITHOUT DROPPING A SINGLE USER FACT.
  */
 
-// Standard A4 dimensions at 96 DPI
-export const A4_PAGE_HEIGHT_PX = 1122; // 297mm at 96 DPI
+// Standard A4 usable height at 96 DPI (accounting for 9mm top/bottom print margins)
+export const A4_PAGE_HEIGHT_PX = 1085; // ~280mm usable out of 297mm
 export const A4_PAGE_WIDTH_PX = 794;   // 210mm at 96 DPI
 
 export const DEFAULT_AUTOFIT_TOKENS = {

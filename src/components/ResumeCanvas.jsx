@@ -1025,13 +1025,13 @@ export default function ResumeCanvas({
               {experiences.map((exp, expIdx) => (
                 <div
                   key={exp.id || expIdx}
-                  className={`break-inside-avoid ${isTimelineMain ? 'pl-3.5 border-l-2 relative' : ''}`}
+                  className={`${isTimelineMain ? 'pl-3.5 border-l-2 relative' : ''}`}
                   style={isTimelineMain ? { borderColor: `${activeAccent}55` } : undefined}
                 >
                   {isTimelineMain && (
                     <span className="w-2 h-2 rounded-full absolute -left-[5px] top-[0.42em]" style={{ backgroundColor: activeAccent }} />
                   )}
-                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5 break-inside-avoid">
                     <div className="flex flex-wrap items-baseline gap-x-1.5">
                       <span className="text-[12px] font-bold text-slate-900">{exp.role}</span>
                       {exp.company && <span className="text-[11.5px] font-semibold text-slate-600">— {exp.company}</span>}
@@ -2454,8 +2454,8 @@ export default function ResumeCanvas({
           {renderDivider("Work Experience")}
           <div className={`flex flex-col ${itemSpaceMap[density] || 'gap-3.5'}`}>
             {experiences.map((exp, expIdx) => (
-              <div key={exp.id || expIdx} className="flex flex-col gap-0.5 break-inside-avoid">
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5">
+              <div key={exp.id || expIdx} className="flex flex-col gap-0.5">
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5 break-inside-avoid">
                   <div className="flex flex-wrap items-baseline gap-1.5">
                     <span className="text-xs font-bold text-slate-900">{exp.role}</span>
                     <span className="text-xs font-semibold text-slate-600">• {exp.company}</span>
