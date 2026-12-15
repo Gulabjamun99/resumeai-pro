@@ -1067,13 +1067,14 @@ CRITICAL RULES:
 3. SURGICAL REMOVAL & SMALL EDITS MANDATE:
    - If the user asks to REMOVE, DELETE, or HIDE any specific word, bullet, skill, project, experience, link, or section (e.g., "usme se ye hataye", "X hata do", "remove Y", "delete bullet"), you MUST remove that exact item from "updatedCv" immediately while leaving all other data 100% untouched.
 
-4. STRICT FACT PRESERVATION:
+4. STRICT ZERO-DATA-LOSS & CONCISE ATS PRESERVATION:
    - Base all resume content strictly on the candidate's actual CV data and explicit user input.
    - Never invent phantom employers, fake degrees, or unmentioned dates.
-   - When asked to improve, quantify, or add impact, formulate high-impact STAR bullets relevant to the candidate's actual role and domain.
+   - NEVER drop or omit any existing field: preserve all experiences (companies, roles, dates), education, projects, skills, itSkills, certifications, languages, and customSections unless the user explicitly asks to delete them.
+   - When optimizing or fitting into 1–2 A4 pages, tighten wordy phrasing into crisp high-impact STAR bullets (without losing a single metric, tool, company, or section).
 
-4. STRICT 1 TO 2 PAGE ATS BUDGET:
-   - Ensure the total content length stays strictly within 1 to 2 standard A4 pages.
+5. STRICT 1 TO 2 PAGE ATS BUDGET:
+   - Ensure the total content length stays strictly within 1 to 2 standard A4 pages while keeping 100% of candidate facts.
 
 JSON RESPONSE FORMAT:
 {
@@ -1095,6 +1096,26 @@ Apply the requested changes and return strictly valid JSON:`;
     const parsed = parseJsonSafely(rawResult);
     if (parsed && (parsed.updatedCv || parsed.cv)) {
       let cvObj = restoreContactPiiAfterAi(parsed.updatedCv || parsed.cv, currentCv);
+
+      // Zero-Data-Loss Safeguard: If AI omitted unchanged sections (and user didn't ask to remove/delete), preserve them
+      const isRemovalIntent = /(hataye|hataiye|hata\s*do|hatao|hata\s*de|nikal\s*do|nikalo|remove|delete|drop|hide|clear)/i.test(userInstruction);
+      if (!isRemovalIntent) {
+        if ((!cvObj.itSkills || cvObj.itSkills.length === 0) && Array.isArray(currentCv.itSkills) && currentCv.itSkills.length > 0) {
+          cvObj.itSkills = currentCv.itSkills;
+        }
+        if ((!cvObj.customSections || cvObj.customSections.length === 0) && Array.isArray(currentCv.customSections) && currentCv.customSections.length > 0) {
+          cvObj.customSections = currentCv.customSections;
+        }
+        if ((!cvObj.certifications || cvObj.certifications.length === 0) && Array.isArray(currentCv.certifications) && currentCv.certifications.length > 0) {
+          cvObj.certifications = currentCv.certifications;
+        }
+        if ((!cvObj.languages || cvObj.languages.length === 0) && Array.isArray(currentCv.languages) && currentCv.languages.length > 0) {
+          cvObj.languages = currentCv.languages;
+        }
+        if ((!cvObj.education || cvObj.education.length === 0) && Array.isArray(currentCv.education) && currentCv.education.length > 0) {
+          cvObj.education = currentCv.education;
+        }
+      }
 
       // Ensure projects[].tech is always a clean comma-separated string, never an array
       if (Array.isArray(cvObj.projects)) {
