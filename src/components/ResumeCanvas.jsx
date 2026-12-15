@@ -555,7 +555,7 @@ export default function ResumeCanvas({
                     <span className="text-xs font-bold text-slate-900">
                       {exp.role} <span className="font-normal text-slate-500">@ {exp.company}</span>
                     </span>
-                    <span className="text-[10.5px] font-mono text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+                    <span className="text-[10.5px] font-mono font-medium text-slate-500 whitespace-nowrap shrink-0">
                       {exp.period}
                     </span>
                   </div>
@@ -948,20 +948,9 @@ export default function ResumeCanvas({
             >
               IT &amp; Technical Tools
             </h3>
-            <div className="flex flex-wrap gap-1">
-              {itSkills.map((t, idx) => (
-                <span
-                  key={idx}
-                  className={`text-[10px] font-medium px-2 py-0.5 rounded border ${
-                    isDarkSidebar
-                      ? 'bg-white/10 border-white/15 text-slate-100'
-                      : 'bg-white border-slate-200 text-slate-700'
-                  }`}
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
+            <p className={`text-[10.5px] leading-snug ${isDarkSidebar ? 'text-slate-200' : 'text-slate-700'}`}>
+              {itSkills.join(' • ')}
+            </p>
           </section>
         )}
 
@@ -1090,7 +1079,7 @@ export default function ResumeCanvas({
                       {exp.company && <span className="text-[11.5px] font-semibold text-slate-600">— {String(exp.company || '').trim()}</span>}
                       {exp.location && !(exp.company || '').toLowerCase().includes(String(exp.location || '').trim().toLowerCase()) && <span className="text-[11px] text-slate-500">({String(exp.location || '').trim()})</span>}
                     </div>
-                    <span className="text-[10px] font-mono font-medium text-slate-500 whitespace-nowrap bg-slate-100 px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] font-mono font-semibold text-slate-500 whitespace-nowrap shrink-0">
                       {exp.period}
                     </span>
                   </div>
@@ -1473,7 +1462,7 @@ export default function ResumeCanvas({
                 <div key={exp.id || idx} className="break-inside-avoid">
                   <div className="flex justify-between items-baseline">
                     <span className="text-xs font-bold text-slate-900">{exp.role} <span className="font-normal text-slate-500">@ {exp.company}</span></span>
-                    <span className="text-[10px] font-mono text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">{exp.period}</span>
+                    <span className="text-[10px] font-mono font-semibold text-slate-500 whitespace-nowrap shrink-0">{exp.period}</span>
                   </div>
                   {Array.isArray(exp.bullets) && exp.bullets.length > 0 && (
                     <ul className="space-y-0.5 text-[11.5px] text-slate-700 mt-1">
@@ -1971,7 +1960,7 @@ export default function ResumeCanvas({
               <div key={idx} className="pt-2 first:pt-0 border-t first:border-t-0 border-slate-100 break-inside-avoid">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-xs font-bold text-slate-950">{exp.role} <span className="font-semibold text-slate-600">@ {exp.company}</span></span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">{exp.period || exp.dates}</span>
+                  <span className="text-[10px] font-mono font-semibold text-slate-500 whitespace-nowrap shrink-0">{exp.period || exp.dates}</span>
                 </div>
                 <ul className="mt-1 space-y-0.5 text-[11px] text-slate-700">
                   {(exp.bullets || []).map((b, bIdx) => (
@@ -2526,7 +2515,7 @@ export default function ResumeCanvas({
                     <span className="text-xs font-semibold text-slate-600">• {exp.company}</span>
                     {exp.location && !(exp.company || '').toLowerCase().includes(exp.location.toLowerCase()) && <span className="text-xs text-slate-500">({exp.location})</span>}
                   </div>
-                  <span className="text-[11px] font-mono text-slate-500 font-medium whitespace-nowrap bg-slate-50 border border-slate-200 px-2 py-0.5 rounded">
+                  <span className="text-[11px] font-mono text-slate-500 font-medium whitespace-nowrap shrink-0">
                     {exp.period}
                   </span>
                 </div>
