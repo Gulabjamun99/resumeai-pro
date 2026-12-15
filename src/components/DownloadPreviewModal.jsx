@@ -182,6 +182,14 @@ export default function DownloadPreviewModal({
           )}
         </div>
 
+        {/* Pre-Download Verification Notice */}
+        <div className="px-4 sm:px-6 py-2 bg-amber-50 border-b border-amber-200 flex items-center gap-2 text-[11px] text-amber-900">
+          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+          <span>
+            <strong>Verify carefully before downloading:</strong> Check every page, alignment, spelling, and spacing below. Once payment &amp; download is completed, further edits or re-downloads will require a new pass.
+          </span>
+        </div>
+
         {/* Scrollable Exact A4 Pages Area */}
         <div className="flex-1 overflow-y-auto bg-slate-200/80 p-5 sm:p-8 flex flex-col items-center gap-6">
           {isGeneratingPreview && previewPages.length === 0 ? (

@@ -1914,34 +1914,20 @@ export default function InteractiveLiveStudio({
             )}
           </div>
 
-          {/* Export Buttons */}
+          {/* Single Download Button (opens Exact Download Preview for PDF & DOCX) */}
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={handleExportDocx}
-              disabled={isExportingDocx}
-              className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-2xs flex items-center gap-1.5 transition cursor-pointer"
-            >
-              {isExportingDocx ? (
-                <div className="w-3.5 h-3.5 border-2 border-slate-600 border-t-transparent rounded-full animate-spin"></div>
-              ) : (
-                <FileDown className="w-3.5 h-3.5 text-blue-600" />
-              )}
-              <span>Word DOCX</span>
-            </button>
-
-            <button
-              type="button"
               onClick={handleOpenDownloadPreview}
-              disabled={isExportingPdf}
-              className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-1.5 rounded-lg shadow-sm flex items-center gap-1.5 transition cursor-pointer"
+              disabled={isExportingPdf || isExportingDocx}
+              className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-1.5 rounded-lg shadow-sm flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
             >
-              {isExportingPdf ? (
+              {(isExportingPdf || isExportingDocx) ? (
                 <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
               ) : (
                 <Download className="w-3.5 h-3.5" />
               )}
-              <span>Download PDF</span>
+              <span>Download</span>
             </button>
           </div>
         </div>

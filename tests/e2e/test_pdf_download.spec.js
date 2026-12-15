@@ -22,8 +22,8 @@ test('Debug PDF Download and Capture Console Errors', async ({ page }) => {
   // Wait for canvas to be visible
   await expect(page.locator('#resume-document')).toBeVisible();
 
-  // Click Download PDF to open Exact Download Preview Modal
-  await page.click('button:has-text("Download PDF")');
+  // Click Download to open Exact Download Preview Modal
+  await page.getByRole('button', { name: 'Download', exact: true }).click();
   await expect(page.locator('text=Exact Download Preview (A4)')).toBeVisible({ timeout: 10000 });
   await expect(page.locator('img[alt="Resume Page 1"]')).toBeVisible({ timeout: 15000 });
 
