@@ -12,7 +12,7 @@ export const CATEGORIES = [
   { id: 'two-column', label: 'Two-Column Modern', count: 48 },
   { id: 'executive', label: 'Executive & Corporate', count: 29 },
   { id: 'tech', label: 'Tech & Engineering', count: 30 },
-  { id: 'ivy', label: 'Ivy League & Academic', count: 17 },
+  { id: 'ivy', label: 'Academic & Classical', count: 17 },
   { id: 'compact', label: 'Compact 1-Page', count: 18 },
   { id: 'finance', label: 'Finance & Consulting', count: 17 },
   { id: 'creative', label: 'Creative & Minimal', count: 16 }
@@ -28,7 +28,7 @@ export const TEMPLATES = [
     category: 'executive',
     categoryLabel: 'Executive & Corporate',
     badge: 'Flagship ATS',
-    description: 'Clean linear hierarchy with subtle accent styling. Universally preferred by Fortune 500 recruiters.',
+    description: 'Clean linear hierarchy with subtle accent styling. Universally preferred by enterprise recruiters.',
     layout: 'single-column',
     headerStyle: 'accent-bar',
     dividerStyle: 'solid-accent',
@@ -43,7 +43,7 @@ export const TEMPLATES = [
     name: 'Corporate Slate',
     category: 'executive',
     categoryLabel: 'Executive & Corporate',
-    badge: 'Fortune 500',
+    badge: 'Enterprise Grade',
     description: 'Deep slate accents with authoritative header structure. Engineered for senior management.',
     layout: 'single-column',
     headerStyle: 'bordered-box',
@@ -191,8 +191,8 @@ export const TEMPLATES = [
     name: 'Silicon Valley Standard',
     category: 'tech',
     categoryLabel: 'Tech & Engineering',
-    badge: 'FAANG Approved',
-    description: 'The preferred standard across Google, Meta, and Apple. Metrics-first with crisp technical tags.',
+    badge: 'Big-Tech ATS',
+    description: 'Clean engineering standard across leading product & cloud teams. Metrics-first with crisp technical tags.',
     layout: 'bento-tech',
     headerStyle: 'minimal',
     dividerStyle: 'solid-accent',
@@ -332,14 +332,14 @@ export const TEMPLATES = [
   },
 
   // ==========================================
-  // 3. IVY LEAGUE & ACADEMIC (10 TEMPLATES)
+  // 3. ACADEMIC & CLASSICAL (10 TEMPLATES)
   // ==========================================
   {
     id: 'classic-ivy',
-    name: 'Classic Ivy League',
+    name: 'Classical Academic Serif',
     category: 'ivy',
-    categoryLabel: 'Ivy League & Academic',
-    badge: 'Ivy Standard',
+    categoryLabel: 'Academic & Classical',
+    badge: 'Academic Standard',
     description: 'Traditional centered serif design. The gold standard for Finance, Consulting & Legal.',
     layout: 'centered-formal',
     headerStyle: 'centered-formal',
@@ -352,10 +352,10 @@ export const TEMPLATES = [
   },
   {
     id: 'oxford-traditional',
-    name: 'Oxford Traditional',
+    name: 'Chancellor Traditional',
     category: 'ivy',
-    categoryLabel: 'Ivy League & Academic',
-    badge: 'Oxford Blue',
+    categoryLabel: 'Academic & Classical',
+    badge: 'Royal Blue',
     description: 'Deep navy accents, classical serif heading rules, and prioritized scholarly credentials.',
     layout: 'centered-formal',
     headerStyle: 'centered-formal',
@@ -368,11 +368,11 @@ export const TEMPLATES = [
   },
   {
     id: 'harvard-fellow',
-    name: 'Harvard Fellow',
+    name: 'Dean’s Fellow Crimson',
     category: 'ivy',
-    categoryLabel: 'Ivy League & Academic',
+    categoryLabel: 'Academic & Classical',
     badge: 'Law & Policy',
-    description: 'Crimson-bordered traditional Ivy template built for law clerks, policy advocates, and fellows.',
+    description: 'Crimson-bordered classical academic template built for law clerks, policy advocates, and fellows.',
     layout: 'centered-formal',
     headerStyle: 'centered-formal',
     dividerStyle: 'solid-accent',
@@ -384,9 +384,9 @@ export const TEMPLATES = [
   },
   {
     id: 'cambridge-scholar',
-    name: 'Cambridge Scholar',
+    name: 'Senior Research Scholar',
     category: 'ivy',
-    categoryLabel: 'Ivy League & Academic',
+    categoryLabel: 'Academic & Classical',
     badge: 'Research Standard',
     description: 'Clear division between publications, laboratory leadership, and pedagogical appointments.',
     layout: 'single-column',
@@ -400,9 +400,9 @@ export const TEMPLATES = [
   },
   {
     id: 'princeton-research',
-    name: 'Princeton Science & R&D',
+    name: 'Principal Science & R&D',
     category: 'ivy',
-    categoryLabel: 'Ivy League & Academic',
+    categoryLabel: 'Academic & Classical',
     badge: 'Pure Science',
     description: 'Warm amber accent rules with an immaculate hierarchical structure for scientists and researchers.',
     layout: 'bento-tech',
@@ -416,11 +416,11 @@ export const TEMPLATES = [
   },
   {
     id: 'stanford-polymath',
-    name: 'Stanford Polymath',
+    name: 'Interdisciplinary Polymath',
     category: 'ivy',
-    categoryLabel: 'Ivy League & Academic',
+    categoryLabel: 'Academic & Classical',
     badge: 'Interdisciplinary',
-    description: 'Where Silicon Valley dynamism meets academic rigor. Sans-serif body with serif headings.',
+    description: 'Where modern product dynamism meets academic rigor. Sans-serif body with serif headings.',
     layout: 'bento-tech',
     headerStyle: 'clean-modern',
     dividerStyle: 'left-callout',
@@ -432,9 +432,9 @@ export const TEMPLATES = [
   },
   {
     id: 'mit-scholar',
-    name: 'MIT STEM Investigator',
+    name: 'STEM Lab Investigator',
     category: 'ivy',
-    categoryLabel: 'Ivy League & Academic',
+    categoryLabel: 'Academic & Classical',
     badge: 'STEM / Labs',
     description: 'Engineering excellence format with clean project breakouts and patent or publication slots.',
     layout: 'bento-tech',
@@ -1036,10 +1036,10 @@ export const TEMPLATES = [
   // ==========================================
   {
     id: 'mckinsey-consultant',
-    name: 'McKinsey Strategy Consultant',
+    name: 'Management Strategy Consultant',
     category: 'finance',
     categoryLabel: 'Finance & Consulting',
-    badge: 'MBB Standard',
+    badge: 'Strategy Standard',
     description: 'Structured top-down pyramid hierarchy highlighting problem solving, impact metrics, and client ROI.',
     layout: 'single-column',
     headerStyle: 'minimal',
@@ -1052,11 +1052,11 @@ export const TEMPLATES = [
   },
   {
     id: 'goldman-analyst',
-    name: 'Goldman Sachs Analyst',
+    name: 'Investment Banking Analyst',
     category: 'finance',
     categoryLabel: 'Finance & Consulting',
     badge: 'Investment Banking',
-    description: 'The strict Wall Street M&A template. Emphasizes deal sizes, valuation models, and quantitative rigor.',
+    description: 'The strict M&A and capital markets template. Emphasizes deal sizes, valuation models, and quantitative rigor.',
     layout: 'single-column',
     headerStyle: 'centered-formal',
     dividerStyle: 'double-rule',
@@ -1068,11 +1068,11 @@ export const TEMPLATES = [
   },
   {
     id: 'bain-advisory',
-    name: 'Bain Advisory',
+    name: 'Executive Advisory Lead',
     category: 'finance',
     categoryLabel: 'Finance & Consulting',
     badge: 'Management Consulting',
-    description: 'Bain-inspired red accent line with structured case engagement formats and clear leadership points.',
+    description: 'Crimson accent line with structured case engagement formats and clear leadership points.',
     layout: 'single-column',
     headerStyle: 'accent-bar',
     dividerStyle: 'solid-accent',
@@ -1307,7 +1307,7 @@ export const TEMPLATES = [
       const names = [
         'Zurich Swiss Executive', 'Apex Split-Band Director', 'Notion Card VP', 'Ribbon Crest Leader', 'Manhattan Banner Pro',
         'Geneva Editorial Suite', 'Horizon Split Strategy', 'Linear Card Principal', 'Crimson Ribbon Chief', 'Sterling Banner Lead',
-        'Oxford Grid Managing', 'Cobalt Split Operations', 'Slate Card Generalist', 'Emerald Ribbon Partner', 'Indigo Banner VP',
+        'Chancellor Grid Managing', 'Cobalt Split Operations', 'Slate Card Generalist', 'Emerald Ribbon Partner', 'Indigo Banner VP',
         'Nordic Swiss Director', 'Teal Split Governance', 'Amber Card Executive', 'Navy Ribbon Counsel', 'Charcoal Banner Suite'
       ];
       return {
@@ -1397,14 +1397,14 @@ export const TEMPLATES = [
       const layouts = ['swiss-editorial', 'ribbon-executive', 'classic-ivy', 'timeline-split', 'single-column'];
       const accents = ['#1e293b', '#1e3a8a', '#7c2d12', '#0f766e', '#4338ca'];
       const names = [
-        'Cambridge Swiss Fellow', 'Harvard Ribbon Scholar', 'Princeton Serif Classic', 'Yale Timeline Research', 'Columbia Editorial CV',
-        'Stanford Postdoc Grid', 'Oxford Ribbon Faculty', 'MIT Thesis Classic', 'Chicago Research Arc', 'Cornell Academic Pro'
+        'Fellowship Swiss Serif', 'Scholar Ribbon Classic', 'Academic Serif Arch', 'Faculty Timeline Pro', 'Editorial Thesis CV',
+        'Postdoc Research Grid', 'Dean’s Ribbon Faculty', 'STEM Thesis Classic', 'Research Horizon Arc', 'Honors Academic Pro'
       ];
       return {
         id: `ivy-modern-${i + 1}`,
         name: names[i],
         category: 'ivy',
-        categoryLabel: 'Ivy League & Academic',
+        categoryLabel: 'Academic & Classical',
         badge: 'Academic 2026',
         layout: layouts[i % layouts.length],
         accentColor: accents[i % accents.length],
@@ -1437,8 +1437,8 @@ export const TEMPLATES = [
       const layouts = ['swiss-editorial', 'ribbon-executive', 'split-band-header', 'two-column-slate', 'classic-ivy'];
       const accents = ['#1e3a8a', '#334155', '#0f766e', '#92400e', '#1e293b'];
       const names = [
-        'McKinsey Swiss Grid', 'Goldman Ribbon Analyst', 'Deloitte Split-Band', 'Wall Street Slate Col', 'KPMG Classic Serif',
-        'BCG Strategy Swiss', 'JPMorgan Ribbon VP', 'Bain Split Advisory', 'EY Consulting Slate', 'CA & Audit Classic'
+        'Strategy Swiss Grid', 'IB Ribbon Analyst', 'Advisory Split-Band', 'Capital Slate Col', 'Audit Classic Serif',
+        'Growth Strategy Swiss', 'M&A Ribbon VP', 'Deal Split Advisory', 'Tax Consulting Slate', 'CA & Audit Classic'
       ];
       return {
         id: `finance-modern-${i + 1}`,
@@ -1457,8 +1457,8 @@ export const TEMPLATES = [
       const layouts = ['card-stack-modern', 'split-band-header', 'swiss-editorial', 'bento-tech', 'ribbon-executive'];
       const accents = ['#e11d48', '#7c3aed', '#0ea5e9', '#d97706', '#059669'];
       const names = [
-        'Figma Card Studio', 'Dribbble Split-Band', 'Bauhaus Swiss Minimal', 'Product Bento Craft', 'Atelier Ribbon Rose',
-        'Behance Card Minimal', 'Coral Split Brand', 'Monochrome Swiss Art', 'UX Bento Showcase', 'Studio Ribbon Mint'
+        'UI Card Studio', 'Design Split-Band', 'Bauhaus Swiss Minimal', 'Product Bento Craft', 'Atelier Ribbon Rose',
+        'Portfolio Card Minimal', 'Coral Split Brand', 'Monochrome Swiss Art', 'UX Bento Showcase', 'Studio Ribbon Mint'
       ];
       return {
         id: `creative-modern-${i + 1}`,
