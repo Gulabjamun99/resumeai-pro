@@ -188,7 +188,8 @@ JSON SCHEMA SPECIFICATION (Return strictly valid JSON):
     "github": "https://github.com/profile",
     "portfolio": "https://portfolio.me"
   },
-  "skills": ["Skill 1", "Skill 2", "Tool 3"],
+  "skills": ["Domain / Core Skill 1", "Core Competency 2"],
+  "itSkills": ["Software / IT / AI Tool 1 (only if present in CV)"],
   "experiences": [
     {
       "id": "exp-1",
@@ -290,7 +291,8 @@ CRITICAL EXTRACTION RULES:
    - Keep each job's exact company name, role, period, location, and bullets strictly bound to that single entry — never mix dates or bullets from one company into another.
    - Place Professional Summary / Executive Profile / Objective strictly in header.summary (never inside experience or customSections).
    - Keep job title in role and organization in company (never duplicate role into company; use "Freelance / Independent" if self-employed).
-   - Place separate domain or tool headings (e.g. IT Skills, Technical Skills, Skills/Position Hired For, Achievements, Awards, Publications, Clinical Rotations, Medical Licenses, Bar/ICAI Registrations, Subjects Taught, Research Papers, Campaigns, Hackathons) in customSections under their exact original heading — never force-merge separate IT Skills and Core Skills if the CV lists them separately.
+   - BIFURCATE SKILLS UNIVERSALLY BY DOMAIN: Put profession/functional skills in "skills" (e.g. HR: Talent Acquisition, HRBP; Marketing: SEO, Brand Strategy; Finance: Statutory Audit, GST; Doctor: Clinical Diagnosis) and put software, IT, AI & digital tools in "itSkills" (e.g. PowerBI, Excel, ChatGPT, Tally, SAP, Google Ads, Python, Docker, EMR) — ONLY extract tools actually present in the CV (leave [] if none).
+   - Place domain-specific extra sections (e.g. Positions Hired For, Clients Hired For, Industries Covered, Subjects Taught, Medical Licenses, Bar/ICAI Registrations, Achievements, Awards, Publications, Clinical Rotations, Campaigns, Hackathons) in customSections under their exact original heading.
 4. PRESTIGIOUS CORPORATE ENGLISH:
    - Ensure clear professional grammar and formatting throughout.`;
 

@@ -41,6 +41,16 @@ export function normalizeCvSchema(rawCv) {
     cv.skills = [];
   }
 
+  // 3b. IT / Technical Tools Normalization (bifurcated from Core/Domain Skills)
+  const rawIt = cv.itSkills || cv.technicalSkills || cv.tools || [];
+  if (Array.isArray(rawIt)) {
+    cv.itSkills = rawIt.filter(s => typeof s === 'string' && s.trim().length > 0);
+  } else if (typeof rawIt === 'string') {
+    cv.itSkills = rawIt.split(/[,|•;·\t\n]+/).map(s => s.trim()).filter(Boolean);
+  } else {
+    cv.itSkills = [];
+  }
+
   // 4. Experiences Normalization
   const rawExp = cv.experiences || cv.experience || cv.workExperience || cv.employment || cv.workHistory || [];
   cv.experiences = (Array.isArray(rawExp) ? rawExp : [rawExp]).filter(Boolean).map((exp, idx) => {
@@ -118,8 +128,33 @@ export function normalizeCvSchema(rawCv) {
     return { name: l.name || l.language || "", level: l.level || l.proficiency || "Proficient" };
   });
 
-  // 9. Custom Sections (preserve domain-specific & separate IT/Technical Skills headings as written)
-  cv.customSections = (Array.isArray(cv.customSections) ? cv.customSections : []).filter(Boolean);
+  // 9. Custom Sections (move explicit IT/Technical Skills section headings into cv.itSkills; preserve all other domain sections as written)
+  const IT_SECTION_RE = /^(?:it\s+skills?|technical\s+skills?|software\s+skills?|digital\s+tools|tools(?:\s*(?:&|and)\s*technologies)?)$/i;
+  const rawCustom = (Array.isArray(cv.customSections) ? cv.customSections : []).filter(Boolean);
+  const keptCustom = [];
+  const seenIt = new Set(cv.itSkills.map(s => s.toLowerCase()));
+
+  for (const sec of rawCustom) {
+    const titleStr = String(sec.title || '').trim();
+    const itemsArr = Array.isArray(sec.items) ? sec.items : [];
+    if (IT_SECTION_RE.test(titleStr)) {
+      for (const item of itemsArr) {
+        String(item || '')
+          .split(/[,|•;·\n]+/)
+          .map(s => s.trim())
+          .filter(Boolean)
+          .forEach(token => {
+            if (!seenIt.has(token.toLowerCase())) {
+              seenIt.add(token.toLowerCase());
+              cv.itSkills.push(token);
+            }
+          });
+      }
+    } else {
+      keptCustom.push(sec);
+    }
+  }
+  cv.customSections = keptCustom;
 
   // 10. Layout & Style Profile
   const templateId = cv.styleProfile?.templateId || cv.templateId || (cv.layoutType === 'two-column-sidebar' ? 'two-column-pro' : 'modern-executive');

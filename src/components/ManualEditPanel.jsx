@@ -46,6 +46,9 @@ export default function ManualEditPanel({ resume, onCommitResume, onLiveDraftCha
       .filter(Boolean)
       .join(', ')
   );
+  const [rawItSkillsInput, setRawItSkillsInput] = useState(() =>
+    (Array.isArray(resume?.itSkills) ? resume.itSkills : []).filter(Boolean).join(', ')
+  );
   const [isDirty, setIsDirty] = useState(false);
   const [savedToast, setSavedToast] = useState(false);
   const [openSections, setOpenSections] = useState({
@@ -66,6 +69,9 @@ export default function ManualEditPanel({ resume, onCommitResume, onLiveDraftCha
         .map((s) => (typeof s === 'string' ? s : s?.items ? s.items.join(', ') : s?.name || ''))
         .filter(Boolean)
         .join(', ')
+    );
+    setRawItSkillsInput(
+      (Array.isArray(resume?.itSkills) ? resume.itSkills : []).filter(Boolean).join(', ')
     );
     setIsDirty(false);
   }, [resume]);
@@ -703,7 +709,7 @@ export default function ManualEditPanel({ resume, onCommitResume, onLiveDraftCha
           onToggle={() => toggleSection('skills')}
         >
           <div>
-            <label className={labelCls}>Skills (comma separated)</label>
+            <label className={labelCls}>Core / Domain Skills (comma separated)</label>
             <textarea
               rows={3}
               value={rawSkillsInput}
@@ -718,7 +724,26 @@ export default function ManualEditPanel({ resume, onCommitResume, onLiveDraftCha
               }}
               onBlur={commitIfDirty}
               className={`${inputCls} resize-y`}
-              placeholder="React, Node.js, Python, SQL, Tailwind CSS"
+              placeholder="Talent Acquisition, HRBP, Stakeholder Management, SEO"
+            />
+          </div>
+          <div>
+            <label className={labelCls}>IT &amp; Technical Tools (comma separated)</label>
+            <textarea
+              rows={2}
+              value={rawItSkillsInput}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setRawItSkillsInput(raw);
+                const parsed = raw
+                  .split(',')
+                  .map((s) => s.trim())
+                  .filter(Boolean);
+                updateDraft((prev) => ({ ...prev, itSkills: parsed }));
+              }}
+              onBlur={commitIfDirty}
+              className={`${inputCls} resize-y`}
+              placeholder="PowerBI, Excel, ChatGPT, Tally, SAP, Python, Docker"
             />
           </div>
         </SectionAccordion>
