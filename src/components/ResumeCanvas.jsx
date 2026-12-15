@@ -165,7 +165,7 @@ export default function ResumeCanvas({
             font-size: calc(11.5px * ${customFontScale}) !important;
             line-height: ${customLineHeight} !important;
           }
-          #${id} span, #${id} a {
+          #${id} a {
             font-size: calc(11px * ${customFontScale}) !important;
             line-height: ${customLineHeight} !important;
           }
@@ -174,18 +174,12 @@ export default function ResumeCanvas({
           }
           #${id} h2, #${id} h3 {
             font-size: calc(11.5px * ${customFontScale}) !important;
-            margin-bottom: ${Math.max(3, Math.round(6 * customFontScale))}px !important;
-            padding-bottom: ${Math.max(1, Math.round(3 * customFontScale))}px !important;
           }
           #${id} section {
-            margin-bottom: ${autoFitTokens?.sectionSpacingPx ?? Math.max(4, Math.round(12 * customFontScale))}px !important;
+            margin-bottom: ${autoFitTokens?.sectionSpacingPx ?? Math.max(5, Math.round(12 * customFontScale))}px !important;
           }
           #${id} main, #${id} aside {
-            padding: ${Math.max(14, Math.round(24 * customFontScale))}px !important;
-            gap: ${Math.max(6, Math.round(12 * customFontScale))}px !important;
-          }
-          #${id} > div.p-6, #${id} > div.p-7, #${id} > div.p-8 {
-            padding: ${Math.max(14, Math.round(24 * customFontScale))}px !important;
+            gap: ${Math.max(7, Math.round(12 * customFontScale))}px !important;
           }
         ` : ''}
         ${activeMainBg ? `
@@ -991,7 +985,7 @@ export default function ResumeCanvas({
     );
 
     const renderMainBody = () => (
-      <main className={`flex-1 ${isBentoCols ? 'p-5 sm:p-6 bg-slate-50/70' : 'p-6 sm:p-7 bg-white'} flex flex-col gap-3.5 text-left`}>
+      <main className={`flex-1 ${isBentoCols ? 'px-4 py-5 sm:px-5 bg-slate-50/70' : 'px-5 py-5 sm:px-6 bg-white'} flex flex-col gap-3.5 text-left`}>
         {!hasTopFullHeader && (
           <header className="border-b border-slate-200 pb-2.5">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 uppercase leading-none">
@@ -1160,7 +1154,7 @@ export default function ResumeCanvas({
           )}
 
           <div className={`flex ${isRightSidebar ? 'flex-row-reverse' : 'flex-row'} flex-1`}>
-            <aside data-dark-col={isDarkSidebar ? "true" : "false"} className="w-[32%] min-w-[230px] p-5 flex flex-col gap-3.5 shrink-0 border-r border-slate-200" style={sidebarBgStyle}>
+            <aside data-dark-col={isDarkSidebar ? "true" : "false"} className="w-[31%] min-w-[220px] px-4 py-5 flex flex-col gap-3.5 shrink-0 border-r border-slate-200" style={sidebarBgStyle}>
               {renderSidebarContent()}
             </aside>
             {renderMainBody()}
@@ -1178,7 +1172,7 @@ export default function ResumeCanvas({
         {renderCustomThemeCss()}
         <aside
           data-dark-col={isDarkSidebar ? "true" : "false"}
-          className={`w-[32%] min-w-[230px] p-5 sm:p-6 flex flex-col gap-4 shrink-0 ${
+          className={`w-[31%] min-w-[220px] px-4 py-5 sm:px-5 flex flex-col gap-4 shrink-0 ${
             isRightSidebar ? 'border-l border-slate-200' : isDarkSidebar ? '' : 'border-r border-slate-200'
           }`}
           style={sidebarBgStyle}

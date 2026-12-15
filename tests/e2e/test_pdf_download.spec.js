@@ -22,21 +22,21 @@ test('Debug PDF Download and Capture Console Errors', async ({ page }) => {
   // Wait for canvas to be visible
   await expect(page.locator('#resume-document')).toBeVisible();
 
-  // Listen for download event
-  const downloadPromise = page.waitForEvent('download', { timeout: 15000 }).catch(err => {
-    console.log('Download event timeout/error:', err.message);
-    return null;
-  });
-
   // Click Download PDF to open Exact Download Preview Modal
   await page.click('button:has-text("Download PDF")');
   await expect(page.locator('text=Exact Download Preview (A4)')).toBeVisible({ timeout: 10000 });
   await expect(page.locator('img[alt="Resume Page 1"]')).toBeVisible({ timeout: 15000 });
 
-  // Test Font Size (-) control, wait for preview regeneration to finish, then Confirm & Download PDF
+  // Test Font Size (-) control, wait for 180ms debounce + preview regeneration to finish, then Confirm & Download PDF
   await page.locator('button[title="Decrease font size (1%)"]').click();
+  await page.waitForTimeout(350);
   const confirmBtn = page.locator('button:has-text("Confirm & Download PDF")');
   await expect(confirmBtn).toBeEnabled({ timeout: 15000 });
+
+  const downloadPromise = page.waitForEvent('download', { timeout: 25000 }).catch(err => {
+    console.log('Download event timeout/error:', err.message);
+    return null;
+  });
   await confirmBtn.click();
 
   const download = await downloadPromise;
