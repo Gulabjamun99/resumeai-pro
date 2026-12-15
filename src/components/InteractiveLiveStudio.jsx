@@ -343,6 +343,7 @@ export default function InteractiveLiveStudio({
   const [selectedSidebarBg, setSelectedSidebarBg] = useState(resume?.styleProfile?.sidebarBg || '');
   const [selectedMainBg, setSelectedMainBg] = useState(resume?.styleProfile?.mainBg || '');
   const [selectedCardBg, setSelectedCardBg] = useState(resume?.styleProfile?.cardBg || '');
+  const [activeColorTarget, setActiveColorTarget] = useState('sidebar'); // 'sidebar' | 'main' | 'card'
   const [selectedProjectBoxStyle, setSelectedProjectBoxStyle] = useState(() => {
     const raw = resume?.styleProfile?.projectBoxStyle;
     if (typeof raw === 'string') return raw;
@@ -1424,7 +1425,11 @@ export default function InteractiveLiveStudio({
                       const col = selectedSidebarBg || selectedMainBg || '#f8fafc';
                       handleUpdateStyle(selectedTemplate, selectedAccent, selectedFont, selectedTextColor, col, selectedNameColor, col, col);
                     }}
-                    className="text-[10px] font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2 py-1 rounded-lg transition cursor-pointer"
+                    className={`text-[10px] font-bold px-2 py-1 rounded-lg border transition cursor-pointer ${
+                      selectedSidebarBg && selectedSidebarBg === selectedMainBg
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
+                        : 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200'
+                    }`}
                     title="Apply the same color to both columns and card boxes"
                   >
                     Same Color Both
@@ -1440,46 +1445,78 @@ export default function InteractiveLiveStudio({
                 </div>
               </div>
 
-              {/* Quick Custom Pickers for Col 1, Col 2, and Project Cards */}
+              {/* Target Selector + Custom Pickers for Sidebar, Main Page, and Card Boxes */}
               <div className="grid grid-cols-3 gap-1.5">
-                <label className="flex items-center justify-center gap-1.5 text-[10px] font-semibold text-slate-700 cursor-pointer bg-white border border-slate-200 px-2 py-1.5 rounded-lg hover:border-blue-400">
-                  <input
-                    type="color"
-                    value={selectedSidebarBg || '#f8fafc'}
-                    onChange={(e) => handleUpdateStyle(selectedTemplate, selectedAccent, selectedFont, selectedTextColor, e.target.value)}
-                    className="w-3.5 h-3.5 rounded cursor-pointer border-0 p-0 bg-transparent"
-                  />
-                  <span>Sidebar</span>
-                </label>
-                <label className="flex items-center justify-center gap-1.5 text-[10px] font-semibold text-slate-700 cursor-pointer bg-white border border-slate-200 px-2 py-1.5 rounded-lg hover:border-blue-400">
-                  <input
-                    type="color"
-                    value={selectedMainBg || '#ffffff'}
-                    onChange={(e) => handleUpdateStyle(selectedTemplate, selectedAccent, selectedFont, selectedTextColor, selectedSidebarBg, selectedNameColor, e.target.value)}
-                    className="w-3.5 h-3.5 rounded cursor-pointer border-0 p-0 bg-transparent"
-                  />
-                  <span>Main Page</span>
-                </label>
-                <label className="flex items-center justify-center gap-1.5 text-[10px] font-semibold text-slate-700 cursor-pointer bg-white border border-slate-200 px-2 py-1.5 rounded-lg hover:border-blue-400">
-                  <input
-                    type="color"
-                    value={selectedCardBg || '#f8fafc'}
-                    onChange={(e) => handleUpdateStyle(selectedTemplate, selectedAccent, selectedFont, selectedTextColor, selectedSidebarBg, selectedNameColor, selectedMainBg, e.target.value)}
-                    className="w-3.5 h-3.5 rounded cursor-pointer border-0 p-0 bg-transparent"
-                  />
-                  <span>Card Boxes</span>
-                </label>
+                {[
+                  { id: 'sidebar', label: 'Sidebar', val: selectedSidebarBg, fallback: '#f8fafc', onPick: (v) => handleUpdateStyle(selectedTemplate, selectedAccent, selectedFont, selectedTextColor, v) },
+                  { id: 'main', label: 'Main Page', val: selectedMainBg, fallback: '#ffffff', onPick: (v) => handleUpdateStyle(selectedTemplate, selectedAccent, selectedFont, selectedTextColor, selectedSidebarBg, selectedNameColor, v) },
+                  { id: 'card', label: 'Card Boxes', val: selectedCardBg, fallback: '#f8fafc', onPick: (v) => handleUpdateStyle(selectedTemplate, selectedAccent, selectedFont, selectedTextColor, selectedSidebarBg, selectedNameColor, selectedMainBg, v) }
+                ].map((tgt) => {
+                  const isTargetActive = activeColorTarget === tgt.id;
+                  return (
+                    <div
+                      key={tgt.id}
+                      onClick={() => setActiveColorTarget(tgt.id)}
+                      className={`flex items-center justify-center gap-1.5 text-[10px] font-bold cursor-pointer px-2 py-1.5 rounded-lg border transition ${
+                        isTargetActive
+                          ? 'bg-blue-50 border-blue-600 text-blue-900 ring-2 ring-blue-500/30'
+                          : 'bg-white border-slate-200 text-slate-700 hover:border-blue-400'
+                      }`}
+                    >
+                      <input
+                        type="color"
+                        value={tgt.val || tgt.fallback}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveColorTarget(tgt.id);
+                        }}
+                        onChange={(e) => {
+                          setActiveColorTarget(tgt.id);
+                          tgt.onPick(e.target.value);
+                        }}
+                        title={`Pick custom color for ${tgt.label}`}
+                        className="w-3.5 h-3.5 rounded cursor-pointer border-0 p-0 bg-transparent shrink-0"
+                      />
+                      <span>{tgt.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center justify-between text-[10px] text-slate-500">
+                <span>
+                  Editing:{' '}
+                  <strong className="text-blue-700">
+                    {activeColorTarget === 'sidebar' ? 'Sidebar' : activeColorTarget === 'main' ? 'Main Page' : 'Card Boxes'}
+                  </strong>
+                </span>
+                <span>Click a swatch below to apply</span>
               </div>
 
               <div className="flex flex-wrap gap-1.5">
-                {COLUMN_BG_PALETTE.map(c => (
+                {COLUMN_BG_PALETTE.map(c => {
+                  const activeTargetVal = activeColorTarget === 'sidebar'
+                    ? selectedSidebarBg
+                    : activeColorTarget === 'main'
+                    ? selectedMainBg
+                    : selectedCardBg;
+                  const applyToActiveTarget = () => {
+                    if (activeColorTarget === 'sidebar') {
+                      handleUpdateStyle(selectedTemplate, selectedAccent, selectedFont, selectedTextColor, c.value);
+                    } else if (activeColorTarget === 'main') {
+                      handleUpdateStyle(selectedTemplate, selectedAccent, selectedFont, selectedTextColor, selectedSidebarBg, selectedNameColor, c.value);
+                    } else {
+                      handleUpdateStyle(selectedTemplate, selectedAccent, selectedFont, selectedTextColor, selectedSidebarBg, selectedNameColor, selectedMainBg, c.value);
+                    }
+                  };
+                  return (
                   <button
                     key={c.name}
                     type="button"
-                    onClick={() => handleUpdateStyle(selectedTemplate, selectedAccent, selectedFont, selectedTextColor, c.value)}
-                    title={`Sidebar: ${c.name}`}
+                    onClick={applyToActiveTarget}
+                    title={`${activeColorTarget === 'sidebar' ? 'Sidebar' : activeColorTarget === 'main' ? 'Main Page' : 'Card Boxes'}: ${c.name}`}
                     className={`h-7 px-2 rounded-lg border text-[10.5px] font-semibold flex items-center gap-1.5 transition cursor-pointer ${
-                      selectedSidebarBg === c.value
+                      activeTargetVal === c.value
                         ? 'ring-2 ring-blue-600 border-blue-600 bg-white text-slate-900'
                         : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                     }`}
@@ -1490,7 +1527,8 @@ export default function InteractiveLiveStudio({
                     />
                     <span>{c.value ? c.name.split(' ')[0] : 'Auto'}</span>
                   </button>
-                ))}
+                  );
+                })}
               </div>
 
               <div>
