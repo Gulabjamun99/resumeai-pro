@@ -31,15 +31,13 @@ test('Debug PDF Download and Capture Console Errors', async ({ page }) => {
   // Click Download PDF to open Exact Download Preview Modal
   await page.click('button:has-text("Download PDF")');
   await expect(page.locator('text=Exact Download Preview (A4)')).toBeVisible({ timeout: 10000 });
-  await expect(page.locator('text=Before You Download Checklist:')).toBeVisible();
   await expect(page.locator('img[alt="Resume Page 1"]')).toBeVisible({ timeout: 15000 });
 
-  // Test Font Size (-) & Compact Margins controls, then Confirm & Download PDF directly
+  // Test Font Size (-) control, wait for preview regeneration to finish, then Confirm & Download PDF
   await page.locator('button[title="Decrease font size (1%)"]').click();
-  await page.locator('button:has-text("Compact")').last().click();
-  await page.waitForTimeout(400);
-  await expect(page.locator('button:has-text("Confirm & Download PDF")')).toBeVisible({ timeout: 5000 });
-  await page.click('button:has-text("Confirm & Download PDF")');
+  const confirmBtn = page.locator('button:has-text("Confirm & Download PDF")');
+  await expect(confirmBtn).toBeEnabled({ timeout: 15000 });
+  await confirmBtn.click();
 
   const download = await downloadPromise;
   expect(download).not.toBeNull();

@@ -60,10 +60,8 @@ test.describe('Auto-Fit 1/2-Page Engine, Multicolor/Fonts & Vector PDF', () => {
     await expect(page.locator('text=Exact Download Preview (A4)')).toBeVisible({ timeout: 10000 });
     await expect(page.locator('img[alt="Resume Page 1"]')).toBeVisible({ timeout: 15000 });
 
-    // Adjust font size smaller (-) and Compact margins in Download Preview Modal
-    await expect(page.locator('text=Before You Download Checklist:')).toBeVisible();
+    // Adjust font size smaller (-) in Download Preview Modal
     await page.locator('button[title="Decrease font size (1%)"]').click();
-    await page.locator('button:has-text("Compact")').last().click();
     await page.waitForTimeout(400);
 
     // Click Confirm & Download PDF and verify selectable ATS text + details

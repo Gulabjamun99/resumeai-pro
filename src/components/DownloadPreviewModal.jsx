@@ -1,21 +1,15 @@
 import React from 'react';
-import {
-  X, Download, FileDown, Minus, Plus, RotateCcw,
-  CheckCircle2, AlertTriangle, RefreshCw, Sparkles, Edit3
-} from 'lucide-react';
+import { X, Download, FileDown, Minus, Plus, RotateCcw, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
 
 export default function DownloadPreviewModal({
   isOpen,
   onClose,
-  onGoToManualEdit,
   previewPages = [],
   isGeneratingPreview = false,
   fontScale = 1.0,
   lineHeight = 1.35,
-  sectionSpacingPx = 14,
   pageMode = 2,
   onAdjustScale,
-  onChangePageMode,
   onResetScale,
   onConfirmPdfDownload,
   onConfirmDocxDownload,
@@ -28,29 +22,16 @@ export default function DownloadPreviewModal({
   const fitsTarget = totalPages <= pageMode;
   const scalePercent = Math.round(fontScale * 100);
 
-  const densityLabel = sectionSpacingPx <= 10 ? 'Compact' : sectionSpacingPx >= 18 ? 'Spacious' : 'Normal';
-
-  const handleDensityPreset = (preset) => {
-    if (!onAdjustScale) return;
-    if (preset === 'compact') {
-      onAdjustScale(Math.max(0.82, Math.min(fontScale, 0.94)), 1.22, 9, 5);
-    } else if (preset === 'spacious') {
-      onAdjustScale(Math.min(1.08, Math.max(fontScale, 1.02)), 1.44, 19, 10);
-    } else {
-      onAdjustScale(1.0, 1.35, 14, 8);
-    }
-  };
-
   return (
-    <div className="no-print fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[95vh] flex flex-col overflow-hidden border border-slate-200">
-        {/* Modal Header */}
-        <div className="px-4 sm:px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2.5">
+    <div className="no-print fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden border border-slate-200">
+        {/* Modal Header + Live Font/Spacing Controls */}
+        <div className="px-4 sm:px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
             <div>
               <h3 className="text-sm font-bold text-slate-900">Exact Download Preview (A4)</h3>
               <p className="text-[11px] text-slate-500">
-                Inspect &amp; resize everything cleanly BEFORE paying — 100% same output in PDF &amp; Word
+                Inspect your exact page layout before downloading — fine-tune font size or spacing to fit cleanly
               </p>
             </div>
             <span
@@ -63,7 +44,7 @@ export default function DownloadPreviewModal({
               {fitsTarget ? <CheckCircle2 className="w-3.5 h-3.5" /> : <AlertTriangle className="w-3.5 h-3.5" />}
               <span>
                 {totalPages} {totalPages === 1 ? 'Page' : 'Pages'}
-                {!fitsTarget ? ` (Target: ${pageMode}P — tap '-' or Compact)` : ' (Fits Cleanly)'}
+                {!fitsTarget ? ` (Target: ${pageMode} Page — use '-' to fit)` : ' (Fits Cleanly)'}
               </span>
             </span>
           </div>
@@ -78,118 +59,56 @@ export default function DownloadPreviewModal({
           </button>
         </div>
 
-        {/* Before You Pay — Interactive Guide Strip */}
-        <div className="px-4 sm:px-6 py-2 bg-blue-50/80 border-b border-blue-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-blue-950">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-            <span>
-              <strong>Before You Download Checklist:</strong> Use <strong>Font Size (-/+)</strong>,{' '}
-              <strong>Line Gap</strong> &amp; <strong>Margins</strong> below to fit 1–2 pages cleanly. Want to change wording?{' '}
-              <strong>Manual text editing uses 0 AI calls!</strong>
-            </span>
-          </div>
-          {onGoToManualEdit && (
-            <button
-              type="button"
-              onClick={onGoToManualEdit}
-              className="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-100 border border-blue-200 text-blue-800 font-bold flex items-center gap-1 cursor-pointer shrink-0"
-            >
-              <Edit3 className="w-3 h-3" />
-              <span>Edit Text (Free)</span>
-            </button>
-          )}
-        </div>
-
-        {/* Interactive Font Size, Line Gap, Margin Density & Page Target Toolbar */}
-        <div className="px-4 sm:px-6 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2">
+        {/* Interactive Font Size & Line Spacing Adjustment Toolbar */}
+        <div className="px-4 sm:px-6 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {/* Font Size - / + */}
-            <div className="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-xl border border-slate-200">
-              <span className="text-[11px] font-bold text-slate-700 mr-1">Font:</span>
+            <div className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200">
+              <span className="text-[11px] font-bold text-slate-700 mr-1">Font Size:</span>
               <button
                 type="button"
                 onClick={() => onAdjustScale(Math.max(0.74, +(fontScale - 0.01).toFixed(2)), lineHeight)}
                 disabled={isGeneratingPreview || fontScale <= 0.74}
-                className="w-6 h-6 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
+                className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
                 title="Decrease font size (1%)"
               >
-                <Minus className="w-3 h-3" />
+                <Minus className="w-3.5 h-3.5" />
               </button>
-              <span className="text-xs font-mono font-bold text-blue-700 w-10 text-center">{scalePercent}%</span>
+              <span className="text-xs font-mono font-bold text-blue-700 w-11 text-center">{scalePercent}%</span>
               <button
                 type="button"
                 onClick={() => onAdjustScale(Math.min(1.16, +(fontScale + 0.01).toFixed(2)), lineHeight)}
                 disabled={isGeneratingPreview || fontScale >= 1.16}
-                className="w-6 h-6 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
+                className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
                 title="Increase font size (1%)"
               >
-                <Plus className="w-3 h-3" />
+                <Plus className="w-3.5 h-3.5" />
               </button>
             </div>
 
             {/* Line Spacing - / + */}
-            <div className="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-xl border border-slate-200">
+            <div className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200">
               <span className="text-[11px] font-bold text-slate-700 mr-1">Line Gap:</span>
               <button
                 type="button"
                 onClick={() => onAdjustScale(fontScale, Math.max(1.08, +(lineHeight - 0.02).toFixed(2)))}
                 disabled={isGeneratingPreview || lineHeight <= 1.08}
-                className="w-6 h-6 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
+                className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
                 title="Decrease line spacing"
               >
-                <Minus className="w-3 h-3" />
+                <Minus className="w-3.5 h-3.5" />
               </button>
-              <span className="text-xs font-mono font-bold text-slate-800 w-9 text-center">{lineHeight.toFixed(2)}</span>
+              <span className="text-xs font-mono font-bold text-slate-800 w-10 text-center">{lineHeight.toFixed(2)}</span>
               <button
                 type="button"
                 onClick={() => onAdjustScale(fontScale, Math.min(1.50, +(lineHeight + 0.02).toFixed(2)))}
                 disabled={isGeneratingPreview || lineHeight >= 1.50}
-                className="w-6 h-6 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
+                className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
                 title="Increase line spacing"
               >
-                <Plus className="w-3 h-3" />
+                <Plus className="w-3.5 h-3.5" />
               </button>
             </div>
-
-            {/* Margins / Density Presets */}
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
-              <span className="text-[11px] font-bold text-slate-700 px-1.5">Margins:</span>
-              {['Compact', 'Normal', 'Spacious'].map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => handleDensityPreset(mode.toLowerCase())}
-                  disabled={isGeneratingPreview}
-                  className={`px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
-                    densityLabel === mode
-                      ? 'bg-slate-900 text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white'
-                  }`}
-                >
-                  {mode}
-                </button>
-              ))}
-            </div>
-
-            {/* 1P / 2P Target Toggle */}
-            {onChangePageMode && (
-              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
-                {[1, 2].map((pm) => (
-                  <button
-                    key={pm}
-                    type="button"
-                    onClick={() => onChangePageMode(pm)}
-                    className={`px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
-                      pageMode === pm
-                        ? 'bg-blue-600 text-white'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-white'
-                    }`}
-                  >
-                    {pm}P Target
-                  </button>
-                ))}
-              </div>
-            )}
 
             <button
               type="button"
@@ -197,7 +116,7 @@ export default function DownloadPreviewModal({
               disabled={isGeneratingPreview}
               className="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition cursor-pointer"
             >
-              <RotateCcw className="w-3 h-3" />
+              <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset</span>
             </button>
           </div>
@@ -211,15 +130,15 @@ export default function DownloadPreviewModal({
         </div>
 
         {/* Scrollable Exact A4 Pages Area */}
-        <div className="flex-1 overflow-y-auto bg-slate-200/80 p-4 sm:p-6 flex flex-col items-center gap-5">
+        <div className="flex-1 overflow-y-auto bg-slate-200/80 p-5 sm:p-8 flex flex-col items-center gap-6">
           {isGeneratingPreview && previewPages.length === 0 ? (
-            <div className="py-16 flex flex-col items-center gap-3 text-slate-600">
+            <div className="py-20 flex flex-col items-center gap-3 text-slate-600">
               <RefreshCw className="w-7 h-7 animate-spin text-blue-600" />
               <span className="text-xs font-semibold">Generating exact A4 download preview...</span>
             </div>
           ) : (
             previewPages.map((dataUrl, idx) => (
-              <div key={idx} className="flex flex-col items-center gap-1.5 w-full max-w-[660px]">
+              <div key={idx} className="flex flex-col items-center gap-2 w-full max-w-[680px]">
                 <span className="text-[11px] font-mono font-bold text-slate-600 bg-white/90 px-3 py-0.5 rounded-full border border-slate-300 shadow-2xs">
                   Page {idx + 1} of {totalPages} (A4)
                 </span>
@@ -233,46 +152,44 @@ export default function DownloadPreviewModal({
           )}
         </div>
 
-        {/* Modal Footer: Direct Download Actions */}
-        <div className="px-4 sm:px-6 py-3 bg-white border-t border-slate-200">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* Modal Footer Action Buttons */}
+        <div className="px-4 sm:px-6 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+          >
+            Back to Editor
+          </button>
+
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={onClose}
-              className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+              onClick={onConfirmDocxDownload}
+              disabled={isExportingDocx || isGeneratingPreview}
+              className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center gap-1.5 shadow-2xs transition cursor-pointer disabled:opacity-50"
             >
-              Back to Editor
+              {isExportingDocx ? (
+                <div className="w-3.5 h-3.5 border-2 border-slate-600 border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <FileDown className="w-4 h-4 text-blue-600" />
+              )}
+              <span>Download Word (.docx)</span>
             </button>
 
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={onConfirmDocxDownload}
-                disabled={isExportingDocx || isGeneratingPreview}
-                className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center gap-1.5 shadow-2xs transition cursor-pointer disabled:opacity-50"
-              >
-                {isExportingDocx ? (
-                  <div className="w-3.5 h-3.5 border-2 border-slate-600 border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <FileDown className="w-4 h-4 text-blue-600" />
-                )}
-                <span>Download Word (.docx)</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={onConfirmPdfDownload}
-                disabled={isExportingPdf || isGeneratingPreview}
-                className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white flex items-center gap-1.5 shadow-md transition cursor-pointer disabled:opacity-50"
-              >
-                {isExportingPdf ? (
-                  <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <Download className="w-4 h-4" />
-                )}
-                <span>Confirm &amp; Download PDF</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onConfirmPdfDownload}
+              disabled={isExportingPdf || isGeneratingPreview}
+              className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white flex items-center gap-1.5 shadow-md transition cursor-pointer disabled:opacity-50"
+            >
+              {isExportingPdf ? (
+                <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <Download className="w-4 h-4" />
+              )}
+              <span>Confirm & Download PDF</span>
+            </button>
           </div>
         </div>
       </div>
