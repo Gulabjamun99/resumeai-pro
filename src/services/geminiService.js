@@ -293,8 +293,9 @@ CRITICAL EXTRACTION RULES:
    - Keep job title in role and organization in company (never duplicate role into company; use "Freelance / Independent" if self-employed).
    - BIFURCATE SKILLS UNIVERSALLY BY DOMAIN: Put profession/functional skills in "skills" (e.g. HR: Talent Acquisition, HRBP; Marketing: SEO, Brand Strategy; Finance: Statutory Audit, GST; Doctor: Clinical Diagnosis) and put software, IT, AI & digital tools in "itSkills" (e.g. PowerBI, Excel, ChatGPT, Tally, SAP, Google Ads, Python, Docker, EMR) — ONLY extract tools actually present in the CV (leave [] if none).
    - Place domain-specific extra sections (e.g. Positions Hired For, Clients Hired For, Industries Covered, Subjects Taught, Medical Licenses, Bar/ICAI Registrations, Achievements, Awards, Publications, Clinical Rotations, Campaigns, Hackathons) in customSections under their exact original heading.
-4. PRESTIGIOUS CORPORATE ENGLISH:
-   - Ensure clear professional grammar and formatting throughout.`;
+4. PRESTIGIOUS CORPORATE ENGLISH & MAX 2-PAGE ZERO-DATA-LOSS FIT:
+   - Ensure crisp, grammatically flawless Corporate English throughout.
+   - Tighten verbose/repetitive filler into concise, ATS-optimized bullets so even dense multi-role CVs fit cleanly within a maximum of 2 A4 pages — WITHOUT dropping any company, role, date, metric, skill, tool, degree, certification, or custom section.`;
 
   const prompt = `Raw Document Text:\n"""\n${extractedText.slice(0, 30000)}\n"""\n\nParse into strictly valid JSON matching this schema:\n${COMMON_PARSING_SCHEMA_PROMPT}`;
 

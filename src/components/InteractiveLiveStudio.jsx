@@ -1921,16 +1921,13 @@ export default function InteractiveLiveStudio({
         isGeneratingPreview={isGeneratingPreview}
         fontScale={effectiveAutoFitTokens.fontScale}
         lineHeight={effectiveAutoFitTokens.lineHeight}
-        sectionSpacingPx={effectiveAutoFitTokens.sectionSpacingPx}
+        pagePaddingPx={effectiveAutoFitTokens.pagePaddingPx ?? 20}
         pageMode={pageMode}
-        onChangePageMode={setPageMode}
-        onAdjustScale={(newFontScale, newLineHeight, newSectionSpacingPx, newItemSpacingPx) =>
+        onAdjustScale={(newFontScale, newLineHeight, newPagePaddingPx) =>
           setManualScaleOverride({
             fontScale: newFontScale,
             lineHeight: newLineHeight,
-            ...(newSectionSpacingPx !== undefined
-              ? { sectionSpacingPx: newSectionSpacingPx, itemSpacingPx: newItemSpacingPx }
-              : {})
+            ...(newPagePaddingPx !== undefined ? { pagePaddingPx: newPagePaddingPx } : {})
           })
         }
         onResetScale={() => setManualScaleOverride(null)}

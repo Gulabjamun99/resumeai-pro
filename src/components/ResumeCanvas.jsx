@@ -151,21 +151,41 @@ export default function ResumeCanvas({
   // Dynamic scoped style override when user picks custom Text, Name, Column, Card Box colors OR scales font/spacing
   const customFontScale = autoFitTokens?.fontScale || 1.0;
   const customLineHeight = autoFitTokens?.lineHeight || 1.35;
+  const customSidePaddingPx = autoFitTokens?.pagePaddingPx;
   const hasCustomScale = Math.abs(customFontScale - 1.0) > 0.01 || Math.abs(customLineHeight - 1.35) > 0.02;
+  const hasSideMarginOverride = typeof customSidePaddingPx === 'number';
 
   const renderCustomThemeCss = () => {
-    if (!activeNameColor && !activeTextColor && !activeSidebarBg && !activeMainBg && !activeCardBg && !hasCustomScale) return null;
+    if (!activeNameColor && !activeTextColor && !activeSidebarBg && !activeMainBg && !activeCardBg && !hasCustomScale && !hasSideMarginOverride) return null;
     const colDark = isDarkHex(activeSidebarBg);
     const mainDark = isDarkHex(activeMainBg);
     const cardDark = isDarkHex(activeCardBg);
     return (
       <style>{`
+        #${id} p, #${id} li, #${id} span, #${id} a {
+          overflow-wrap: anywhere;
+          word-break: break-word;
+        }
+        #${id} div.rounded-lg, #${id} div.rounded-xl {
+          box-sizing: border-box;
+          overflow: hidden;
+        }
+        ${hasSideMarginOverride ? `
+          #${id} main, #${id} aside {
+            padding-left: ${customSidePaddingPx}px !important;
+            padding-right: ${customSidePaddingPx}px !important;
+          }
+          #${id}.p-6, #${id}.p-7, #${id}.p-8, #${id}.p-10 {
+            padding-left: ${customSidePaddingPx}px !important;
+            padding-right: ${customSidePaddingPx}px !important;
+          }
+        ` : ''}
         ${hasCustomScale ? `
           #${id} p, #${id} li {
             font-size: calc(11.5px * ${customFontScale}) !important;
             line-height: ${customLineHeight} !important;
           }
-          #${id} a {
+          #${id} span:not(.rounded):not(.rounded-md):not(.rounded-full), #${id} a {
             font-size: calc(11px * ${customFontScale}) !important;
             line-height: ${customLineHeight} !important;
           }

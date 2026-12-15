@@ -8,6 +8,7 @@ export default function DownloadPreviewModal({
   isGeneratingPreview = false,
   fontScale = 1.0,
   lineHeight = 1.35,
+  pagePaddingPx = 20,
   pageMode = 2,
   onAdjustScale,
   onResetScale,
@@ -67,7 +68,7 @@ export default function DownloadPreviewModal({
               <span className="text-[11px] font-bold text-slate-700 mr-1">Font Size:</span>
               <button
                 type="button"
-                onClick={() => onAdjustScale(Math.max(0.74, +(fontScale - 0.01).toFixed(2)), lineHeight)}
+                onClick={() => onAdjustScale(Math.max(0.74, +(fontScale - 0.01).toFixed(2)), lineHeight, pagePaddingPx)}
                 disabled={isGeneratingPreview || fontScale <= 0.74}
                 className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
                 title="Decrease font size (1%)"
@@ -77,7 +78,7 @@ export default function DownloadPreviewModal({
               <span className="text-xs font-mono font-bold text-blue-700 w-11 text-center">{scalePercent}%</span>
               <button
                 type="button"
-                onClick={() => onAdjustScale(Math.min(1.16, +(fontScale + 0.01).toFixed(2)), lineHeight)}
+                onClick={() => onAdjustScale(Math.min(1.16, +(fontScale + 0.01).toFixed(2)), lineHeight, pagePaddingPx)}
                 disabled={isGeneratingPreview || fontScale >= 1.16}
                 className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
                 title="Increase font size (1%)"
@@ -91,7 +92,7 @@ export default function DownloadPreviewModal({
               <span className="text-[11px] font-bold text-slate-700 mr-1">Line Gap:</span>
               <button
                 type="button"
-                onClick={() => onAdjustScale(fontScale, Math.max(1.08, +(lineHeight - 0.02).toFixed(2)))}
+                onClick={() => onAdjustScale(fontScale, Math.max(1.08, +(lineHeight - 0.02).toFixed(2)), pagePaddingPx)}
                 disabled={isGeneratingPreview || lineHeight <= 1.08}
                 className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
                 title="Decrease line spacing"
@@ -101,13 +102,37 @@ export default function DownloadPreviewModal({
               <span className="text-xs font-mono font-bold text-slate-800 w-10 text-center">{lineHeight.toFixed(2)}</span>
               <button
                 type="button"
-                onClick={() => onAdjustScale(fontScale, Math.min(1.50, +(lineHeight + 0.02).toFixed(2)))}
+                onClick={() => onAdjustScale(fontScale, Math.min(1.50, +(lineHeight + 0.02).toFixed(2)), pagePaddingPx)}
                 disabled={isGeneratingPreview || lineHeight >= 1.50}
                 className="w-7 h-7 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center transition cursor-pointer disabled:opacity-40"
                 title="Increase line spacing"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
+            </div>
+
+            {/* Left / Right Side Margin Control */}
+            <div className="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-xl border border-slate-200">
+              <span className="text-[11px] font-bold text-slate-700 mr-1">Side Margin:</span>
+              {[
+                { label: 'Tight', px: 12 },
+                { label: 'Normal', px: 20 },
+                { label: 'Wide', px: 28 }
+              ].map((m) => (
+                <button
+                  key={m.label}
+                  type="button"
+                  onClick={() => onAdjustScale(fontScale, lineHeight, m.px)}
+                  disabled={isGeneratingPreview}
+                  className={`px-2 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
+                    pagePaddingPx === m.px
+                      ? 'bg-slate-900 text-white shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-white'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
             </div>
 
             <button
