@@ -837,11 +837,17 @@ export default function ResumeCanvas({
     const isTimelineMain = templateConfig.layout === 'two-column-timeline';
     const hasTopFullHeader = isBannerTop || isHeaderSpan;
 
+    const sectionPlacements = cv.styleProfile?.sectionPlacements || {};
     const isSidebarCustomSection = (sec) => {
+      if (sec?.placement === 'sidebar') return true;
+      if (sec?.placement === 'main') return false;
       const title = String(sec?.title || '').trim();
       const items = Array.isArray(sec?.items) ? sec.items : [];
-      if (/position|client|hired|domain|industr|subject|licen[cs]e|registration|membership|court|portal|ats/i.test(title)) {
+      if (/personal|address|nationality|marital|dob|birth|passport|visa|notice|relocat|declaration|hobb|interest|strength|soft\s*skill|volunteer|extracurricular|position|client|hired|domain|industr|subject|licen[cs]e|registration|membership|affiliat|court|portal|ats/i.test(title)) {
         return true;
+      }
+      if (/achievement|award|project|publication|patent|research|workshop|case\s*stud|rotation|responsibilit|deliverable/i.test(title)) {
+        return false;
       }
       return items.length >= 2 && items.every(i => String(i || '').trim().length < 42);
     };
@@ -938,7 +944,7 @@ export default function ResumeCanvas({
           </section>
         )}
 
-        {skills.length > 0 && (
+        {skills.length > 0 && sectionPlacements.skills !== 'main' && (
           <section className={`break-inside-avoid ${getHighlightClass('skills')}`}>
             <h3
               className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
@@ -957,7 +963,7 @@ export default function ResumeCanvas({
           </section>
         )}
 
-        {itSkills.length > 0 && (
+        {itSkills.length > 0 && sectionPlacements.itSkills !== 'main' && (
           <section className={`break-inside-avoid ${getHighlightClass('itSkills')}`}>
             <h3
               className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
@@ -971,7 +977,7 @@ export default function ResumeCanvas({
           </section>
         )}
 
-        {education.length > 0 && (
+        {education.length > 0 && sectionPlacements.education !== 'main' && (
           <section className={`break-inside-avoid ${cardBoxClass} ${getHighlightClass('education')}`}>
             <h3
               className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
@@ -995,7 +1001,7 @@ export default function ResumeCanvas({
           </section>
         )}
 
-        {certifications.length > 0 && (
+        {certifications.length > 0 && sectionPlacements.certifications !== 'main' && (
           <section className={`break-inside-avoid ${cardBoxClass}`}>
             <h3
               className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
@@ -1014,7 +1020,7 @@ export default function ResumeCanvas({
           </section>
         )}
 
-        {languages.length > 0 && (
+        {languages.length > 0 && sectionPlacements.languages !== 'main' && (
           <section className="break-inside-avoid">
             <h3
               className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
@@ -1025,6 +1031,37 @@ export default function ResumeCanvas({
             <p className={`text-[11px] leading-snug ${sidebarText}`}>
               {languages.map(l => `${l.name}${l.level ? ` (${l.level})` : ''}`).join(' • ')}
             </p>
+          </section>
+        )}
+
+        {projects.length > 0 && sectionPlacements.projects === 'sidebar' && (
+          <section className={`break-inside-avoid ${cardBoxClass} ${getHighlightClass('projects')}`}>
+            <h3
+              className="text-[11px] font-bold tracking-widest uppercase border-b pb-1 mb-2"
+              style={{ color: sidebarHeadingColor, borderColor: sidebarBorderColor }}
+            >
+              Key Projects
+            </h3>
+            <div className="flex flex-col gap-2">
+              {projects.map((proj, idx) => (
+                <div key={idx} className="text-[10.5px] leading-snug break-inside-avoid">
+                  <span className={`font-bold block ${isDarkSidebar ? 'text-white' : 'text-slate-900'}`}>{proj.title}</span>
+                  {proj.tech && <span className="text-[9.5px] font-mono block" style={{ color: sidebarHeadingColor }}>{proj.tech}</span>}
+                  {Array.isArray(proj.bullets) && proj.bullets.length > 0 ? (
+                    <ul className={`mt-0.5 space-y-0.5 ${sidebarText}`}>
+                      {proj.bullets.map((b, bIdx) => (
+                        <li key={bIdx} className="flex items-start gap-1">
+                          <span className="shrink-0">•</span>
+                          <span>{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : proj.description ? (
+                    <p className={`mt-0.5 ${sidebarText}`}>{proj.description}</p>
+                  ) : null}
+                </div>
+              ))}
+            </div>
           </section>
         )}
 
@@ -1117,7 +1154,7 @@ export default function ResumeCanvas({
           </section>
         )}
 
-        {projects.length > 0 && (
+        {projects.length > 0 && sectionPlacements.projects !== 'sidebar' && (
           <section className={getHighlightClass('projects')}>
             <h2 className="text-xs font-bold text-slate-950 uppercase tracking-wider border-b border-slate-200 pb-1 mb-2">
               Key Projects
@@ -1148,6 +1185,67 @@ export default function ResumeCanvas({
                 );
               })}
             </div>
+          </section>
+        )}
+
+        {sectionPlacements.skills === 'main' && skills.length > 0 && (
+          <section className={`break-inside-avoid ${getHighlightClass('skills')}`}>
+            <h2 className="text-xs font-bold text-slate-950 uppercase tracking-wider border-b border-slate-200 pb-1 mb-2">
+              Core Competencies
+            </h2>
+            <p className="text-[11px] text-slate-700 leading-snug">{skills.join(' • ')}</p>
+          </section>
+        )}
+
+        {sectionPlacements.itSkills === 'main' && itSkills.length > 0 && (
+          <section className={`break-inside-avoid ${getHighlightClass('itSkills')}`}>
+            <h2 className="text-xs font-bold text-slate-950 uppercase tracking-wider border-b border-slate-200 pb-1 mb-2">
+              IT &amp; Technical Tools
+            </h2>
+            <p className="text-[11px] text-slate-700 leading-snug">{itSkills.join(' • ')}</p>
+          </section>
+        )}
+
+        {sectionPlacements.education === 'main' && education.length > 0 && (
+          <section className={`break-inside-avoid ${getHighlightClass('education')}`}>
+            <h2 className="text-xs font-bold text-slate-950 uppercase tracking-wider border-b border-slate-200 pb-1 mb-2">
+              Education
+            </h2>
+            <div className="space-y-1.5">
+              {education.map((edu, idx) => (
+                <div key={idx} className="flex justify-between items-baseline text-xs break-inside-avoid">
+                  <div>
+                    <span className="font-bold text-slate-900">{edu.degree}</span>
+                    {edu.institution && <span className="text-slate-600"> — {edu.institution}</span>}
+                  </div>
+                  {(edu.year || edu.grade) && (
+                    <span className="text-[10px] font-mono text-slate-500 shrink-0">{[edu.year, edu.grade].filter(Boolean).join(' • ')}</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {sectionPlacements.certifications === 'main' && certifications.length > 0 && (
+          <section className="break-inside-avoid">
+            <h2 className="text-xs font-bold text-slate-950 uppercase tracking-wider border-b border-slate-200 pb-1 mb-2">
+              Certifications
+            </h2>
+            <p className="text-[11px] text-slate-700 leading-snug">
+              {certifications.map(c => typeof c === 'string' ? c : c.name || '').filter(Boolean).join(' • ')}
+            </p>
+          </section>
+        )}
+
+        {sectionPlacements.languages === 'main' && languages.length > 0 && (
+          <section className="break-inside-avoid">
+            <h2 className="text-xs font-bold text-slate-950 uppercase tracking-wider border-b border-slate-200 pb-1 mb-2">
+              Languages
+            </h2>
+            <p className="text-[11px] text-slate-700 leading-snug">
+              {languages.map(l => `${l.name}${l.level ? ` (${l.level})` : ''}`).join(' • ')}
+            </p>
           </section>
         )}
 

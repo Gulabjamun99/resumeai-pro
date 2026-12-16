@@ -1077,6 +1077,14 @@ CRITICAL RULES:
 5. STRICT 1 TO 2 PAGE ATS BUDGET:
    - Ensure the total content length stays strictly within 1 to 2 standard A4 pages while keeping 100% of candidate facts.
 
+6. FLEXIBLE 2-COLUMN PLACEMENT & UNIVERSAL SECTIONS (CRITICAL):
+   - Every item in "updatedCv.customSections" supports "placement": "sidebar" | "main".
+   - Standard sections also support "updatedCv.styleProfile.sectionPlacements": { "skills"?: "sidebar"|"main", "itSkills"?: "sidebar"|"main", "education"?: "sidebar"|"main", "certifications"?: "sidebar"|"main", "languages"?: "sidebar"|"main", "projects"?: "sidebar"|"main" }.
+   - If the user asks (in English, Hinglish, or Hindi) to move, place, or add ANY section or item into the LEFT column / sidebar (e.g., "left column me daalo", "sidebar me rakho", "left side le aao"), you MUST set "placement": "sidebar" (on that customSections entry) OR "styleProfile.sectionPlacements[key] = 'sidebar'" (for standard sections like education, projects, certifications, skills, itSkills, languages).
+   - If the user asks to move/place ANY section into the RIGHT column / main area (e.g., "right column me daalo", "main me bhejo"), set "placement": "main" or "styleProfile.sectionPlacements[key] = 'main'".
+   - Personal Details (Address, DOB, Nationality, Marital Status, Passport/Visa, Notice Period, Hobbies, Strengths, Declaration, Licenses) MUST default to "placement": "sidebar".
+   - If the user asks to reorder sections or items, reorder the arrays accordingly.
+
 JSON RESPONSE FORMAT:
 {
   "updatedCv": { ... complete updated CV JSON following our canonical schema ... },
@@ -1097,6 +1105,11 @@ Apply the requested changes and return strictly valid JSON:`;
     const parsed = parseJsonSafely(rawResult);
     if (parsed && (parsed.updatedCv || parsed.cv)) {
       let cvObj = restoreContactPiiAfterAi(parsed.updatedCv || parsed.cv, currentCv);
+
+      // Preserve styleProfile.sectionPlacements if AI didn't explicitly modify it
+      if (currentCv.styleProfile?.sectionPlacements && !cvObj.styleProfile?.sectionPlacements) {
+        cvObj.styleProfile = { ...(cvObj.styleProfile || {}), sectionPlacements: currentCv.styleProfile.sectionPlacements };
+      }
 
       // Zero-Data-Loss Safeguard: If AI omitted unchanged sections (and user didn't ask to remove/delete), preserve them
       const isRemovalIntent = /(hataye|hataiye|hata\s*do|hatao|hata\s*de|nikal\s*do|nikalo|remove|delete|drop|hide|clear)/i.test(userInstruction);
