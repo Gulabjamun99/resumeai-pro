@@ -375,6 +375,8 @@ export default function InteractiveLiveStudio({
   const [previewPages, setPreviewPages] = useState([]);
   const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
   const [manualScaleOverride, setManualScaleOverride] = useState(null);
+  const autoFitActiveRef = useRef(false);
+  const autoFitRetryRef = useRef(0);
 
   const effectiveAutoFitTokens = manualScaleOverride
     ? { ...autoFitTokens, ...manualScaleOverride }
@@ -686,7 +688,28 @@ export default function InteractiveLiveStudio({
     try {
       await new Promise((r) => requestAnimationFrame(r));
       const res = await generatePdfPreview('resume-document');
-      setPreviewPages(res?.pages || []);
+      const pages = res?.pages || [];
+
+      // If Auto-Fit is active and preview still spills past pageMode, nudge down empirically (max 3 retries)
+      if (autoFitActiveRef.current && pages.length > pageMode && autoFitRetryRef.current < 3) {
+        const curScale = effectiveAutoFitTokens.fontScale || 1.0;
+        const curLh = effectiveAutoFitTokens.lineHeight || 1.35;
+        if (curScale > 0.74 || curLh > 1.08) {
+          autoFitRetryRef.current += 1;
+          const nextScale = Math.max(0.74, +(curScale - 0.03).toFixed(2));
+          const nextLh = Math.max(1.08, +(curLh - 0.03).toFixed(2));
+          setManualScaleOverride({
+            fontScale: nextScale,
+            lineHeight: nextLh,
+            pagePaddingPx: 12,
+            ...(isTwoColumnTemplate ? { sidebarWidthPct: Math.min(effectiveAutoFitTokens.sidebarWidthPct ?? 31, 27) } : {})
+          });
+          return;
+        }
+      }
+
+      autoFitActiveRef.current = false;
+      setPreviewPages(pages);
     } catch (err) {
       console.error('Download preview generation failed:', err);
     } finally {
@@ -705,28 +728,34 @@ export default function InteractiveLiveStudio({
 
   // Export Handlers
   const handleOpenDownloadPreview = () => {
+    autoFitRetryRef.current = 0;
+    autoFitActiveRef.current = !manualScaleOverride;
     setIsPreviewOpen(true);
   };
 
-  // 1-Click Smart Auto-Fit Solver for 1 Page or 2 Balanced Pages
-  const handleSmartAutoFit = (targetPages) => {
+  // 1-Click Empirical Auto-Fit Solver for 1 Page or 2 Balanced Pages
+  const handleSmartAutoFit = async (targetPages) => {
+    autoFitActiveRef.current = true;
+    autoFitRetryRef.current = 0;
     setPageMode(targetPages);
     const el = document.getElementById('resume-document');
     if (!el) return;
-    const currentHeight = el.scrollHeight || el.clientHeight || 1085;
-    const targetHeightPx = targetPages === 1 ? 1080 : 2130;
-    const curScale = effectiveAutoFitTokens.fontScale || 1.0;
-    const curLh = effectiveAutoFitTokens.lineHeight || 1.35;
 
-    // Estimate natural 1.0x height from current rendered height & scale
-    const ratio = currentHeight / targetHeightPx;
-    let nextScale = curScale / Math.pow(ratio, 0.72);
+    const realTargetHeightPx = targetPages === 1 ? 1085 : 2040;
+    let curScale = effectiveAutoFitTokens.fontScale || 1.0;
+    let curLh = effectiveAutoFitTokens.lineHeight || 1.35;
+    let curHeight = el.scrollHeight || el.clientHeight || 1085;
+    const ratio = curHeight / realTargetHeightPx;
+
+    let nextScale = curScale / Math.pow(Math.max(0.65, ratio), 0.72);
     nextScale = Math.max(0.74, Math.min(1.06, +nextScale.toFixed(2)));
-
-    // Adjust line height and side margin proportionally for clean visual balance
-    let nextLh = ratio > 1.08 ? Math.max(1.12, +(curLh - 0.10).toFixed(2)) : ratio < 0.85 ? Math.min(1.40, +(curLh + 0.08).toFixed(2)) : curLh;
-    const nextPad = ratio > 1.06 ? 14 : 20;
-    const nextSidebar = isTwoColumnTemplate && ratio > 1.06 ? 27 : (effectiveAutoFitTokens.sidebarWidthPct ?? 31);
+    let nextLh = ratio > 1.05
+      ? Math.max(1.10, +(curLh - 0.12).toFixed(2))
+      : ratio < 0.85
+      ? Math.min(1.40, +(curLh + 0.08).toFixed(2))
+      : curLh;
+    let nextPad = ratio > 1.04 ? 12 : 20;
+    let nextSidebar = isTwoColumnTemplate && ratio > 1.04 ? 27 : (effectiveAutoFitTokens.sidebarWidthPct ?? 31);
 
     setManualScaleOverride({
       fontScale: nextScale,
@@ -734,6 +763,23 @@ export default function InteractiveLiveStudio({
       pagePaddingPx: nextPad,
       ...(isTwoColumnTemplate ? { sidebarWidthPct: nextSidebar } : {})
     });
+
+    // Empirical DOM convergence loop (up to 5 fast frame checks)
+    for (let step = 0; step < 5; step++) {
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      curHeight = el.scrollHeight || el.clientHeight || realTargetHeightPx;
+      if (curHeight <= realTargetHeightPx || (nextScale <= 0.74 && nextLh <= 1.08)) break;
+      nextScale = Math.max(0.74, +(nextScale - 0.03).toFixed(2));
+      nextLh = Math.max(1.08, +(nextLh - 0.03).toFixed(2));
+      nextPad = 12;
+      if (isTwoColumnTemplate) nextSidebar = Math.min(nextSidebar, 26);
+      setManualScaleOverride({
+        fontScale: nextScale,
+        lineHeight: nextLh,
+        pagePaddingPx: nextPad,
+        ...(isTwoColumnTemplate ? { sidebarWidthPct: nextSidebar } : {})
+      });
+    }
   };
 
   const handleExportPdf = async () => {
@@ -2019,15 +2065,19 @@ export default function InteractiveLiveStudio({
         sidebarWidthPct={effectiveAutoFitTokens.sidebarWidthPct ?? 31}
         isTwoColumn={isTwoColumnTemplate}
         pageMode={pageMode}
-        onAdjustScale={(newFontScale, newLineHeight, newPagePaddingPx, newSidebarWidthPct) =>
+        onAdjustScale={(newFontScale, newLineHeight, newPagePaddingPx, newSidebarWidthPct) => {
+          autoFitActiveRef.current = false;
           setManualScaleOverride({
             fontScale: newFontScale,
             lineHeight: newLineHeight,
             ...(newPagePaddingPx !== undefined ? { pagePaddingPx: newPagePaddingPx } : {}),
             ...(newSidebarWidthPct !== undefined ? { sidebarWidthPct: newSidebarWidthPct } : {})
-          })
-        }
-        onResetScale={() => setManualScaleOverride(null)}
+          });
+        }}
+        onResetScale={() => {
+          autoFitActiveRef.current = false;
+          setManualScaleOverride(null);
+        }}
         onSmartAutoFit={handleSmartAutoFit}
         onConfirmPdfDownload={handleExportPdf}
         onConfirmDocxDownload={handleExportDocx}
