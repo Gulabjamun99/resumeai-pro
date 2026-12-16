@@ -168,7 +168,11 @@ function cleanBullet(str) {
  * Deterministic Offline Parser (0% Dummy Data, 0% Leaked Mock Roles)
  */
 export function parseDeterministicCvText(rawText, fileName = "Resume.pdf") {
-  const text = (rawText || "")
+  const trimmedRaw = (rawText || "").trim();
+  if (/^%PDF-\d|^PK\x03\x04/i.test(trimmedRaw)) {
+    throw new Error("Unable to extract readable text from this binary document. Please retry or upload a clearer PDF/DOCX.");
+  }
+  const text = trimmedRaw
     .replace(/[\uE000-\uF8FF]/g, '•')
     .replace(/\uFFFD/g, '')
     .trim();
@@ -662,8 +666,8 @@ export async function parseDocumentFile(file, onProgress) {
       console.warn("Mammoth DOCX extraction warning:", err);
     }
 
-    if (!docxText) {
-      docxText = await readTextSafe(file);
+    if (!docxText || docxText.trim().length <= 20) {
+      throw new Error(`Could not extract readable text from "${fileName}". Please ensure it is a valid .docx file.`);
     }
 
     if (docxText && docxText.trim().length > 20) {
@@ -726,7 +730,7 @@ export async function parseDocumentFile(file, onProgress) {
           } else if (typeof document !== 'undefined') {
             // Scanned / raster / Canva PDF page with little/no selectable text: render on WHITE background for Gemini Vision
             try {
-              const viewport = page.getViewport({ scale: 1.3 });
+              const viewport = page.getViewport({ scale: 1.15 });
               const canvas = document.createElement('canvas');
               canvas.width = viewport.width;
               canvas.height = viewport.height;
@@ -734,7 +738,7 @@ export async function parseDocumentFile(file, onProgress) {
               ctx.fillStyle = '#ffffff';
               ctx.fillRect(0, 0, canvas.width, canvas.height);
               await page.render({ canvasContext: ctx, viewport }).promise;
-              pageImages.push(canvas.toDataURL('image/jpeg', 0.84));
+              pageImages.push(canvas.toDataURL('image/jpeg', 0.78));
             } catch (canvasErr) {
               console.warn("PDF canvas rendering for vision failed:", canvasErr);
             }
@@ -745,7 +749,10 @@ export async function parseDocumentFile(file, onProgress) {
         if (fullText.trim().length < 100 && pageImages.length > 0) {
           if (onProgress) onProgress("Extracting scanned text via ResuFrame Vision...");
           try {
-            const visionResult = await parseCvWithGeminiVision(pageImages);
+            let visionResult = await parseCvWithGeminiVision(pageImages);
+            if ((!visionResult || (!visionResult.header?.name && !visionResult.experiences?.length)) && pageImages.length > 2) {
+              visionResult = await parseCvWithGeminiVision(pageImages.slice(0, 2));
+            }
             if (visionResult && (visionResult.header?.name || visionResult.experiences?.length > 0)) {
               return normalizeCvSchema(visionResult);
             }
@@ -772,10 +779,7 @@ export async function parseDocumentFile(file, onProgress) {
       console.warn("PDF.js extraction failed:", pdfErr);
     }
 
-    const raw = await readTextSafe(file);
-    if (raw && raw.trim().length > 30) {
-      return normalizeCvSchema(parseDeterministicCvText(raw, file.name));
-    }
+    throw new Error(`Could not extract readable content from scanned/image PDF "${fileName}". Please retry in a few seconds or upload a selectable-text PDF / Word (.docx).`);
   }
 
   throw new Error(`The uploaded document "${fileName}" could not be parsed. Please ensure the file is a readable PDF, DOCX, TXT, or Image.`);
