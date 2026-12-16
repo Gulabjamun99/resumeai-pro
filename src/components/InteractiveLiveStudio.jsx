@@ -708,6 +708,34 @@ export default function InteractiveLiveStudio({
     setIsPreviewOpen(true);
   };
 
+  // 1-Click Smart Auto-Fit Solver for 1 Page or 2 Balanced Pages
+  const handleSmartAutoFit = (targetPages) => {
+    setPageMode(targetPages);
+    const el = document.getElementById('resume-document');
+    if (!el) return;
+    const currentHeight = el.scrollHeight || el.clientHeight || 1085;
+    const targetHeightPx = targetPages === 1 ? 1080 : 2130;
+    const curScale = effectiveAutoFitTokens.fontScale || 1.0;
+    const curLh = effectiveAutoFitTokens.lineHeight || 1.35;
+
+    // Estimate natural 1.0x height from current rendered height & scale
+    const ratio = currentHeight / targetHeightPx;
+    let nextScale = curScale / Math.pow(ratio, 0.72);
+    nextScale = Math.max(0.74, Math.min(1.06, +nextScale.toFixed(2)));
+
+    // Adjust line height and side margin proportionally for clean visual balance
+    let nextLh = ratio > 1.08 ? Math.max(1.12, +(curLh - 0.10).toFixed(2)) : ratio < 0.85 ? Math.min(1.40, +(curLh + 0.08).toFixed(2)) : curLh;
+    const nextPad = ratio > 1.06 ? 14 : 20;
+    const nextSidebar = isTwoColumnTemplate && ratio > 1.06 ? 27 : (effectiveAutoFitTokens.sidebarWidthPct ?? 31);
+
+    setManualScaleOverride({
+      fontScale: nextScale,
+      lineHeight: nextLh,
+      pagePaddingPx: nextPad,
+      ...(isTwoColumnTemplate ? { sidebarWidthPct: nextSidebar } : {})
+    });
+  };
+
   const handleExportPdf = async () => {
     setIsExportingPdf(true);
     try {
@@ -2000,6 +2028,7 @@ export default function InteractiveLiveStudio({
           })
         }
         onResetScale={() => setManualScaleOverride(null)}
+        onSmartAutoFit={handleSmartAutoFit}
         onConfirmPdfDownload={handleExportPdf}
         onConfirmDocxDownload={handleExportDocx}
         isExportingPdf={isExportingPdf}

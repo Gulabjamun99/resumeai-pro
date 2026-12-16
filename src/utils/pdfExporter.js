@@ -249,7 +249,7 @@ export async function generatePdfPreview(elementId = 'resume-document') {
     const atomicBlocks = [];
     element.querySelectorAll('li, h1, h2, h3, .break-inside-avoid, div.rounded-lg, div.rounded-xl').forEach(el => {
       const r = el.getBoundingClientRect();
-      if (r.height > 0 && r.height < 420) {
+      if (r.height > 0 && r.height < 180) {
         const tag = el.tagName.toLowerCase();
         atomicBlocks.push({
           top: (r.top - rootRect.top) / zoomScale,
@@ -340,12 +340,12 @@ export async function generatePdfPreview(elementId = 'resume-document') {
       }
       let safeEndPx = endPx;
       for (const blk of atomicBlocks) {
-        if (blk.top < endPx && blk.bottom > endPx && blk.top > cursorPx + usablePx * 0.45) {
+        if (blk.top < endPx && blk.bottom > endPx && blk.top > cursorPx + usablePx * 0.82) {
           if (blk.top - 2 < safeEndPx) safeEndPx = blk.top - 2;
         }
       }
       for (const blk of atomicBlocks) {
-        if (blk.isHeading && blk.top >= safeEndPx - 65 && blk.top < safeEndPx && blk.top > cursorPx + usablePx * 0.45) {
+        if (blk.isHeading && blk.top >= safeEndPx - 65 && blk.top < safeEndPx && blk.top > cursorPx + usablePx * 0.80) {
           safeEndPx = blk.top - 4;
         }
       }
@@ -452,7 +452,7 @@ export async function exportResumeToPdf(
     const atomicBlocks = [];
     element.querySelectorAll('li, h1, h2, h3, .break-inside-avoid, div.rounded-lg, div.rounded-xl').forEach(el => {
       const r = el.getBoundingClientRect();
-      if (r.height > 0 && r.height < 420) {
+      if (r.height > 0 && r.height < 180) {
         const tag = el.tagName.toLowerCase();
         atomicBlocks.push({
           top: (r.top - rootRect.top) / zoomScale,
@@ -611,19 +611,19 @@ export async function exportResumeToPdf(
       // Snap break upward before any straddling block or text line so nothing is sliced
       let safeEndPx = endPx;
       for (const blk of atomicBlocks) {
-        if (blk.top < endPx && blk.bottom > endPx && blk.top > cursorPx + usablePx * 0.45) {
+        if (blk.top < endPx && blk.bottom > endPx && blk.top > cursorPx + usablePx * 0.82) {
           if (blk.top - 2 < safeEndPx) safeEndPx = blk.top - 2;
         }
       }
       // Prevent orphan headings (e.g., KEY PROJECTS alone at the bottom of a page)
       for (const blk of atomicBlocks) {
-        if (blk.isHeading && blk.top >= safeEndPx - 65 && blk.top < safeEndPx && blk.top > cursorPx + usablePx * 0.45) {
+        if (blk.isHeading && blk.top >= safeEndPx - 65 && blk.top < safeEndPx && blk.top > cursorPx + usablePx * 0.80) {
           safeEndPx = blk.top - 4;
         }
       }
       for (const ln of textLines) {
         const lnBottom = ln.y + ln.h;
-        if (ln.y < safeEndPx && lnBottom > safeEndPx && ln.y > cursorPx + usablePx * 0.45) {
+        if (ln.y < safeEndPx && lnBottom > safeEndPx && ln.y > cursorPx + usablePx * 0.82) {
           if (ln.y - 1 < safeEndPx) safeEndPx = ln.y - 1;
         }
       }

@@ -13,6 +13,7 @@ export default function DownloadPreviewModal({
   isTwoColumn = false,
   pageMode = 2,
   onAdjustScale,
+  onSmartAutoFit,
   onResetScale,
   onConfirmPdfDownload,
   onConfirmDocxDownload,
@@ -159,6 +160,38 @@ export default function DownloadPreviewModal({
                   title="Shift vertical divider right (1%)"
                 >
                   <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
+            {onSmartAutoFit && (
+              <div className="flex items-center gap-1 bg-blue-50 px-2 py-1 rounded-xl border border-blue-200">
+                <span className="text-[11px] font-bold text-blue-900 mr-0.5">Auto-Fit:</span>
+                <button
+                  type="button"
+                  onClick={() => onSmartAutoFit(1)}
+                  disabled={isGeneratingPreview}
+                  className={`px-2 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
+                    pageMode === 1
+                      ? 'bg-blue-600 text-white shadow-2xs'
+                      : 'text-blue-700 hover:bg-blue-100'
+                  }`}
+                  title="Automatically fit resume cleanly onto 1 A4 page"
+                >
+                  1 Page
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSmartAutoFit(2)}
+                  disabled={isGeneratingPreview}
+                  className={`px-2 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
+                    pageMode === 2
+                      ? 'bg-blue-600 text-white shadow-2xs'
+                      : 'text-blue-700 hover:bg-blue-100'
+                  }`}
+                  title="Automatically fit resume cleanly onto 2 balanced A4 pages"
+                >
+                  2 Pages
                 </button>
               </div>
             )}
