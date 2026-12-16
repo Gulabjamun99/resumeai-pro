@@ -252,12 +252,15 @@ CRITICAL INGESTION MANDATE:
 1. HUBAHU (100% VERBATIM) EXTRACTION:
    - Extract the candidate's exact wording, achievements, and technical terms.
    - Do not drop bullets, do not summarize away detailed metrics, and do not invent phantom details.
-2. COMPANY vs ROLE PRESERVATION:
+2. COMPANY vs ROLE & EXPERIENCE vs SUMMARY PRESERVATION:
    - Accurately separate company names from job roles.
-3. LANGUAGE INTEGRITY:
-   - Ensure all output strings are clean, professional Corporate English.
-4. ATS NORMALIZATION:
-   - Structure into standard canonical JSON schema.`;
+   - If a section titled "PROFESSIONAL SUMMARY" or "WORK PROFILE" actually lists employers, dates (e.g. Jan 2020 - Present), and "Roles & Responsibilities", extract it into "experiences[]" (NEVER dump job history into header.summary).
+3. DOMAIN SKILL BIFURCATION & EXTRA SECTIONS:
+   - Put functional/domain skills in "skills" and software/IT/AI tools in "itSkills".
+   - Put extra sections (Personal Details, Achievements, Awards, Certifications, etc.) into their proper fields or "customSections".
+   - Strip any unreadable glyph boxes (□) or symbol artifacts.
+4. LANGUAGE INTEGRITY & ATS NORMALIZATION:
+   - Ensure all output strings are clean, professional Corporate English in standard canonical JSON schema.`;
 
   const prompt = `Analyze this resume image thoroughly and extract all candidate information into the requested schema:\n${COMMON_PARSING_SCHEMA_PROMPT}`;
 
@@ -289,7 +292,9 @@ CRITICAL EXTRACTION RULES:
 3. EXACT FIELD PLACEMENT & ORDER:
    - Preserve the EXACT top-to-bottom order of experiences as written in the CV (Current/Most Recent job FIRST, oldest job LAST). Never reorder or swap companies/dates.
    - Keep each job's exact company name, role, period, location, and bullets strictly bound to that single entry — never mix dates or bullets from one company into another.
-   - Place Professional Summary / Executive Profile / Objective strictly in header.summary (never inside experience or customSections).
+   - Place Professional Summary / Career Summary / Executive Profile / Objective strictly in header.summary (never inside experience or customSections).
+   - IMPORTANT: Some resumes mislabel their Work Experience section as "PROFESSIONAL SUMMARY" or "WORK PROFILE" (listing Company, Role, Date Range like "Jan 2020 - Present", and "Roles & Responsibilities"). NEVER dump job history, companies, dates, or responsibility bullets into header.summary — ALWAYS extract them into experiences[], and put only the actual overview paragraph (e.g. from "CAREER SUMMARY") into header.summary!
+   - Strip any Wingdings/Private-Use glyph boxes (□, \uF0B7, etc.) from extracted text.
    - Keep job title in role and organization in company (never duplicate role into company; use "Freelance / Independent" if self-employed).
    - BIFURCATE SKILLS UNIVERSALLY BY DOMAIN: Put profession/functional skills in "skills" (e.g. HR: Talent Acquisition, HRBP; Marketing: SEO, Brand Strategy; Finance: Statutory Audit, GST; Doctor: Clinical Diagnosis) and put software, IT, AI & digital tools in "itSkills" (e.g. PowerBI, Excel, ChatGPT, Tally, SAP, Google Ads, Python, Docker, EMR) — ONLY extract tools actually present in the CV (leave [] if none).
    - Place domain-specific extra sections (e.g. Positions Hired For, Clients Hired For, Industries Covered, Subjects Taught, Medical Licenses, Bar/ICAI Registrations, Achievements, Awards, Publications, Clinical Rotations, Campaigns, Hackathons) in customSections under their exact original heading.

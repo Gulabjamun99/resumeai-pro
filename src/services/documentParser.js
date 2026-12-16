@@ -124,7 +124,11 @@ function sortAndJoinColumnItems(columnItems) {
   let curY = null;
 
   for (const it of sorted) {
-    const text = (it.str || "").trim();
+    const text = (it.str || "")
+      .replace(/[\uE000-\uF8FF]/g, '•')
+      .replace(/\uFFFD/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
     if (!text) continue;
     const y = it.transform ? it.transform[5] : 0;
     if (curY === null || Math.abs(y - curY) <= lineTolerance) {
@@ -153,14 +157,21 @@ const DATE_REGEX = /\b(19\d\d|20\d\d|present|current)\b/i;
 const DATE_RANGE_REGEX = /(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?(?:19\d\d|20\d\d)\s*[-–—to]+\s*(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?(?:19\d\d|20\d\d|present|current)/i;
 
 function cleanBullet(str) {
-  return (str || '').replace(/^[•▪*–—▸\-\d.]+\s*/, '').trim();
+  return (str || '')
+    .replace(/[\uE000-\uF8FF\uFFFD]/g, '')
+    .replace(/^[•▪*–—▸\-\d.]+\s*/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /**
  * Deterministic Offline Parser (0% Dummy Data, 0% Leaked Mock Roles)
  */
 export function parseDeterministicCvText(rawText, fileName = "Resume.pdf") {
-  const text = (rawText || "").trim();
+  const text = (rawText || "")
+    .replace(/[\uE000-\uF8FF]/g, '•')
+    .replace(/\uFFFD/g, '')
+    .trim();
   const rawLines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
   // 1. Name detection: Skip junk headers ("CURRICULUM VITAE", "RESUME", emails, phones)
@@ -310,17 +321,29 @@ export function parseDeterministicCvText(rawText, fileName = "Resume.pdf") {
     }
 
     if (currentSection === "summary") {
-      summary = (summary ? summary + " " : "") + line;
-      continue;
+      // Detect when a section titled "PROFESSIONAL SUMMARY" actually contains Work Experience (Company + Date Range / Roles & Responsibilities)
+      const looksLikeExpEntry = DATE_RANGE_REGEX.test(line) ||
+        /^roles?\s*&?\s*responsibilit/i.test(line) ||
+        (KNOWN_COMPANY_KEYWORDS.test(line) && line.length < 90 && !line.endsWith('.'));
+      if (looksLikeExpEntry) {
+        currentSection = "experience";
+        if (/^roles?\s*&?\s*responsibilit/i.test(line)) {
+          continue;
+        }
+        // Fall through to experience parser below!
+      } else {
+        summary = (summary ? summary + " " : "") + line;
+        continue;
+      }
     }
 
     if (currentSection === "skills") {
       const tokens = line.split(/[,|•;·\t]+/).map(s => s.trim()).filter(Boolean);
       tokens.forEach(t => {
         let clean = cleanBullet(t);
-        // Strip category prefix like "Frontend: React" -> "React"
-        if (/^[A-Za-z\s]+:\s*/.test(clean)) {
-          clean = clean.replace(/^[A-Za-z\s]+:\s*/, '').trim();
+        // Strip category prefix like "Frontend: React" or "CI/CD Tool : GITLAB" -> "React" / "GITLAB"
+        if (/^[A-Za-z0-9\s/&+\-]+:\s*/.test(clean)) {
+          clean = clean.replace(/^[A-Za-z0-9\s/&+\-]+:\s*/, '').trim();
         }
         if (clean.length > 1 && clean.length < 40 && !skills.includes(clean)) {
           skills.push(clean);
@@ -693,29 +716,33 @@ export async function parseDocumentFile(file, onProgress) {
 
         for (let pNum = 1; pNum <= Math.min(pdf.numPages, 3); pNum++) {
           const page = await pdf.getPage(pNum);
-          const viewport = page.getViewport({ scale: 1.5 });
           const textContent = await page.getTextContent();
+          const pageText = (textContent.items && textContent.items.length > 0)
+            ? extractLinesFromPdfItems(textContent.items)
+            : "";
 
-          if (textContent.items && textContent.items.length > 0) {
-            const pageText = extractLinesFromPdfItems(textContent.items);
+          if (pageText.trim().length >= 40) {
             fullText += pageText + "\n\n";
           } else if (typeof document !== 'undefined') {
-            // Scanned / raster / Canva PDF page with 0 selectable text: render to canvas for Gemini Vision
+            // Scanned / raster / Canva PDF page with little/no selectable text: render on WHITE background for Gemini Vision
             try {
+              const viewport = page.getViewport({ scale: 1.3 });
               const canvas = document.createElement('canvas');
               canvas.width = viewport.width;
               canvas.height = viewport.height;
               const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
               await page.render({ canvasContext: ctx, viewport }).promise;
-              pageImages.push(canvas.toDataURL('image/jpeg', 0.88));
+              pageImages.push(canvas.toDataURL('image/jpeg', 0.84));
             } catch (canvasErr) {
               console.warn("PDF canvas rendering for vision failed:", canvasErr);
             }
           }
         }
 
-        // If it was a scanned/image PDF with 0 text items, run ResuFrame Vision
-        if (fullText.trim().length < 30 && pageImages.length > 0) {
+        // If it was a scanned/image PDF with minimal selectable text, run ResuFrame Vision
+        if (fullText.trim().length < 100 && pageImages.length > 0) {
           if (onProgress) onProgress("Extracting scanned text via ResuFrame Vision...");
           try {
             const visionResult = await parseCvWithGeminiVision(pageImages);
