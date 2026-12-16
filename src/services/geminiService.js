@@ -257,19 +257,20 @@ export async function parseCvWithGeminiVision(base64ImageArray) {
   const systemInstruction = `You are the Principal ATS Resume Digitization Engineer at ResumeAI Pro.
 Your task is to extract every piece of candidate data from this resume image with 100% faithful fidelity.
 
-CRITICAL INGESTION MANDATE:
-1. HUBAHU (100% VERBATIM) EXTRACTION:
-   - Extract the candidate's exact wording, achievements, and technical terms.
-   - Do not drop bullets, do not summarize away detailed metrics, and do not invent phantom details.
+CRITICAL INGESTION & ATS OPTIMIZATION MANDATE:
+1. ZERO-DATA-LOSS & ZERO-HALLUCINATION FACT LOCK:
+   - Preserve 100% of candidate facts: every employer, role, date range, location, degree, metric/percentage, project, certification, skill, tool, and personal detail.
+   - NEVER invent phantom employers, degrees, dates, metrics, or unmentioned tools.
 2. COMPANY vs ROLE & EXPERIENCE vs SUMMARY PRESERVATION:
-   - Accurately separate company names from job roles.
+   - Accurately separate company names from job roles (most recent job FIRST).
    - If a section titled "PROFESSIONAL SUMMARY" or "WORK PROFILE" actually lists employers, dates (e.g. Jan 2020 - Present), and "Roles & Responsibilities", extract it into "experiences[]" (NEVER dump job history into header.summary).
 3. DOMAIN SKILL BIFURCATION & EXTRA SECTIONS:
-   - Put functional/domain skills in "skills" and software/IT/AI tools in "itSkills".
+   - Surface all real domain/functional ATS keywords present in the CV into "skills", and software/IT/AI tools into "itSkills" (deduplicated).
    - Put extra sections (Personal Details, Achievements, Awards, Certifications, etc.) into their proper fields or "customSections".
    - Strip any unreadable glyph boxes (□) or symbol artifacts.
-4. LANGUAGE INTEGRITY & ATS NORMALIZATION:
-   - Ensure all output strings are clean, professional Corporate English in standard canonical JSON schema.`;
+4. 100% ATS POLISH & CORPORATE ENGLISH:
+   - Upgrade weak/passive phrasing ("Responsible for...", "Worked on...") into strong active Corporate English action verbs ("Led...", "Executed...", "Delivered...") while keeping 100% of original facts and metrics intact.
+   - Split long walls of text into crisp, scannable ATS bullets sized for a clean 1–2 A4 page layout.`;
 
   const prompt = `Analyze this resume image thoroughly and extract all candidate information into the requested schema:\n${COMMON_PARSING_SCHEMA_PROMPT}`;
 
@@ -291,25 +292,24 @@ export async function parseCvWithGemini(extractedText) {
   const systemInstruction = `You are the Senior ATS Document Parser at ResumeAI Pro.
 Your task is to extract every candidate fact from the provided raw text stream into structured JSON.
 
-CRITICAL EXTRACTION RULES:
-1. HUBAHU (100% VERBATIM) EXTRACTION:
-   - Extract the candidate's exact bullet points, metrics, and tools.
-   - Do NOT rewrite or compress candidate text during initial upload.
-   - Zero hallucinated companies, degrees, or dates.
+CRITICAL EXTRACTION & ATS OPTIMIZATION RULES:
+1. ZERO-DATA-LOSS & ZERO-HALLUCINATION FACT LOCK:
+   - Preserve 100% of candidate facts: every company, role, date range, location, metric/percentage, project, tool, degree, certification, and personal/custom section.
+   - NEVER invent phantom companies, degrees, dates, metrics, or unmentioned tools.
 2. MULTI-COLUMN RESOLUTION:
    - Accurately reassemble text blocks even if reading order was interleaved by two-column PDF formats.
 3. EXACT FIELD PLACEMENT & ORDER:
-   - Preserve the EXACT top-to-bottom order of experiences as written in the CV (Current/Most Recent job FIRST, oldest job LAST). Never reorder or swap companies/dates.
+   - Preserve reverse-chronological order (Current/Most Recent job FIRST, oldest job LAST). Never swap companies or dates.
    - Keep each job's exact company name, role, period, location, and bullets strictly bound to that single entry — never mix dates or bullets from one company into another.
    - Place Professional Summary / Career Summary / Executive Profile / Objective strictly in header.summary (never inside experience or customSections).
    - IMPORTANT: Some resumes mislabel their Work Experience section as "PROFESSIONAL SUMMARY" or "WORK PROFILE" (listing Company, Role, Date Range like "Jan 2020 - Present", and "Roles & Responsibilities"). NEVER dump job history, companies, dates, or responsibility bullets into header.summary — ALWAYS extract them into experiences[], and put only the actual overview paragraph (e.g. from "CAREER SUMMARY") into header.summary!
    - Strip any Wingdings/Private-Use glyph boxes (□, \uF0B7, etc.) from extracted text.
    - Keep job title in role and organization in company (never duplicate role into company; use "Freelance / Independent" if self-employed).
-   - BIFURCATE SKILLS UNIVERSALLY BY DOMAIN: Put profession/functional skills in "skills" (e.g. HR: Talent Acquisition, HRBP; Marketing: SEO, Brand Strategy; Finance: Statutory Audit, GST; Doctor: Clinical Diagnosis) and put software, IT, AI & digital tools in "itSkills" (e.g. PowerBI, Excel, ChatGPT, Tally, SAP, Google Ads, Python, Docker, EMR) — ONLY extract tools actually present in the CV (leave [] if none).
-   - Place domain-specific extra sections (e.g. Positions Hired For, Clients Hired For, Industries Covered, Subjects Taught, Medical Licenses, Bar/ICAI Registrations, Achievements, Awards, Publications, Clinical Rotations, Campaigns, Hackathons) in customSections under their exact original heading.
-4. PRESTIGIOUS CORPORATE ENGLISH & MAX 2-PAGE ZERO-DATA-LOSS FIT:
-   - Ensure crisp, grammatically flawless Corporate English throughout.
-   - Tighten verbose/repetitive filler into concise, ATS-optimized bullets so even dense multi-role CVs fit cleanly within a maximum of 2 A4 pages — WITHOUT dropping any company, role, date, metric, skill, tool, degree, certification, or custom section.`;
+   - BIFURCATE SKILLS & ATS KEYWORDS UNIVERSALLY BY DOMAIN: Surface all real profession/functional ATS keywords present in the CV into "skills" (e.g. HR: Talent Acquisition, HRBP; QA: STLC, UAT, Regression Testing; Marketing: SEO, Brand Strategy; Finance: Statutory Audit, GST; Doctor: Clinical Diagnosis) and put software, IT, AI & digital tools in "itSkills" (e.g. PowerBI, Excel, JIRA, Selenium, GitLab, ChatGPT, Tally, SAP, Python, Docker) — deduplicated, and ONLY extract tools actually present in the CV (leave [] if none).
+   - Place domain-specific extra sections (e.g. Personal Details, Positions Hired For, Clients Hired For, Industries Covered, Subjects Taught, Medical Licenses, Bar/ICAI Registrations, Achievements, Awards, Publications, Clinical Rotations, Campaigns, Hackathons) in customSections under their exact original heading.
+4. 100% ATS POLISH, CORPORATE ENGLISH & MAX 2-PAGE FIT:
+   - Upgrade weak/passive phrasing ("Responsible for...", "Worked on...") into strong active Corporate English action verbs ("Led...", "Executed...", "Streamlined...") with zero grammar errors.
+   - Split long walls of text into crisp, scannable 1–2 line ATS bullets so dense CVs fit cleanly within a maximum of 2 A4 pages — WITHOUT dropping a single company, role, date, metric, skill, tool, degree, certification, or custom section.`;
 
   const prompt = `Raw Document Text:\n"""\n${extractedText.slice(0, 30000)}\n"""\n\nParse into strictly valid JSON matching this schema:\n${COMMON_PARSING_SCHEMA_PROMPT}`;
 
