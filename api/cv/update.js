@@ -16,7 +16,17 @@ export default async function handler(req, res) {
   if (!checkRateLimit(req, res, 25)) return;
 
   try {
-    const { promptText, systemInstruction, responseMimeType } = req.body || {};
+    const { promptText, systemInstruction, responseMimeType, images } = req.body || {};
+
+    const safeImageParts = (Array.isArray(images) ? images : [])
+      .slice(0, 4)
+      .filter(img => img && typeof img.data === 'string' && img.data.length > 20 && img.data.length < 3_000_000)
+      .map(img => ({
+        inlineData: {
+          mimeType: /^image\/(png|jpeg|jpg|webp)$/i.test(img.mimeType || '') ? img.mimeType : 'image/jpeg',
+          data: img.data.replace(/^data:image\/\w+;base64,/, '')
+        }
+      }));
 
     // 2. Payload Validation & Sanitization
     if (!promptText || typeof promptText !== 'string') {
@@ -62,7 +72,10 @@ export default async function handler(req, res) {
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 contents: [{
-                  parts: [{ text: `${systemInstruction ? systemInstruction + '\n\n' : ''}${promptText}` }]
+                  parts: [
+                    { text: `${systemInstruction ? systemInstruction + '\n\n' : ''}${promptText}` },
+                    ...safeImageParts
+                  ]
                 }],
                 generationConfig: {
                   temperature: 0.1,

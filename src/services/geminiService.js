@@ -146,17 +146,26 @@ export async function callGeminiApi(promptText, systemInstruction = "", chatHist
     }
   }
 
-  // 2. Fallback: Call Vercel serverless proxy /api/cv/update
+  // 2. Fallback / Primary Server Proxy: Call Vercel serverless proxy /api/cv/update
   try {
+    const serverImages = (Array.isArray(inlineImages) ? inlineImages : [])
+      .slice(0, 4)
+      .map(img => ({
+        mimeType: (typeof img === 'object' && img.mimeType) ? img.mimeType : 'image/jpeg',
+        data: (typeof img === 'string' ? img : (img.data || img.base64 || '')).replace(/^data:image\/\w+;base64,/, '')
+      }))
+      .filter(img => img.data && img.data.length > 20);
+
     const serverRes = await fetch('/api/cv/update', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         promptText,
         systemInstruction,
-        responseMimeType: customConfig?.responseMimeType || undefined
+        responseMimeType: customConfig?.responseMimeType || undefined,
+        ...(serverImages.length > 0 ? { images: serverImages } : {})
       }),
-      signal: AbortSignal.timeout(30000)
+      signal: AbortSignal.timeout(35000)
     });
     if (serverRes.ok) {
       const serverData = await serverRes.json();
