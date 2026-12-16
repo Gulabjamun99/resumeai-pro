@@ -651,6 +651,54 @@ export async function parseDocumentFile(file, onProgress) {
     }
   }
 
+  // 2a. Legacy Word (.doc): Support HTML/RTF-based .doc exports (Naukri/portals), guide cleanly on OLE2 binary .doc
+  if (extension === 'doc') {
+    if (onProgress) onProgress("Inspecting Word (.doc) document...");
+    const rawDoc = await readTextSafe(file);
+    let extractedDocText = "";
+
+    if (rawDoc && /<(?:html|body|div|p|table|tr|td|span)\b/i.test(rawDoc)) {
+      extractedDocText = rawDoc
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<\/(?:p|div|tr|li|h[1-6]|br)>/gi, '\n')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/[ \t]+/g, ' ')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    } else if (rawDoc && rawDoc.trim().startsWith('{\\rtf')) {
+      extractedDocText = rawDoc
+        .replace(/\{\\\*[^{}]*\}/g, ' ')
+        .replace(/\\par[d]?/g, '\n')
+        .replace(/\\tab/g, ' ')
+        .replace(/\\[a-z]+-?\d*\s?/gi, '')
+        .replace(/[{}]/g, '')
+        .replace(/[ \t]+/g, ' ')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    if (extractedDocText && extractedDocText.length >= 40) {
+      if (onProgress) onProgress("Synthesizing CV data with ResuFrame AI...");
+      try {
+        const aiResult = await parseCvWithGemini(extractedDocText);
+        if (aiResult && (aiResult.header?.name || aiResult.experiences?.length > 0)) {
+          return normalizeCvSchema(aiResult);
+        }
+      } catch (aiErr) {
+        console.warn("AI parser error on HTML/RTF .doc:", aiErr);
+      }
+      return normalizeCvSchema(parseDeterministicCvText(extractedDocText, file.name));
+    }
+
+    throw new Error(`Old Word (.doc) format detected ("${fileName}"). For 100% accurate parsing, please open it in MS Word or Google Docs and Save As .docx or PDF, then upload again (takes 5 seconds).`);
+  }
+
   // 2. Microsoft Word (.docx)
   if (extension === 'docx') {
     if (onProgress) onProgress("Extracting Word document structure...");
