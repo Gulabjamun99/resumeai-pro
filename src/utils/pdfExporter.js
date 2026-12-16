@@ -192,6 +192,50 @@ function extractVisualLines(textNode) {
  * Generates exact A4 page-by-page preview images (matching the downloaded PDF 1:1)
  * so users can inspect page breaks and adjust font size/spacing before downloading.
  */
+function findCleanCanvasBreakY(canvas, targetEndCanvasY, minSearchCanvasY) {
+  const maxY = Math.min(canvas.height - 2, Math.max(2, Math.round(targetEndCanvasY)));
+  const minY = Math.max(2, Math.min(maxY - 4, Math.round(minSearchCanvasY)));
+  const bandH = maxY - minY + 1;
+  if (bandH <= 4) return maxY;
+
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return maxY;
+
+  const w = canvas.width;
+  const imgData = ctx.getImageData(0, minY - 1, w, bandH + 2).data;
+  const rowTransitions = new Int32Array(bandH + 2);
+
+  for (let r = 0; r < bandH + 2; r++) {
+    const rowOff = r * w * 4;
+    let count = 0;
+    for (let x = 4; x < w - 4; x += 2) {
+      const i1 = rowOff + x * 4;
+      const i2 = rowOff + (x - 2) * 4;
+      const diff =
+        Math.abs(imgData[i1] - imgData[i2]) +
+        Math.abs(imgData[i1 + 1] - imgData[i2 + 1]) +
+        Math.abs(imgData[i1 + 2] - imgData[i2 + 2]);
+      if (diff > 45) count++;
+    }
+    rowTransitions[r] = count;
+  }
+
+  // Prefer the lowest row (closest to page bottom) where 3 consecutive rows have <= 4 transitions (pure inter-line gap)
+  let bestRow = bandH - 1;
+  let bestScore = Infinity;
+  for (let r = bandH; r >= 1; r--) {
+    const bandScore = rowTransitions[r - 1] + rowTransitions[r] + rowTransitions[r + 1];
+    if (rowTransitions[r - 1] <= 4 && rowTransitions[r] <= 4 && rowTransitions[r + 1] <= 4) {
+      return minY + (r - 1);
+    }
+    if (bandScore < bestScore) {
+      bestScore = bandScore;
+      bestRow = r - 1;
+    }
+  }
+  return minY + bestRow;
+}
+
 function injectHtml2CanvasCalibration(clonedDoc) {
   try {
     const cal = clonedDoc.createElement('style');
@@ -378,6 +422,12 @@ export async function generatePdfPreview(elementId = 'resume-document') {
         }
         if (!adjusted) break;
       }
+      const cleanCanvasY = findCleanCanvasBreakY(
+        canvas,
+        safeEndPx * previewScale,
+        Math.max(cursorPx * previewScale + 100, (endPx - 120) * previewScale)
+      );
+      safeEndPx = cleanCanvasY / previewScale;
       pages.push({
         startPx: cursorPx,
         endPx: Math.max(cursorPx + 100, safeEndPx),
@@ -679,6 +729,12 @@ export async function exportResumeToPdf(
         }
         if (!adjusted) break;
       }
+      const cleanCanvasY = findCleanCanvasBreakY(
+        canvas,
+        safeEndPx * canvasScale,
+        Math.max(cursorPx * canvasScale + 100, (endPx - 120) * canvasScale)
+      );
+      safeEndPx = cleanCanvasY / canvasScale;
 
       pages.push({
         startPx: cursorPx,
