@@ -1,5 +1,17 @@
-import React from 'react';
-import { X, Download, FileDown, Minus, Plus, RotateCcw, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Download, FileDown, Minus, Plus, RotateCcw, CheckCircle2, AlertTriangle, RefreshCw, Tag, ShieldCheck, Sparkles } from 'lucide-react';
+
+const PLAN_CONFIG = {
+  std: { id: 'std', name: 'Standard Pass', badge: 'STD', mrp: 99, offer: 59, defaultCoupon: 'LAUNCH29', desc: 'Standard ATS Templates + PDF & Word (.docx)' },
+  pro: { id: 'pro', name: 'Pro Pass', badge: 'PRO', mrp: 129, offer: 89, defaultCoupon: 'LAUNCH50', desc: 'All 230+ Templates (Photo, 2-Col, Creative) + PDF & Word' }
+};
+
+const LOCAL_FALLBACK_COUPONS = {
+  LAUNCH29: { discount: 29, tier: 'std', label: 'Launch Offer (Standard)' },
+  LAUNCH50: { discount: 50, tier: 'pro', label: 'Launch Offer (Pro)' },
+  RESU30: { discount: 29, tier: 'std', label: 'Student Special' },
+  RESU50: { discount: 50, tier: 'pro', label: 'Pro Launch Special' }
+};
 
 export default function DownloadPreviewModal({
   isOpen,
@@ -11,6 +23,7 @@ export default function DownloadPreviewModal({
   pagePaddingPx = 20,
   sidebarWidthPct = 31,
   isTwoColumn = false,
+  templateTier = 'pro',
   pageMode = 2,
   onAdjustScale,
   onSmartAutoFit,
@@ -20,15 +33,83 @@ export default function DownloadPreviewModal({
   isExportingPdf = false,
   isExportingDocx = false
 }) {
+  const [selectedPlan, setSelectedPlan] = useState(templateTier === 'std' ? 'std' : 'pro');
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponError, setCouponError] = useState('');
+  const [isCheckingCoupon, setIsCheckingCoupon] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedPlan(templateTier === 'std' ? 'std' : 'pro');
+      setAppliedCoupon(null);
+      setCouponError('');
+      setCouponInput('');
+    }
+  }, [isOpen, templateTier]);
+
   if (!isOpen) return null;
 
   const totalPages = previewPages.length || 1;
   const fitsTarget = totalPages <= pageMode;
   const scalePercent = Math.round(fontScale * 100);
+  const activePlan = PLAN_CONFIG[selectedPlan] || PLAN_CONFIG.pro;
+  const discountAmount = appliedCoupon ? Math.min(appliedCoupon.discount, activePlan.offer) : 0;
+  const finalPayable = Math.max(0, activePlan.offer - discountAmount);
+
+  const handleSelectPlan = (tierId) => {
+    setSelectedPlan(tierId);
+    setAppliedCoupon(null);
+    setCouponError('');
+  };
+
+  const handleApplyCoupon = async (overrideCode) => {
+    const code = String(overrideCode !== undefined ? overrideCode : couponInput).trim().toUpperCase();
+    if (!code) {
+      setCouponError('Please enter a coupon code.');
+      return;
+    }
+    setCouponInput(code);
+    setCouponError('');
+    setIsCheckingCoupon(true);
+    try {
+      const resp = await fetch('/api/payment/validate-coupon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, tier: selectedPlan })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data.valid) {
+          setAppliedCoupon({ code: data.code, discount: data.discount, label: data.label || 'Promo Applied' });
+          setCouponError('');
+        } else {
+          setAppliedCoupon(null);
+          setCouponError(data.error || 'Invalid coupon code.');
+        }
+        return;
+      }
+      throw new Error('API unavailable');
+    } catch {
+      const fallback = LOCAL_FALLBACK_COUPONS[code];
+      if (!fallback) {
+        setAppliedCoupon(null);
+        setCouponError('Invalid or expired coupon code.');
+      } else if (fallback.tier !== 'all' && fallback.tier !== selectedPlan) {
+        setAppliedCoupon(null);
+        setCouponError(`Code ${code} applies to ${fallback.tier.toUpperCase()} plan only.`);
+      } else {
+        setAppliedCoupon({ code, discount: fallback.discount, label: fallback.label });
+        setCouponError('');
+      }
+    } finally {
+      setIsCheckingCoupon(false);
+    }
+  };
 
   return (
-    <div className="no-print fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden border border-slate-200">
+    <div className="no-print fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[95vh] flex flex-col overflow-hidden border border-slate-200">
         {/* Modal Header + Live Font/Spacing Controls */}
         <div className="px-4 sm:px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -223,67 +304,209 @@ export default function DownloadPreviewModal({
           </span>
         </div>
 
-        {/* Scrollable Exact A4 Pages Area */}
-        <div className="flex-1 overflow-y-auto bg-slate-200/80 p-5 sm:p-8 flex flex-col items-center gap-6">
-          {isGeneratingPreview && previewPages.length === 0 ? (
-            <div className="py-20 flex flex-col items-center gap-3 text-slate-600">
-              <RefreshCw className="w-7 h-7 animate-spin text-blue-600" />
-              <span className="text-xs font-semibold">Generating exact A4 download preview...</span>
-            </div>
-          ) : (
-            previewPages.map((dataUrl, idx) => (
-              <div key={idx} className="flex flex-col items-center gap-2 w-full max-w-[680px]">
-                <span className="text-[11px] font-mono font-bold text-slate-600 bg-white/90 px-3 py-0.5 rounded-full border border-slate-300 shadow-2xs">
-                  Page {idx + 1} of {totalPages} (A4)
-                </span>
-                <img
-                  src={dataUrl}
-                  alt={`Resume Page ${idx + 1}`}
-                  className="w-full rounded-sm shadow-xl border border-slate-300 bg-white"
-                />
+        {/* Split Body: Left Exact A4 Preview + Right Plan, Coupon & Download */}
+        <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+          {/* LEFT: Scrollable Exact A4 Pages Area */}
+          <div className="flex-1 lg:w-[62%] overflow-y-auto bg-slate-200/80 p-4 sm:p-6 flex flex-col items-center gap-5 border-b lg:border-b-0 lg:border-r border-slate-200">
+            {isGeneratingPreview && previewPages.length === 0 ? (
+              <div className="py-20 flex flex-col items-center gap-3 text-slate-600">
+                <RefreshCw className="w-7 h-7 animate-spin text-blue-600" />
+                <span className="text-xs font-semibold">Generating exact A4 download preview...</span>
               </div>
-            ))
-          )}
-        </div>
+            ) : (
+              previewPages.map((dataUrl, idx) => (
+                <div key={idx} className="flex flex-col items-center gap-2 w-full max-w-[620px]">
+                  <span className="text-[11px] font-mono font-bold text-slate-600 bg-white/90 px-3 py-0.5 rounded-full border border-slate-300 shadow-2xs">
+                    Page {idx + 1} of {totalPages} (A4)
+                  </span>
+                  <img
+                    src={dataUrl}
+                    alt={`Resume Page ${idx + 1}`}
+                    className="w-full rounded-sm shadow-xl border border-slate-300 bg-white"
+                  />
+                </div>
+              ))
+            )}
+          </div>
 
-        {/* Modal Footer Action Buttons */}
-        <div className="px-4 sm:px-6 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
-          >
-            Back to Editor
-          </button>
+          {/* RIGHT: Choose STD/PRO Plan, Coupon Code & Download Actions */}
+          <div className="lg:w-[38%] bg-slate-50/70 p-4 sm:p-5 overflow-y-auto flex flex-col justify-between gap-4">
+            <div className="space-y-3.5">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-black uppercase tracking-wider text-slate-900">
+                  Choose Download Pass
+                </h4>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  templateTier === 'pro'
+                    ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                }`}>
+                  Template: {templateTier === 'pro' ? 'PRO' : 'STD'}
+                </span>
+              </div>
 
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onConfirmDocxDownload}
-              disabled={isExportingDocx || isGeneratingPreview}
-              className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center gap-1.5 shadow-2xs transition cursor-pointer disabled:opacity-50"
-            >
-              {isExportingDocx ? (
-                <div className="w-3.5 h-3.5 border-2 border-slate-600 border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <FileDown className="w-4 h-4 text-blue-600" />
+              {/* Plan Cards: Standard vs Pro */}
+              <div className="space-y-2">
+                {['std', 'pro'].map((tierId) => {
+                  const p = PLAN_CONFIG[tierId];
+                  const isSelected = selectedPlan === tierId;
+                  return (
+                    <button
+                      key={tierId}
+                      type="button"
+                      onClick={() => handleSelectPlan(tierId)}
+                      className={`w-full text-left p-3 rounded-xl border transition cursor-pointer ${
+                        isSelected
+                          ? 'bg-white border-blue-600 ring-2 ring-blue-500/20 shadow-xs'
+                          : 'bg-white/80 border-slate-200 hover:border-blue-300'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full ${
+                            tierId === 'pro'
+                              ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                              : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          }`}>
+                            {p.badge}
+                          </span>
+                          <span className="text-xs font-bold text-slate-900">{p.name}</span>
+                        </div>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="text-[11px] text-slate-400 line-through">₹{p.mrp}</span>
+                          <span className="text-sm font-black text-slate-900">₹{p.offer}</span>
+                        </div>
+                      </div>
+                      <p className="text-[10.5px] text-slate-500 mt-1">{p.desc}</p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {templateTier === 'pro' && selectedPlan === 'std' && (
+                <p className="text-[10.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                  Note: Your active template is <strong>PRO</strong>. Select Pro Pass for this template, or switch to a Standard template in Design.
+                </p>
               )}
-              <span>Download Word (.docx)</span>
-            </button>
 
-            <button
-              type="button"
-              onClick={onConfirmPdfDownload}
-              disabled={isExportingPdf || isGeneratingPreview}
-              className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white flex items-center gap-1.5 shadow-md transition cursor-pointer disabled:opacity-50"
-            >
-              {isExportingPdf ? (
-                <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <Download className="w-4 h-4" />
-              )}
-              <span>Confirm & Download PDF</span>
-            </button>
+              {/* Coupon Code Box */}
+              <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-slate-800 flex items-center gap-1">
+                    <Tag className="w-3.5 h-3.5 text-blue-600" />
+                    Have a Coupon / College Code?
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleApplyCoupon(activePlan.defaultCoupon)}
+                    disabled={isCheckingCoupon}
+                    className="text-[10px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2 py-0.5 rounded-full transition cursor-pointer"
+                  >
+                    Tap: {activePlan.defaultCoupon}
+                  </button>
+                </div>
+
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                    placeholder={`Enter code (e.g. ${activePlan.defaultCoupon})`}
+                    className="flex-1 text-xs font-mono uppercase px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-blue-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleApplyCoupon()}
+                    disabled={isCheckingCoupon || !couponInput.trim()}
+                    className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer disabled:opacity-40"
+                  >
+                    {isCheckingCoupon ? '...' : 'Apply'}
+                  </button>
+                </div>
+
+                {appliedCoupon && (
+                  <div className="flex items-center justify-between text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
+                    <span className="font-semibold">✓ {appliedCoupon.code} applied (-₹{discountAmount})</span>
+                    <button
+                      type="button"
+                      onClick={() => { setAppliedCoupon(null); setCouponInput(''); }}
+                      className="text-[10px] underline cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+                {couponError && (
+                  <p className="text-[10.5px] text-rose-600 font-medium">{couponError}</p>
+                )}
+              </div>
+
+              {/* Price Breakdown Summary */}
+              <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1.5 text-xs">
+                <div className="flex justify-between text-slate-500">
+                  <span>Regular Price</span>
+                  <span className="line-through">₹{activePlan.mrp}</span>
+                </div>
+                <div className="flex justify-between text-slate-700 font-medium">
+                  <span>Introductory Launch Offer</span>
+                  <span>₹{activePlan.offer}</span>
+                </div>
+                {discountAmount > 0 && (
+                  <div className="flex justify-between text-emerald-700 font-semibold">
+                    <span>Coupon ({appliedCoupon.code})</span>
+                    <span>- ₹{discountAmount}</span>
+                  </div>
+                )}
+                <div className="pt-1.5 border-t border-slate-200 flex justify-between items-baseline font-black text-slate-950">
+                  <span>Final Payable</span>
+                  <span className="text-base text-blue-700">₹{finalPayable}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Download & Back Actions */}
+            <div className="space-y-2 pt-2 border-t border-slate-200">
+              <button
+                type="button"
+                onClick={onConfirmPdfDownload}
+                disabled={isExportingPdf || isGeneratingPreview}
+                className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer disabled:opacity-50"
+              >
+                {isExportingPdf ? (
+                  <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <Download className="w-4 h-4" />
+                )}
+                <span>Confirm &amp; Download PDF (₹{finalPayable})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onConfirmDocxDownload}
+                disabled={isExportingDocx || isGeneratingPreview}
+                className="w-full py-2 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-800 flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer disabled:opacity-50"
+              >
+                {isExportingDocx ? (
+                  <div className="w-3.5 h-3.5 border-2 border-slate-600 border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <FileDown className="w-4 h-4 text-blue-600" />
+                )}
+                <span>Download Word (.docx) (₹{finalPayable})</span>
+              </button>
+
+              <div className="flex items-center justify-between pt-1">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="text-xs font-semibold text-slate-600 hover:text-slate-900 underline cursor-pointer"
+                >
+                  ← Back to Editor
+                </button>
+                <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                  <ShieldCheck className="w-3 h-3" /> Instant A4 Export
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

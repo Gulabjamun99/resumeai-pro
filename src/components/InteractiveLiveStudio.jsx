@@ -2064,6 +2064,7 @@ export default function InteractiveLiveStudio({
         pagePaddingPx={effectiveAutoFitTokens.pagePaddingPx ?? 20}
         sidebarWidthPct={effectiveAutoFitTokens.sidebarWidthPct ?? 31}
         isTwoColumn={isTwoColumnTemplate}
+        templateTier={getTemplateTier(activeTplObj)}
         pageMode={pageMode}
         onAdjustScale={(newFontScale, newLineHeight, newPagePaddingPx, newSidebarWidthPct) => {
           autoFitActiveRef.current = false;
