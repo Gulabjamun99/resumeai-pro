@@ -410,15 +410,26 @@ export default function DownloadPreviewModal({
                   <input
                     type="text"
                     value={couponInput}
-                    onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                    onChange={(e) => {
+                      setCouponInput(e.target.value);
+                      if (couponError) setCouponError('');
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleApplyCoupon();
+                      }
+                    }}
                     placeholder={`Enter code (e.g. ${activePlan.defaultCoupon})`}
-                    className="flex-1 text-xs font-mono uppercase px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-blue-500"
+                    autoComplete="off"
+                    spellCheck={false}
+                    className="flex-1 min-w-0 bg-white text-slate-900 placeholder:text-slate-400 text-xs font-mono uppercase px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
                   />
                   <button
                     type="button"
                     onClick={() => handleApplyCoupon()}
                     disabled={isCheckingCoupon || !couponInput.trim()}
-                    className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer disabled:opacity-40"
+                    className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer disabled:opacity-40 shrink-0"
                   >
                     {isCheckingCoupon ? '...' : 'Apply'}
                   </button>

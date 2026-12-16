@@ -689,15 +689,16 @@ export default function InteractiveLiveStudio({
       await new Promise((r) => requestAnimationFrame(r));
       const res = await generatePdfPreview('resume-document');
       const pages = res?.pages || [];
+      setPreviewPages(pages);
 
-      // If Auto-Fit is active and preview still spills past pageMode, nudge down empirically (max 3 retries)
-      if (autoFitActiveRef.current && pages.length > pageMode && autoFitRetryRef.current < 3) {
+      // If Auto-Fit is active and preview still spills past pageMode, nudge down empirically (max 2 retries)
+      if (autoFitActiveRef.current && pages.length > pageMode && autoFitRetryRef.current < 2) {
         const curScale = effectiveAutoFitTokens.fontScale || 1.0;
         const curLh = effectiveAutoFitTokens.lineHeight || 1.35;
         if (curScale > 0.74 || curLh > 1.08) {
           autoFitRetryRef.current += 1;
-          const nextScale = Math.max(0.74, +(curScale - 0.03).toFixed(2));
-          const nextLh = Math.max(1.08, +(curLh - 0.03).toFixed(2));
+          const nextScale = Math.max(0.74, +(curScale - 0.04).toFixed(2));
+          const nextLh = Math.max(1.08, +(curLh - 0.04).toFixed(2));
           setManualScaleOverride({
             fontScale: nextScale,
             lineHeight: nextLh,
@@ -709,7 +710,6 @@ export default function InteractiveLiveStudio({
       }
 
       autoFitActiveRef.current = false;
-      setPreviewPages(pages);
     } catch (err) {
       console.error('Download preview generation failed:', err);
     } finally {

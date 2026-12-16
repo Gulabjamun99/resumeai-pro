@@ -27,6 +27,13 @@ test('Debug PDF Download and Capture Console Errors', async ({ page }) => {
   await expect(page.locator('text=Exact Download Preview (A4)')).toBeVisible({ timeout: 10000 });
   await expect(page.locator('img[alt="Resume Page 1"]')).toBeVisible({ timeout: 15000 });
 
+  // Verify Coupon Code input accepts typing and applies discount
+  const couponInput = page.locator('input[placeholder*="Enter code"]');
+  await couponInput.fill('launch50');
+  await expect(couponInput).toHaveValue('launch50');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(page.locator('text=LAUNCH50 applied')).toBeVisible({ timeout: 5000 });
+
   // Test Font Size (-) control, wait for 180ms debounce + preview regeneration to finish, then Confirm & Download PDF
   await page.locator('button[title="Decrease font size (1%)"]').click();
   await page.waitForTimeout(350);
