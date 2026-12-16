@@ -366,7 +366,7 @@ export default function ResumeCanvas({
             </h2>
             <div className="space-y-2">
               {education.map((edu, idx) => (
-                <div key={idx} className="text-xs">
+                <div key={idx} className="text-xs break-inside-avoid">
                   <div className="flex justify-between items-baseline font-bold text-slate-900">
                     <span>{edu.institution || "University"}</span>
                     <span className="text-[11px] font-normal italic text-slate-600">{edu.year}</span>
@@ -981,7 +981,7 @@ export default function ResumeCanvas({
             </h3>
             <div className="flex flex-col gap-2.5">
               {education.map((edu, idx) => (
-                <div key={idx} className="text-xs">
+                <div key={idx} className="text-xs break-inside-avoid">
                   <span className={`font-bold block leading-tight ${isDarkSidebar ? 'text-white' : 'text-slate-900'}`}>{edu.degree}</span>
                   {edu.institution && <span className={`block text-[11px] mt-0.5 ${isDarkSidebar ? 'text-slate-300' : 'text-slate-600'}`}>{edu.institution}</span>}
                   {(edu.year || edu.grade) && (
@@ -1005,7 +1005,7 @@ export default function ResumeCanvas({
             </h3>
             <div className={`flex flex-col gap-1 text-xs ${sidebarText}`}>
               {certifications.map((c, idx) => (
-                <div key={idx} className="flex items-start gap-1.5 text-[11px] leading-snug">
+                <div key={idx} className="flex items-start gap-1.5 text-[11px] leading-snug break-inside-avoid">
                   <span className="shrink-0">•</span>
                   <span>{typeof c === 'string' ? c : c.name || ''}</span>
                 </div>

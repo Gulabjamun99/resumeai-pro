@@ -259,6 +259,24 @@ export async function generatePdfPreview(elementId = 'resume-document') {
       }
     });
 
+    const previewTextLines = [];
+    const walkPreviewText = (node) => {
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const tag = node.tagName.toLowerCase();
+        if (tag === 'style' || tag === 'script' || tag === 'svg') return;
+        Array.from(node.childNodes).forEach(walkPreviewText);
+      } else if (node.nodeType === Node.TEXT_NODE) {
+        if (!node.textContent || !node.textContent.trim()) return;
+        extractVisualLines(node).forEach(vl => {
+          previewTextLines.push({
+            y: (vl.rect.top - rootRect.top) / zoomScale,
+            h: vl.rect.height / zoomScale
+          });
+        });
+      }
+    };
+    walkPreviewText(element);
+
     const fullColumnBgs = [];
     const asideEl = element.querySelector('aside');
     const mainEl = element.querySelector('main');
@@ -340,14 +358,25 @@ export async function generatePdfPreview(elementId = 'resume-document') {
       }
       let safeEndPx = endPx;
       for (const blk of atomicBlocks) {
-        if (blk.top < endPx && blk.bottom > endPx && blk.top > cursorPx + usablePx * 0.82) {
+        if (blk.top < endPx && blk.bottom > endPx && blk.top > cursorPx + usablePx * 0.80) {
           if (blk.top - 2 < safeEndPx) safeEndPx = blk.top - 2;
         }
       }
       for (const blk of atomicBlocks) {
-        if (blk.isHeading && blk.top >= safeEndPx - 65 && blk.top < safeEndPx && blk.top > cursorPx + usablePx * 0.80) {
+        if (blk.isHeading && blk.top >= safeEndPx - 65 && blk.top < safeEndPx && blk.top > cursorPx + usablePx * 0.78) {
           safeEndPx = blk.top - 4;
         }
+      }
+      for (let pass = 0; pass < 6; pass++) {
+        let adjusted = false;
+        for (const ln of previewTextLines) {
+          const lnBottom = ln.y + ln.h;
+          if (ln.y < safeEndPx && lnBottom > safeEndPx && ln.y > cursorPx + usablePx * 0.76) {
+            safeEndPx = ln.y - 1.5;
+            adjusted = true;
+          }
+        }
+        if (!adjusted) break;
       }
       pages.push({
         startPx: cursorPx,
@@ -461,6 +490,24 @@ export async function exportResumeToPdf(
         });
       }
     });
+
+    const previewTextLines = [];
+    const walkPreviewText = (node) => {
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const tag = node.tagName.toLowerCase();
+        if (tag === 'style' || tag === 'script' || tag === 'svg') return;
+        Array.from(node.childNodes).forEach(walkPreviewText);
+      } else if (node.nodeType === Node.TEXT_NODE) {
+        if (!node.textContent || !node.textContent.trim()) return;
+        extractVisualLines(node).forEach(vl => {
+          previewTextLines.push({
+            y: (vl.rect.top - rootRect.top) / zoomScale,
+            h: vl.rect.height / zoomScale
+          });
+        });
+      }
+    };
+    walkPreviewText(element);
 
     const linkBoxes = [];
     element.querySelectorAll('a[href]').forEach(a => {
@@ -611,21 +658,26 @@ export async function exportResumeToPdf(
       // Snap break upward before any straddling block or text line so nothing is sliced
       let safeEndPx = endPx;
       for (const blk of atomicBlocks) {
-        if (blk.top < endPx && blk.bottom > endPx && blk.top > cursorPx + usablePx * 0.82) {
+        if (blk.top < endPx && blk.bottom > endPx && blk.top > cursorPx + usablePx * 0.80) {
           if (blk.top - 2 < safeEndPx) safeEndPx = blk.top - 2;
         }
       }
       // Prevent orphan headings (e.g., KEY PROJECTS alone at the bottom of a page)
       for (const blk of atomicBlocks) {
-        if (blk.isHeading && blk.top >= safeEndPx - 65 && blk.top < safeEndPx && blk.top > cursorPx + usablePx * 0.80) {
+        if (blk.isHeading && blk.top >= safeEndPx - 65 && blk.top < safeEndPx && blk.top > cursorPx + usablePx * 0.78) {
           safeEndPx = blk.top - 4;
         }
       }
-      for (const ln of textLines) {
-        const lnBottom = ln.y + ln.h;
-        if (ln.y < safeEndPx && lnBottom > safeEndPx && ln.y > cursorPx + usablePx * 0.82) {
-          if (ln.y - 1 < safeEndPx) safeEndPx = ln.y - 1;
+      for (let pass = 0; pass < 6; pass++) {
+        let adjusted = false;
+        for (const ln of textLines) {
+          const lnBottom = ln.y + ln.h;
+          if (ln.y < safeEndPx && lnBottom > safeEndPx && ln.y > cursorPx + usablePx * 0.76) {
+            safeEndPx = ln.y - 1.5;
+            adjusted = true;
+          }
         }
+        if (!adjusted) break;
       }
 
       pages.push({
