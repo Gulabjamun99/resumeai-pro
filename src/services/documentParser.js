@@ -751,37 +751,82 @@ export async function parseDocumentFile(file, onProgress) {
     throw new Error(`Old Word (.doc) file "${fileName}" appears encrypted or empty. Please Save As .docx or PDF in MS Word / Google Docs and upload again.`);
   }
 
-  // 2. Microsoft Word (.docx)
+  // 2. Microsoft Word (.docx) — Hybrid (XML Text + Embedded Images)
   if (extension === 'docx') {
-    if (onProgress) onProgress("Extracting Word document structure...");
+    if (onProgress) onProgress("Extracting Word document structure & embedded images...");
     let docxText = "";
+    const docxImages = [];
     try {
       const mammoth = await import('mammoth');
       const arrayBuffer = typeof file.arrayBuffer === 'function' ? await file.arrayBuffer() : null;
       if (arrayBuffer) {
         const result = await mammoth.extractRawText({ arrayBuffer });
         docxText = result.value || "";
+
+        // Also extract embedded images (e.g. role lists, tables, or scanned sections pasted as PNG/JPEG)
+        try {
+          const supportedMimes = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp']);
+          await mammoth.convertToHtml(
+            { arrayBuffer },
+            {
+              convertImage: mammoth.images.imgElement(async (image) => {
+                try {
+                  const rawMime = String(image?.contentType || '').toLowerCase();
+                  if (!supportedMimes.has(rawMime)) return { src: '' };
+                  const base64 = await image.read('base64');
+                  if (base64 && base64.length >= 2500) {
+                    docxImages.push({
+                      mimeType: rawMime === 'image/jpg' ? 'image/jpeg' : rawMime,
+                      data: base64
+                    });
+                  }
+                } catch (_) {}
+                return { src: '' };
+              })
+            }
+          );
+        } catch (imgErr) {
+          console.warn("DOCX embedded image extraction warning:", imgErr);
+        }
       }
     } catch (err) {
       console.warn("Mammoth DOCX extraction warning:", err);
     }
 
-    if (!docxText || docxText.trim().length <= 20) {
+    // Prioritize largest images (up to 4) so text-bearing screenshots aren't crowded out by small icons/QR codes
+    const selectedDocxImages = docxImages
+      .sort((a, b) => b.data.length - a.data.length)
+      .slice(0, 4);
+
+    if ((!docxText || docxText.trim().length <= 20) && selectedDocxImages.length === 0) {
       throw new Error(`Could not extract readable text from "${fileName}". Please ensure it is a valid .docx file.`);
     }
 
-    if (docxText && docxText.trim().length > 20) {
-      if (onProgress) onProgress("Synthesizing CV data with ResuFrame AI...");
-      try {
-        const aiResult = await parseCvWithGemini(docxText);
-        if (aiResult && (aiResult.header?.name || aiResult.experiences?.length > 0)) {
-          return normalizeCvSchema(aiResult);
-        }
-      } catch (aiErr) {
-        console.warn("AI parser error on DOCX:", aiErr);
+    if (onProgress) {
+      onProgress(
+        selectedDocxImages.length > 0
+          ? `Reading text + ${selectedDocxImages.length} embedded image(s) with ResuFrame AI...`
+          : "Synthesizing CV data with ResuFrame AI..."
+      );
+    }
+
+    try {
+      const promptText = (docxText && docxText.trim().length > 20)
+        ? docxText
+        : "This DOCX contains embedded image(s) with minimal selectable XML text. Extract ALL visible resume text, sections, roles, skills, experience, education, and contact details from the attached image(s).";
+      const aiResult = await parseCvWithGemini(promptText, selectedDocxImages);
+      if (aiResult && (aiResult.header?.name || aiResult.experiences?.length > 0)) {
+        return normalizeCvSchema(aiResult);
       }
+    } catch (aiErr) {
+      console.warn("AI parser error on DOCX:", aiErr);
+    }
+
+    if (docxText && docxText.trim().length > 20) {
       return normalizeCvSchema(parseDeterministicCvText(docxText, file.name));
     }
+
+    throw new Error(`Could not extract readable content from "${fileName}". Please retry or upload a PDF version.`);
   }
 
   // 3. Plain Text (.txt)
