@@ -165,7 +165,7 @@ export async function callGeminiApi(promptText, systemInstruction = "", chatHist
         responseMimeType: customConfig?.responseMimeType || undefined,
         ...(serverImages.length > 0 ? { images: serverImages } : {})
       }),
-      signal: AbortSignal.timeout(35000)
+      signal: AbortSignal.timeout(serverImages.length > 0 ? 55000 : 35000)
     });
     if (serverRes.ok) {
       const serverData = await serverRes.json();

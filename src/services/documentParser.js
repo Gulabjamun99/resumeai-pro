@@ -846,7 +846,7 @@ export async function parseDocumentFile(file, onProgress) {
             fullText += pageText + "\n\n";
           }
           // Render page image for scanned OR hybrid (half-text + half-image) PDFs
-          if (pageText.trim().length < 450) {
+          if (pageText.trim().length < 1200) {
             const img = await renderPageImage(page);
             if (img) pageImages.push(img);
           }
@@ -887,15 +887,24 @@ export async function parseDocumentFile(file, onProgress) {
             console.warn("AI parser error for PDF text:", aiErr);
           }
 
-          // Hybrid check: if text was sparse (< 450 chars) or missed experiences/skills, also check Vision
+          // Hybrid check: if text was sparse (< 450 chars) or missed core sections (experiences / skills / education), also check Vision
           const aiRichness = (aiResult?.experiences?.length || 0) * 3 + (aiResult?.skills?.length || 0) + (aiResult?.projects?.length || 0);
-          if (pageImages.length > 0 && (fullText.trim().length < 450 || aiRichness < 3)) {
+          const missingCoreSection = !aiResult?.experiences?.length || !aiResult?.skills?.length || !aiResult?.education?.length;
+          if (pageImages.length > 0 && (fullText.trim().length < 450 || aiRichness < 3 || missingCoreSection)) {
             if (onProgress) onProgress("Checking hybrid image sections via ResuFrame Vision...");
             try {
               const visionResult = await runVisionFallback();
-              const visRichness = (visionResult?.experiences?.length || 0) * 3 + (visionResult?.skills?.length || 0) + (visionResult?.projects?.length || 0);
-              if (visionResult && visRichness > aiRichness) {
-                return normalizeCvSchema(visionResult);
+              if (visionResult) {
+                const visRichness = (visionResult.experiences?.length || 0) * 3 + (visionResult.skills?.length || 0) + (visionResult.projects?.length || 0);
+                if (!aiResult || visRichness > aiRichness) {
+                  return normalizeCvSchema(visionResult);
+                }
+                // Merge any missing sections from Vision into text aiResult
+                if (!aiResult.skills?.length && visionResult.skills?.length) aiResult.skills = visionResult.skills;
+                if (!aiResult.itSkills?.length && visionResult.itSkills?.length) aiResult.itSkills = visionResult.itSkills;
+                if (!aiResult.education?.length && visionResult.education?.length) aiResult.education = visionResult.education;
+                if (!aiResult.experiences?.length && visionResult.experiences?.length) aiResult.experiences = visionResult.experiences;
+                if (!aiResult.customSections?.length && visionResult.customSections?.length) aiResult.customSections = visionResult.customSections;
               }
             } catch (_) {}
           }
