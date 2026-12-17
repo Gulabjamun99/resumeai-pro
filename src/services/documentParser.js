@@ -817,6 +817,23 @@ export async function parseDocumentFile(file, onProgress) {
         
         let fullText = "";
         const pageImages = [];
+        const renderPageImage = async (page) => {
+          if (typeof document === 'undefined') return null;
+          try {
+            const viewport = page.getViewport({ scale: 1.0 });
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            return canvas.toDataURL('image/jpeg', 0.72);
+          } catch (canvasErr) {
+            console.warn("PDF canvas rendering for vision failed:", canvasErr);
+            return null;
+          }
+        };
 
         for (let pNum = 1; pNum <= Math.min(pdf.numPages, 3); pNum++) {
           const page = await pdf.getPage(pNum);
@@ -827,35 +844,31 @@ export async function parseDocumentFile(file, onProgress) {
 
           if (pageText.trim().length >= 40) {
             fullText += pageText + "\n\n";
-          } else if (typeof document !== 'undefined') {
-            // Scanned / raster / Canva PDF page with little/no selectable text: render compact white-bg JPEG for fast Vision OCR
-            try {
-              const viewport = page.getViewport({ scale: 1.0 });
-              const canvas = document.createElement('canvas');
-              canvas.width = viewport.width;
-              canvas.height = viewport.height;
-              const ctx = canvas.getContext('2d');
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, canvas.width, canvas.height);
-              await page.render({ canvasContext: ctx, viewport }).promise;
-              pageImages.push(canvas.toDataURL('image/jpeg', 0.72));
-            } catch (canvasErr) {
-              console.warn("PDF canvas rendering for vision failed:", canvasErr);
-            }
+          }
+          // Render page image for scanned OR hybrid (half-text + half-image) PDFs
+          if (pageText.trim().length < 450) {
+            const img = await renderPageImage(page);
+            if (img) pageImages.push(img);
           }
         }
 
-        // If it was a scanned/image PDF with minimal selectable text, run ResuFrame Vision
+        const runVisionFallback = async () => {
+          if (pageImages.length === 0) return null;
+          let visionResult = await parseCvWithGeminiVision(pageImages);
+          if ((!visionResult || (!visionResult.header?.name && !visionResult.experiences?.length)) && pageImages.length > 2) {
+            visionResult = await parseCvWithGeminiVision(pageImages.slice(0, 2));
+          }
+          if ((!visionResult || (!visionResult.header?.name && !visionResult.experiences?.length)) && pageImages.length > 1) {
+            visionResult = await parseCvWithGeminiVision(pageImages.slice(0, 1));
+          }
+          return visionResult;
+        };
+
+        // 1) Pure scanned/image PDF (< 100 selectable chars)
         if (fullText.trim().length < 100 && pageImages.length > 0) {
           if (onProgress) onProgress("Extracting scanned text via ResuFrame Vision...");
           try {
-            let visionResult = await parseCvWithGeminiVision(pageImages);
-            if ((!visionResult || (!visionResult.header?.name && !visionResult.experiences?.length)) && pageImages.length > 2) {
-              visionResult = await parseCvWithGeminiVision(pageImages.slice(0, 2));
-            }
-            if ((!visionResult || (!visionResult.header?.name && !visionResult.experiences?.length)) && pageImages.length > 1) {
-              visionResult = await parseCvWithGeminiVision(pageImages.slice(0, 1));
-            }
+            const visionResult = await runVisionFallback();
             if (visionResult && (visionResult.header?.name || visionResult.experiences?.length > 0)) {
               return normalizeCvSchema(visionResult);
             }
@@ -864,16 +877,31 @@ export async function parseDocumentFile(file, onProgress) {
           }
         }
 
-        // If digital text was extracted, run ResuFrame AI
+        // 2) Digital or Hybrid (Half-Text + Half-Image) PDF
         if (fullText.trim().length >= 30) {
           if (onProgress) onProgress("Extracting candidate facts via ResuFrame AI...");
+          let aiResult = null;
           try {
-            const aiResult = await parseCvWithGemini(fullText);
-            if (aiResult && (aiResult.header?.name || aiResult.experiences?.length > 0)) {
-              return normalizeCvSchema(aiResult);
-            }
+            aiResult = await parseCvWithGemini(fullText);
           } catch (aiErr) {
             console.warn("AI parser error for PDF text:", aiErr);
+          }
+
+          // Hybrid check: if text was sparse (< 450 chars) or missed experiences/skills, also check Vision
+          const aiRichness = (aiResult?.experiences?.length || 0) * 3 + (aiResult?.skills?.length || 0) + (aiResult?.projects?.length || 0);
+          if (pageImages.length > 0 && (fullText.trim().length < 450 || aiRichness < 3)) {
+            if (onProgress) onProgress("Checking hybrid image sections via ResuFrame Vision...");
+            try {
+              const visionResult = await runVisionFallback();
+              const visRichness = (visionResult?.experiences?.length || 0) * 3 + (visionResult?.skills?.length || 0) + (visionResult?.projects?.length || 0);
+              if (visionResult && visRichness > aiRichness) {
+                return normalizeCvSchema(visionResult);
+              }
+            } catch (_) {}
+          }
+
+          if (aiResult && (aiResult.header?.name || aiResult.experiences?.length > 0)) {
+            return normalizeCvSchema(aiResult);
           }
           return normalizeCvSchema(parseDeterministicCvText(fullText, file.name));
         }

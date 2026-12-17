@@ -264,10 +264,10 @@ CRITICAL INGESTION & ATS OPTIMIZATION MANDATE:
 2. COMPANY vs ROLE & EXPERIENCE vs SUMMARY PRESERVATION:
    - Accurately separate company names from job roles (most recent job FIRST).
    - If a section titled "PROFESSIONAL SUMMARY" or "WORK PROFILE" actually lists employers, dates (e.g. Jan 2020 - Present), and "Roles & Responsibilities", extract it into "experiences[]" (NEVER dump job history into header.summary).
-3. DOMAIN SKILL BIFURCATION & EXTRA SECTIONS:
+3. DOMAIN SKILL BIFURCATION, QR/GRAPHIC IGNORE & EXTRA SECTIONS:
    - Surface all real domain/functional ATS keywords present in the CV into "skills", and software/IT/AI tools into "itSkills" (deduplicated).
-   - Put extra sections (Personal Details, Achievements, Awards, Certifications, etc.) into their proper fields or "customSections".
-   - Strip any unreadable glyph boxes (□) or symbol artifacts.
+   - Put extra sections (Personal Details, Skills/Positions Hired For, Achievements, Awards, Certifications, etc.) into their proper fields or "customSections" (with "placement": "sidebar" | "main").
+   - Ignore QR codes, decorative icons, and graphic badges — extract only real CV text. Strip any unreadable glyph boxes (□) or symbol artifacts.
 4. 100% ATS POLISH & CORPORATE ENGLISH:
    - Upgrade weak/passive phrasing ("Responsible for...", "Worked on...") into strong active Corporate English action verbs ("Led...", "Executed...", "Delivered...") while keeping 100% of original facts and metrics intact.
    - Split long walls of text into crisp, scannable ATS bullets sized for a clean 1–2 A4 page layout.`;
