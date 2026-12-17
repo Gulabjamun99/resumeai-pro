@@ -4,6 +4,10 @@
 
 import { applyCors, checkRateLimit } from '../_security.js';
 
+export const config = {
+  maxDuration: 60
+};
+
 export default async function handler(req, res) {
   // 1. CORS & IP Rate-Limit Protection
   const cors = applyCors(req, res);

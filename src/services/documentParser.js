@@ -651,9 +651,9 @@ export async function parseDocumentFile(file, onProgress) {
     }
   }
 
-  // 2a. Legacy Word (.doc): Support HTML/RTF-based .doc exports (Naukri/portals), guide cleanly on OLE2 binary .doc
+  // 2a. Legacy Word (.doc): Support HTML/RTF AND binary OLE2 (.doc) text extraction
   if (extension === 'doc') {
-    if (onProgress) onProgress("Inspecting Word (.doc) document...");
+    if (onProgress) onProgress("Extracting Word (.doc) document...");
     const rawDoc = await readTextSafe(file);
     let extractedDocText = "";
 
@@ -681,9 +681,61 @@ export async function parseDocumentFile(file, onProgress) {
         .replace(/[ \t]+/g, ' ')
         .replace(/\n{3,}/g, '\n\n')
         .trim();
+    } else if (typeof file.arrayBuffer === 'function') {
+      // OLE2 binary Word 97-2003 (.doc) text stream extraction (UTF-16LE + ASCII runs)
+      try {
+        const buf = new Uint8Array(await file.arrayBuffer());
+        const chunks = [];
+        const noiseRegex = /^(?:Root Entry|WordDocument|1Table|0Table|SummaryInformation|DocumentSummaryInformation|CompObj|ObjectPool|MsoDataStore|Normal|Default Paragraph Font|Table Normal|No List|Times New Roman|Calibri|Cambria|Arial|Tahoma|Verdana|Symbol|Wingdings|Microsoft Word|Heading \d+)$/i;
+
+        // Pass 1: UTF-16LE text runs (common in MS Word .doc)
+        let uRun = '';
+        for (let i = 0; i + 1 < buf.length; i += 2) {
+          const lo = buf[i];
+          const hi = buf[i + 1];
+          if (hi === 0 && ((lo >= 32 && lo <= 126) || lo === 9 || lo === 10 || lo === 13)) {
+            uRun += lo === 13 ? '\n' : String.fromCharCode(lo);
+          } else {
+            if (uRun.trim().length >= 8 && /[a-zA-Z]{2,}/.test(uRun) && !noiseRegex.test(uRun.trim())) {
+              chunks.push(uRun.trim());
+            }
+            uRun = '';
+          }
+        }
+        if (uRun.trim().length >= 8 && /[a-zA-Z]{2,}/.test(uRun) && !noiseRegex.test(uRun.trim())) {
+          chunks.push(uRun.trim());
+        }
+
+        // Pass 2: ASCII runs fallback if UTF-16LE yielded minimal text
+        if (chunks.join('\n').length < 80) {
+          let aRun = '';
+          for (let i = 0; i < buf.length; i++) {
+            const b = buf[i];
+            if ((b >= 32 && b <= 126) || b === 9 || b === 10 || b === 13) {
+              aRun += b === 13 ? '\n' : String.fromCharCode(b);
+            } else {
+              if (aRun.trim().length >= 12 && /[a-zA-Z]{3,}/.test(aRun) && !noiseRegex.test(aRun.trim())) {
+                chunks.push(aRun.trim());
+              }
+              aRun = '';
+            }
+          }
+          if (aRun.trim().length >= 12 && /[a-zA-Z]{3,}/.test(aRun) && !noiseRegex.test(aRun.trim())) {
+            chunks.push(aRun.trim());
+          }
+        }
+
+        extractedDocText = Array.from(new Set(chunks))
+          .join('\n')
+          .replace(/[\uE000-\uF8FF]/g, '•')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+      } catch (binErr) {
+        console.warn("Binary .doc extraction error:", binErr);
+      }
     }
 
-    if (extractedDocText && extractedDocText.length >= 40) {
+    if (extractedDocText && extractedDocText.length >= 60) {
       if (onProgress) onProgress("Synthesizing CV data with ResuFrame AI...");
       try {
         const aiResult = await parseCvWithGemini(extractedDocText);
@@ -691,12 +743,12 @@ export async function parseDocumentFile(file, onProgress) {
           return normalizeCvSchema(aiResult);
         }
       } catch (aiErr) {
-        console.warn("AI parser error on HTML/RTF .doc:", aiErr);
+        console.warn("AI parser error on .doc:", aiErr);
       }
       return normalizeCvSchema(parseDeterministicCvText(extractedDocText, file.name));
     }
 
-    throw new Error(`Old Word (.doc) format detected ("${fileName}"). For 100% accurate parsing, please open it in MS Word or Google Docs and Save As .docx or PDF, then upload again (takes 5 seconds).`);
+    throw new Error(`Old Word (.doc) file "${fileName}" appears encrypted or empty. Please Save As .docx or PDF in MS Word / Google Docs and upload again.`);
   }
 
   // 2. Microsoft Word (.docx)
@@ -776,9 +828,9 @@ export async function parseDocumentFile(file, onProgress) {
           if (pageText.trim().length >= 40) {
             fullText += pageText + "\n\n";
           } else if (typeof document !== 'undefined') {
-            // Scanned / raster / Canva PDF page with little/no selectable text: render on WHITE background for Gemini Vision
+            // Scanned / raster / Canva PDF page with little/no selectable text: render compact white-bg JPEG for fast Vision OCR
             try {
-              const viewport = page.getViewport({ scale: 1.15 });
+              const viewport = page.getViewport({ scale: 1.0 });
               const canvas = document.createElement('canvas');
               canvas.width = viewport.width;
               canvas.height = viewport.height;
@@ -786,7 +838,7 @@ export async function parseDocumentFile(file, onProgress) {
               ctx.fillStyle = '#ffffff';
               ctx.fillRect(0, 0, canvas.width, canvas.height);
               await page.render({ canvasContext: ctx, viewport }).promise;
-              pageImages.push(canvas.toDataURL('image/jpeg', 0.78));
+              pageImages.push(canvas.toDataURL('image/jpeg', 0.72));
             } catch (canvasErr) {
               console.warn("PDF canvas rendering for vision failed:", canvasErr);
             }
@@ -800,6 +852,9 @@ export async function parseDocumentFile(file, onProgress) {
             let visionResult = await parseCvWithGeminiVision(pageImages);
             if ((!visionResult || (!visionResult.header?.name && !visionResult.experiences?.length)) && pageImages.length > 2) {
               visionResult = await parseCvWithGeminiVision(pageImages.slice(0, 2));
+            }
+            if ((!visionResult || (!visionResult.header?.name && !visionResult.experiences?.length)) && pageImages.length > 1) {
+              visionResult = await parseCvWithGeminiVision(pageImages.slice(0, 1));
             }
             if (visionResult && (visionResult.header?.name || visionResult.experiences?.length > 0)) {
               return normalizeCvSchema(visionResult);

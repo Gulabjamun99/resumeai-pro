@@ -642,7 +642,9 @@ export default function App() {
                   accept=".pdf,.docx,.doc,.txt,image/png,image/jpeg"
                   className="hidden"
                   onChange={(e) => {
-                    if (e.target.files?.[0]) handleProcessFile(e.target.files[0]);
+                    const f = e.target.files?.[0];
+                    e.target.value = '';
+                    if (f) handleProcessFile(f);
                   }}
                 />
 
@@ -780,7 +782,9 @@ export default function App() {
                   accept=".pdf,.docx,.doc,.txt,image/png,image/jpeg"
                   className="hidden"
                   onChange={(e) => {
-                    if (e.target.files?.[0]) handleProcessFile(e.target.files[0]);
+                    const f = e.target.files?.[0];
+                    e.target.value = '';
+                    if (f) handleProcessFile(f);
                   }}
                 />
                 <FileCheck className="w-8 h-8 text-emerald-600 mb-2" />

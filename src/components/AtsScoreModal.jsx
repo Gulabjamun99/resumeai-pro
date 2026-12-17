@@ -33,7 +33,7 @@ export default function AtsScoreModal({ isOpen, onClose, currentCv = null, onLoa
       const evaluation = evaluateCvAtsScore(parsed, jdText);
       setResult(evaluation);
     } catch (err) {
-      setError(err.message || 'Failed to analyze CV. Please try a valid PDF, DOCX, or TXT file.');
+      setError(err.message || 'Failed to analyze CV. Please try a valid PDF, DOCX, DOC, TXT, or Image file.');
     } finally {
       setIsAnalyzing(false);
       setStatusText('');
@@ -136,7 +136,9 @@ export default function AtsScoreModal({ isOpen, onClose, currentCv = null, onLoa
                   accept=".pdf,.docx,.doc,.txt,image/png,image/jpeg"
                   className="hidden"
                   onChange={(e) => {
-                    if (e.target.files?.[0]) handleFileUpload(e.target.files[0]);
+                    const f = e.target.files?.[0];
+                    e.target.value = '';
+                    if (f) handleFileUpload(f);
                   }}
                 />
                 <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3 shadow-2xs">
