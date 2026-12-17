@@ -312,7 +312,7 @@ CRITICAL EXTRACTION & ATS OPTIMIZATION RULES:
    - Upgrade weak/passive phrasing ("Responsible for...", "Worked on...") into strong active Corporate English action verbs ("Led...", "Executed...", "Streamlined...") with zero grammar errors.
    - Split long walls of text into crisp, scannable 1–2 line ATS bullets so dense CVs fit cleanly within a maximum of 2 A4 pages — WITHOUT dropping a single company, role, date, metric, skill, tool, degree, certification, or custom section.`;
 
-  const prompt = `${hasImages ? 'Combined Raw Document Text + Attached Page Images (extract from BOTH the text stream AND any text embedded inside images, ignoring QR codes/icons):\n' : 'Raw Document Text:\n'}"""\n${(extractedText || '').slice(0, 30000)}\n"""\n\nParse into strictly valid JSON matching this schema:\n${COMMON_PARSING_SCHEMA_PROMPT}`;
+  const prompt = `${hasImages ? 'CRITICAL MULTIMODAL INSTRUCTION: Attached are the rendered page image(s) AND the extracted raw text stream. Carefully inspect EVERY visual region of the attached page image(s) (especially sidebars, columns, colored panels, tables, Skills/Positions Hired For, IT Skills, Certifications, Contact, Education, or Experience boxes) and extract ALL text visible in the images that may be missing from the raw text stream (ignoring QR codes/decorative icons). Merge both sources into 100% complete JSON.\n\nRaw Text Stream:\n' : 'Raw Document Text:\n'}"""\n${(extractedText || '').slice(0, 30000)}\n"""\n\nParse into strictly valid JSON matching this schema:\n${COMMON_PARSING_SCHEMA_PROMPT}`;
 
   try {
     const rawResult = await callGeminiApi(prompt, systemInstruction, [], { responseMimeType: "application/json" }, hasImages ? inlineImages : []);

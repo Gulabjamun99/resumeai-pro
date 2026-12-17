@@ -817,10 +817,12 @@ export async function parseDocumentFile(file, onProgress) {
         
         let fullText = "";
         const pageImages = [];
+        const imgScale = pdf.numPages === 1 ? 1.5 : 1.15;
+        const imgQuality = pdf.numPages === 1 ? 0.80 : 0.75;
         const renderPageImage = async (page) => {
           if (typeof document === 'undefined') return null;
           try {
-            const viewport = page.getViewport({ scale: 1.0 });
+            const viewport = page.getViewport({ scale: imgScale });
             const canvas = document.createElement('canvas');
             canvas.width = viewport.width;
             canvas.height = viewport.height;
@@ -828,7 +830,7 @@ export async function parseDocumentFile(file, onProgress) {
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             await page.render({ canvasContext: ctx, viewport }).promise;
-            return canvas.toDataURL('image/jpeg', 0.72);
+            return canvas.toDataURL('image/jpeg', imgQuality);
           } catch (canvasErr) {
             console.warn("PDF canvas rendering for vision failed:", canvasErr);
             return null;
@@ -851,7 +853,14 @@ export async function parseDocumentFile(file, onProgress) {
             const ops = await page.getOperatorList();
             const OPS = pdfjsLib.OPS || {};
             hasEmbeddedImage = Array.isArray(ops?.fnArray) && ops.fnArray.some(
-              fn => fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject || fn === OPS.paintImageMaskXObject
+              fn =>
+                fn === OPS.paintImageXObject ||
+                fn === OPS.paintInlineImageXObject ||
+                fn === OPS.paintImageMaskXObject ||
+                fn === OPS.paintImageXObjectRepeat ||
+                fn === OPS.paintImageMaskXObjectGroup ||
+                fn === OPS.paintInlineImageXObjectGroup ||
+                fn === OPS.paintFormXObjectBegin
             );
           } catch (_) {}
 
