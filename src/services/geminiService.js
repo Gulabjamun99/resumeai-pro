@@ -284,10 +284,11 @@ CRITICAL INGESTION & ATS OPTIMIZATION MANDATE:
 }
 
 /**
- * High-Precision Text Parser for Extracted PDF / DOCX / TXT Streams
+ * High-Precision Multimodal Text + Embedded-Image Parser for PDF / DOCX / TXT Streams
  */
-export async function parseCvWithGemini(extractedText) {
-  if (!extractedText || extractedText.trim().length === 0) return null;
+export async function parseCvWithGemini(extractedText, inlineImages = []) {
+  const hasImages = Array.isArray(inlineImages) && inlineImages.length > 0;
+  if ((!extractedText || extractedText.trim().length === 0) && !hasImages) return null;
 
   const systemInstruction = `You are the Senior ATS Document Parser at ResumeAI Pro.
 Your task is to extract every candidate fact from the provided raw text stream into structured JSON.
@@ -311,10 +312,10 @@ CRITICAL EXTRACTION & ATS OPTIMIZATION RULES:
    - Upgrade weak/passive phrasing ("Responsible for...", "Worked on...") into strong active Corporate English action verbs ("Led...", "Executed...", "Streamlined...") with zero grammar errors.
    - Split long walls of text into crisp, scannable 1–2 line ATS bullets so dense CVs fit cleanly within a maximum of 2 A4 pages — WITHOUT dropping a single company, role, date, metric, skill, tool, degree, certification, or custom section.`;
 
-  const prompt = `Raw Document Text:\n"""\n${extractedText.slice(0, 30000)}\n"""\n\nParse into strictly valid JSON matching this schema:\n${COMMON_PARSING_SCHEMA_PROMPT}`;
+  const prompt = `${hasImages ? 'Combined Raw Document Text + Attached Page Images (extract from BOTH the text stream AND any text embedded inside images, ignoring QR codes/icons):\n' : 'Raw Document Text:\n'}"""\n${(extractedText || '').slice(0, 30000)}\n"""\n\nParse into strictly valid JSON matching this schema:\n${COMMON_PARSING_SCHEMA_PROMPT}`;
 
   try {
-    const rawResult = await callGeminiApi(prompt, systemInstruction, [], { responseMimeType: "application/json" });
+    const rawResult = await callGeminiApi(prompt, systemInstruction, [], { responseMimeType: "application/json" }, hasImages ? inlineImages : []);
     return parseJsonSafely(rawResult);
   } catch (err) {
     console.error("Gemini Text Parsing error:", err);

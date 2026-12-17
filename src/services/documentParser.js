@@ -845,8 +845,18 @@ export async function parseDocumentFile(file, onProgress) {
           if (pageText.trim().length >= 40) {
             fullText += pageText + "\n\n";
           }
-          // Render page image for scanned OR hybrid (half-text + half-image) PDFs
-          if (pageText.trim().length < 1200) {
+
+          let hasEmbeddedImage = false;
+          try {
+            const ops = await page.getOperatorList();
+            const OPS = pdfjsLib.OPS || {};
+            hasEmbeddedImage = Array.isArray(ops?.fnArray) && ops.fnArray.some(
+              fn => fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject || fn === OPS.paintImageMaskXObject
+            );
+          } catch (_) {}
+
+          // Render page image for scanned OR hybrid (contains embedded image or sparse text) PDFs
+          if (pageText.trim().length < 1200 || hasEmbeddedImage) {
             const img = await renderPageImage(page);
             if (img) pageImages.push(img);
           }
@@ -877,34 +887,22 @@ export async function parseDocumentFile(file, onProgress) {
           }
         }
 
-        // 2) Digital or Hybrid (Half-Text + Half-Image) PDF
+        // 2) Digital or Hybrid Multimodal (Selectable Text + Embedded Images in 1 call)
         if (fullText.trim().length >= 30) {
-          if (onProgress) onProgress("Extracting candidate facts via ResuFrame AI...");
+          if (onProgress) onProgress(pageImages.length > 0 ? "Extracting text & embedded images via ResuFrame AI..." : "Extracting candidate facts via ResuFrame AI...");
           let aiResult = null;
           try {
-            aiResult = await parseCvWithGemini(fullText);
+            aiResult = await parseCvWithGemini(fullText, pageImages);
           } catch (aiErr) {
             console.warn("AI parser error for PDF text:", aiErr);
           }
 
-          // Hybrid check: if text was sparse (< 450 chars) or missed core sections (experiences / skills / education), also check Vision
-          const aiRichness = (aiResult?.experiences?.length || 0) * 3 + (aiResult?.skills?.length || 0) + (aiResult?.projects?.length || 0);
-          const missingCoreSection = !aiResult?.experiences?.length || !aiResult?.skills?.length || !aiResult?.education?.length;
-          if (pageImages.length > 0 && (fullText.trim().length < 450 || aiRichness < 3 || missingCoreSection)) {
-            if (onProgress) onProgress("Checking hybrid image sections via ResuFrame Vision...");
+          // Fallback to pure Vision if multimodal call failed on a hybrid PDF
+          if ((!aiResult || (!aiResult.experiences?.length && !aiResult.skills?.length)) && pageImages.length > 0) {
             try {
               const visionResult = await runVisionFallback();
-              if (visionResult) {
-                const visRichness = (visionResult.experiences?.length || 0) * 3 + (visionResult.skills?.length || 0) + (visionResult.projects?.length || 0);
-                if (!aiResult || visRichness > aiRichness) {
-                  return normalizeCvSchema(visionResult);
-                }
-                // Merge any missing sections from Vision into text aiResult
-                if (!aiResult.skills?.length && visionResult.skills?.length) aiResult.skills = visionResult.skills;
-                if (!aiResult.itSkills?.length && visionResult.itSkills?.length) aiResult.itSkills = visionResult.itSkills;
-                if (!aiResult.education?.length && visionResult.education?.length) aiResult.education = visionResult.education;
-                if (!aiResult.experiences?.length && visionResult.experiences?.length) aiResult.experiences = visionResult.experiences;
-                if (!aiResult.customSections?.length && visionResult.customSections?.length) aiResult.customSections = visionResult.customSections;
+              if (visionResult && (visionResult.header?.name || visionResult.experiences?.length > 0)) {
+                return normalizeCvSchema(visionResult);
               }
             } catch (_) {}
           }
