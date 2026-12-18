@@ -1510,7 +1510,13 @@ JSON RESPONSE FORMAT:
 }`;
 
   const maskedCv = stripContactPiiForAi(currentCv);
-  const prompt = `Target Job Description:\n"""\n${jdText.slice(0, 5000)}\n"""\n\nCurrent Candidate CV:\n${JSON.stringify(maskedCv, null, 2)}\n\nAlign the CV and return strictly valid JSON:`;
+  const gapContext = [
+    `Detected Target Role: ${baselineAnalysis.jdSummary?.detectedRole || 'Target Role'}`,
+    `Baseline 4-Factor Match: ${baselineAnalysis.currentMatchScore}%`,
+    `Already Matched Keywords: ${(baselineAnalysis.matchedKeywords || []).join(', ') || 'None'}`,
+    `Missing JD Keywords (DO NOT invent; only weave in if genuinely supported by candidate experience): ${(baselineAnalysis.missingKeywords || []).join(', ') || 'None'}`
+  ].join('\n');
+  const prompt = `Target Job Description:\n"""\n${jdText.slice(0, 5000)}\n"""\n\n4-Factor ATS Gap Analysis:\n${gapContext}\n\nCurrent Candidate CV:\n${JSON.stringify(maskedCv, null, 2)}\n\nAlign the Summary, Role phrasing, and Experience/Project bullets strictly around the actual job duties & verified matching skills (0% fake facts) and return strictly valid JSON:`;
 
   try {
     const rawResult = await callGeminiApi(prompt, systemInstruction, [], { responseMimeType: "application/json" });
