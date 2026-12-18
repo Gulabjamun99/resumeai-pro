@@ -1245,6 +1245,18 @@ export function analyzeCvJdMatch(currentCv, jdText) {
   const cleanJdText = workLines.length > 0 ? workLines.join('\n') : jdText;
   const jdLower = cleanJdText.toLowerCase();
 
+  const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const textHasTerm = (corpusLower, term) => {
+    const clean = String(term || '').trim().toLowerCase();
+    if (!clean) return false;
+    const pattern = new RegExp(`(^|[^a-z0-9])${escapeRegex(clean)}([^a-z0-9]|$)`, 'i');
+    return pattern.test(corpusLower);
+  };
+
+  // Exclude "Positions Hired For" / "Clients Hired For" lists from inflating unrelated domain JDs
+  const filteredCustomSections = (Array.isArray(currentCv.customSections) ? currentCv.customSections : [])
+    .filter(sec => !/\b(hired\s*for|clients\s*served|positions\s*closed)\b/i.test(String(sec?.title || '')));
+
   const cvCorpus = [
     currentCv.header?.title || '',
     currentCv.header?.summary || '',
@@ -1252,6 +1264,7 @@ export function analyzeCvJdMatch(currentCv, jdText) {
     ...(Array.isArray(currentCv.skills)
       ? currentCv.skills.map(s => (typeof s === 'string' ? s : s?.items ? s.items.join(' ') : s?.name || ''))
       : []),
+    ...(Array.isArray(currentCv.itSkills) ? currentCv.itSkills : []),
     ...(Array.isArray(currentCv.experiences)
       ? currentCv.experiences.flatMap(e => [e.role || '', e.company || '', ...(e.bullets || [])])
       : []),
@@ -1261,46 +1274,57 @@ export function analyzeCvJdMatch(currentCv, jdText) {
     ...(Array.isArray(currentCv.certifications)
       ? currentCv.certifications.map(c => (typeof c === 'string' ? c : c.name || ''))
       : []),
-    ...(Array.isArray(currentCv.customSections)
-      ? currentCv.customSections.flatMap(sec => [sec.title || '', ...(sec.items || [])])
+    ...filteredCustomSections.flatMap(sec => [sec.title || '', ...(sec.items || [])])
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  const bulletProofCorpus = [
+    ...(Array.isArray(currentCv.experiences) ? currentCv.experiences.flatMap(e => e.bullets || []) : []),
+    ...(Array.isArray(currentCv.projects)
+      ? currentCv.projects.flatMap(p => [p.title || '', p.tech || '', p.description || '', ...(p.bullets || [])])
       : [])
   ]
     .join(' ')
     .toLowerCase();
 
-  const knownKeywords = [
+  const hardSkillCatalog = [
     // Tech & Engineering
     'Python', 'Java', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'SQL', 'PostgreSQL',
     'MongoDB', 'Redis', 'Docker', 'Kubernetes', 'AWS', 'Azure', 'GCP', 'Git', 'CI/CD', 'GraphQL',
     'REST API', 'Microservices', 'Linux', 'Tailwind CSS', 'TailwindCSS', 'HTML', 'CSS', 'Data Analysis',
     'Machine Learning', 'Deep Learning', 'NLP', 'GenAI', 'LLM', 'Excel', 'Power BI', 'Tableau', 'Spark',
-    'Agile', 'Scrum', 'System Design', 'Problem Solving', 'Leadership', 'Project Management',
-    'Communication', 'Testing', 'Playwright', 'Selenium', 'Jest', 'Cypress', 'Django', 'Spring Boot',
+    'System Design', 'Testing', 'Playwright', 'Selenium', 'Jest', 'Cypress', 'Django', 'Spring Boot',
     'FastAPI', 'C++', 'C#', '.NET', 'Go', 'Flutter', 'React Native', 'Figma', 'UI/UX', 'Wireframing',
-    // Finance, Accounting & Business
+    // Finance, Accounting & Legal
     'Financial Modeling', 'Accounting', 'Tally', 'GST', 'Taxation', 'Audit', 'SAP', 'ERP', 'Forecasting',
-    'Budgeting', 'Risk Management', 'Compliance', 'Excel VBA', 'Stakeholder Management',
+    'Budgeting', 'Risk Management', 'Compliance', 'Excel VBA', 'IFRS', 'Payroll', 'Legal Research', 'Contract Drafting',
     // Marketing, Sales & HR
     'Digital Marketing', 'SEO', 'SEM', 'Google Ads', 'Meta Ads', 'Content Strategy', 'CRM', 'Salesforce',
     'HubSpot', 'Lead Generation', 'B2B Sales', 'Account Management', 'Recruitment', 'Talent Acquisition',
-    'HRIS', 'Onboarding', 'Operations', 'Supply Chain', 'Procurement', 'Six Sigma',
+    'Boolean Search', 'LinkedIn Recruiter', 'HRIS', 'Onboarding', 'Employer Branding', 'ATS',
+    'Operations', 'Supply Chain', 'Procurement', 'Six Sigma', 'MIS',
     // Healthcare & Core Engineering
     'Clinical Research', 'Patient Care', 'EMR', 'HIPAA', 'Pharmacovigilance', 'AutoCAD', 'SolidWorks',
     'MATLAB', 'CAD', 'QA/QC', 'PLC'
   ];
 
-  const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const jdKeywords = [];
-  for (const kw of knownKeywords) {
-    const pattern = new RegExp(`(^|[^a-z0-9])${escapeRegex(kw.toLowerCase())}([^a-z0-9]|$)`, 'i');
-    if (pattern.test(jdLower)) {
-      // Avoid duplicate Tailwind CSS / TailwindCSS
+  const softSkillCatalog = [
+    'Agile', 'Scrum', 'Leadership', 'Problem Solving', 'Project Management',
+    'Communication', 'Stakeholder Management', 'Teamwork', 'Collaboration', 'Time Management'
+  ];
+
+  const jdHardSkills = [];
+  for (const kw of hardSkillCatalog) {
+    if (textHasTerm(jdLower, kw)) {
       const norm = kw.toLowerCase().replace(/\s+/g, '');
-      if (!jdKeywords.some(k => k.toLowerCase().replace(/\s+/g, '') === norm)) {
-        jdKeywords.push(kw);
+      if (!jdHardSkills.some(k => k.toLowerCase().replace(/\s+/g, '') === norm)) {
+        jdHardSkills.push(kw);
       }
     }
   }
+
+  const jdSoftSkills = softSkillCatalog.filter(kw => textHasTerm(jdLower, kw));
 
   // Only add genuine acronyms/tools (e.g., KPI, ROI, SaaS, B2B, SAP, ETL, HIPAA) if curated list had few hits;
   // NEVER dump generic English/HR/company words like "About", "Young", "Company", "Benefits" into keywords.
@@ -1317,7 +1341,7 @@ export function analyzeCvJdMatch(currentCv, jdText) {
     'minimum', 'plus', 'bonus', 'including', 'across', 'within', 'using', 'ensure', 'support', 'help'
   ]);
 
-  if (jdKeywords.length < 5) {
+  if (jdHardSkills.length < 4) {
     const tokenSource = explicitWorkLines.length > 0 ? explicitWorkLines.join('\n') : cleanJdText;
     // Must start with a letter (or .NET) so decimal ratings like 4.6, 4.5, 2016 are NEVER treated as skills
     const acronymOrToolTokens = tokenSource.match(/\b[A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z]+|\+\+|#)?\b/g) || [];
@@ -1329,16 +1353,22 @@ export function analyzeCvJdMatch(currentCv, jdText) {
         !hrNoiseWords.has(lowerTok) &&
         !/^\d/.test(tok) &&
         tok.length >= 2 &&
-        !jdKeywords.some(k => k.toLowerCase() === lowerTok)
+        !jdHardSkills.some(k => k.toLowerCase() === lowerTok)
       ) {
-        jdKeywords.push(tok);
-        if (jdKeywords.length >= 10) break;
+        jdHardSkills.push(tok);
+        if (jdHardSkills.length >= 10) break;
       }
     }
   }
 
-  const matchedKeywords = jdKeywords.filter((kw) => cvCorpus.includes(kw.toLowerCase()));
-  const missingKeywords = jdKeywords.filter((kw) => !cvCorpus.includes(kw.toLowerCase()));
+  const jdKeywords = [...jdHardSkills, ...jdSoftSkills];
+  const matchedHard = jdHardSkills.filter((kw) => textHasTerm(cvCorpus, kw));
+  const missingHard = jdHardSkills.filter((kw) => !textHasTerm(cvCorpus, kw));
+  const matchedSoft = jdSoftSkills.filter((kw) => textHasTerm(cvCorpus, kw));
+  const missingSoft = jdSoftSkills.filter((kw) => !textHasTerm(cvCorpus, kw));
+
+  const matchedKeywords = [...matchedHard, ...matchedSoft];
+  const missingKeywords = [...missingHard, ...missingSoft];
 
   // Build plain-language "What we understood from this JD" summary (excluding company boilerplate & section headings)
   let detectedRole = '';
@@ -1374,14 +1404,47 @@ export function analyzeCvJdMatch(currentCv, jdText) {
     companyFluffIgnored: rawLines.length > workLines.length
   };
 
-  let currentMatchScore = 35;
-  if (jdKeywords.length > 0) {
-    const ratio = matchedKeywords.length / jdKeywords.length;
-    currentMatchScore = Math.round(25 + ratio * 70);
-  }
+  // Weighted 4-Factor ATS JD Match (0-96%, no artificial +25% floor):
+  // 1) Hard Domain Skills (50 pts)
+  // 2) Role / Title Alignment (25 pts)
+  // 3) Experience & Project Bullet Proof (15 pts)
+  // 4) Soft Skills & Summary Fit (10 pts)
+  const hardPts = jdHardSkills.length > 0 ? (matchedHard.length / jdHardSkills.length) * 50 : 12;
+
+  const genericRoleWords = new Set([
+    'senior', 'junior', 'lead', 'associate', 'executive', 'specialist', 'manager', 'head',
+    'intern', 'trainee', 'target', 'role', 'from', 'and', 'the', 'for', 'with', 'cum'
+  ]);
+  const jdRoleTokens = String(detectedRole || '')
+    .toLowerCase()
+    .split(/[^a-z0-9+#]+/)
+    .filter(t => t.length >= 2 && !genericRoleWords.has(t));
+  const cvRoleCorpus = [
+    currentCv.header?.title || '',
+    ...(Array.isArray(currentCv.experiences) ? currentCv.experiences.map(e => e.role || '') : [])
+  ]
+    .join(' ')
+    .toLowerCase();
+  const roleHits = jdRoleTokens.filter(t => textHasTerm(cvRoleCorpus, t)).length;
+  const rolePts = jdRoleTokens.length > 0 ? (roleHits / jdRoleTokens.length) * 25 : 8;
+
+  const bulletProvenCount = matchedHard.filter(kw => textHasTerm(bulletProofCorpus, kw)).length;
+  const bulletPts = matchedHard.length > 0 ? (bulletProvenCount / matchedHard.length) * 15 : 0;
+
   const hasSummary = Boolean((currentCv.header?.summary || currentCv.summary || '').trim());
-  if (!hasSummary) currentMatchScore = Math.max(18, currentMatchScore - 8);
-  currentMatchScore = Math.min(96, Math.max(15, currentMatchScore));
+  const softPts = jdSoftSkills.length > 0 ? (matchedSoft.length / jdSoftSkills.length) * 6 : 3;
+  const summaryPts = hasSummary ? 4 : 0;
+
+  let currentMatchScore = Math.round(hardPts + rolePts + bulletPts + softPts + summaryPts);
+
+  // Irrelevant domain guard: if <= 1 hard skill matched and role doesn't align, prevent 70-95% false positives
+  if (jdHardSkills.length >= 2 && matchedHard.length <= 1 && rolePts < 8) {
+    currentMatchScore = Math.min(currentMatchScore, 32);
+  }
+  if (matchedHard.length === 0 && rolePts < 5) {
+    currentMatchScore = Math.min(currentMatchScore, 22);
+  }
+  currentMatchScore = Math.min(96, Math.max(8, currentMatchScore));
 
   const optimizationPlan = [
     hasSummary

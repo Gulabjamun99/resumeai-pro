@@ -13,7 +13,15 @@ export default async function handler(req, res) {
   if (!checkRateLimit(req, res, 40)) return;
 
   try {
-    const { cv, jdText = '' } = req.body || {};
+    let body = req.body;
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body);
+      } catch {
+        body = {};
+      }
+    }
+    const { cv, jdText = '' } = body || {};
     if (!cv || typeof cv !== 'object') {
       return res.status(400).json({ error: 'Missing or invalid cv object.' });
     }
@@ -22,6 +30,9 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, source: 'resuframe-unified-api', audit });
   } catch (err) {
     console.error('ATS Score API error:', err);
-    return res.status(500).json({ error: 'Failed to evaluate ATS score.' });
+    return res.status(500).json({
+      error: 'Failed to evaluate ATS score.',
+      details: err?.message || String(err)
+    });
   }
 }
