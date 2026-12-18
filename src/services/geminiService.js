@@ -1306,7 +1306,13 @@ export function analyzeCvJdMatch(currentCv, jdText) {
     'Operations', 'Supply Chain', 'Procurement', 'Six Sigma', 'MIS',
     // Healthcare & Core Engineering
     'Clinical Research', 'Patient Care', 'EMR', 'HIPAA', 'Pharmacovigilance', 'AutoCAD', 'SolidWorks',
-    'MATLAB', 'CAD', 'QA/QC', 'PLC'
+    'MATLAB', 'CAD', 'QA/QC', 'PLC',
+    // Banking, Legal, Teaching, Hospitality & Logistics
+    'KYC', 'AML', 'Loan Underwriting', 'Retail Banking', 'Wealth Management', 'Credit Analysis',
+    'Litigation', 'Contract Review', 'Arbitration', 'Due Diligence', 'Corporate Law',
+    'Curriculum Design', 'Lesson Planning', 'Classroom Management', 'EdTech', 'Pedagogy',
+    'Hospitality', 'HACCP', 'Food Safety', 'Front Office', 'Guest Relations',
+    'Quantity Surveying', 'BOQ', 'Site Supervision', 'Primavera', 'Inventory Control', 'Warehouse Management'
   ];
 
   const softSkillCatalog = [
@@ -1348,8 +1354,9 @@ export function analyzeCvJdMatch(currentCv, jdText) {
     for (const tok of acronymOrToolTokens) {
       const lowerTok = tok.toLowerCase();
       const isAcronymOrTech = /^[A-Z]{2,6}$/.test(tok) || /\.(js|ts|py|net)$/i.test(tok) || /\+\+|#/.test(tok);
+      const isDomainNoun = tok.length >= 5 && /^[A-Z][a-z]+$/.test(tok);
       if (
-        isAcronymOrTech &&
+        (isAcronymOrTech || isDomainNoun) &&
         !hrNoiseWords.has(lowerTok) &&
         !/^\d/.test(tok) &&
         tok.length >= 2 &&
@@ -1510,11 +1517,9 @@ JSON RESPONSE FORMAT:
     const parsed = parseJsonSafely(rawResult);
     if (parsed && (parsed.updatedCv || parsed.cv)) {
       const cvObj = restoreContactPiiAfterAi(parsed.updatedCv || parsed.cv, currentCv);
-      const allCommonTech = ['Python', 'Java', 'SQL', 'React', 'Docker', 'AWS', 'Kubernetes', 'TypeScript', 'Node.js', 'Go', 'Git', 'GraphQL', 'Next.js', 'PostgreSQL', 'MongoDB', 'Redis', 'CI/CD', 'Microservices', 'Linux', 'TailwindCSS'];
-      const jdLower = jdText.toLowerCase();
-      const currentSkillsLower = new Set((cvObj.skills || []).map(s => s.toLowerCase()));
-      const derivedMissing = allCommonTech.filter(k => jdLower.includes(k.toLowerCase()) && !currentSkillsLower.has(k.toLowerCase()));
-      
+      const afterAnalysis = analyzeCvJdMatch(cvObj, jdText);
+      const realAfterScore = Math.max(baselineAnalysis.currentMatchScore, afterAnalysis.currentMatchScore);
+
       return {
         ...parsed,
         cv: cvObj,
@@ -1522,10 +1527,10 @@ JSON RESPONSE FORMAT:
         beforeScore: baselineAnalysis.currentMatchScore,
         explanation: parsed.explanation || "Resume has been semantically optimized for target role requirements with 0% fake data.",
         message: parsed.explanation || "Resume has been semantically optimized for target role requirements with 0% fake data.",
-        matchScore: parsed.matchScore || Math.max(baselineAnalysis.currentMatchScore + 15, 88),
-        matchedKeywords: parsed.matchedKeywords || baselineAnalysis.matchedKeywords,
-        missingKeywords: parsed.missingKeywords || derivedMissing,
-        planSummary: parsed.planSummary || `Tailored to Job Description (${parsed.matchScore || 95}% Match)`
+        matchScore: realAfterScore,
+        matchedKeywords: afterAnalysis.matchedKeywords.length > 0 ? afterAnalysis.matchedKeywords : (parsed.matchedKeywords || baselineAnalysis.matchedKeywords),
+        missingKeywords: afterAnalysis.missingKeywords,
+        planSummary: parsed.planSummary || `Tailored to Job Description (${realAfterScore}% Match)`
       };
     }
   } catch (err) {
