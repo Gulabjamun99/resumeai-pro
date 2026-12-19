@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { X, Download, FileDown, Minus, Plus, RotateCcw, CheckCircle2, AlertTriangle, RefreshCw, Tag, ShieldCheck, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { X, Download, FileDown, Minus, Plus, RotateCcw, CheckCircle2, AlertTriangle, RefreshCw, Tag, ShieldCheck, Sparkles, Lock } from 'lucide-react';
 
 const PLAN_CONFIG = {
   std: { id: 'std', name: 'Standard Pass', badge: 'STD', mrp: 99, offer: 59, defaultCoupon: 'LAUNCH29', desc: 'Standard ATS Templates + PDF & Word (.docx)' },
@@ -48,6 +48,7 @@ export default function DownloadPreviewModal({
   onResetScale,
   onConfirmPdfDownload,
   onConfirmDocxDownload,
+  onSwitchToTemplates = null,
   isExportingPdf = false,
   isExportingDocx = false
 }) {
@@ -58,6 +59,7 @@ export default function DownloadPreviewModal({
   const [isCheckingCoupon, setIsCheckingCoupon] = useState(false);
   const [billingBusy, setBillingBusy] = useState(false);
   const [billingError, setBillingError] = useState('');
+  const couponInputRef = useRef(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -79,14 +81,27 @@ export default function DownloadPreviewModal({
   const totalPages = previewPages.length || 1;
   const fitsTarget = totalPages <= pageMode;
   const scalePercent = Math.round(fontScale * 100);
-  const activePlan = PLAN_CONFIG[selectedPlan] || PLAN_CONFIG.pro;
+  const isStdLockedForPro = templateTier === 'pro';
+  const effectivePlanId = isStdLockedForPro ? 'pro' : selectedPlan;
+  const isPlanBlocked = isStdLockedForPro && selectedPlan === 'std';
+  const activePlan = PLAN_CONFIG[effectivePlanId] || PLAN_CONFIG.pro;
   const discountAmount = appliedCoupon ? Math.min(appliedCoupon.discount, activePlan.offer) : 0;
   const finalPayable = Math.max(0, activePlan.offer - discountAmount);
 
   const handleSelectPlan = (tierId) => {
+    if (isStdLockedForPro && tierId === 'std') {
+      return;
+    }
     setSelectedPlan(tierId);
     setAppliedCoupon(null);
     setCouponError('');
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponInput('');
+    setCouponError('');
+    setTimeout(() => couponInputRef.current?.focus(), 40);
   };
 
   const handleApplyCoupon = async (overrideCode) => {
@@ -102,7 +117,7 @@ export default function DownloadPreviewModal({
       const resp = await fetch('/api/payment/validate-coupon', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, tier: selectedPlan })
+        body: JSON.stringify({ code, tier: effectivePlanId })
       });
       if (resp.ok) {
         const data = await resp.json();
@@ -121,7 +136,7 @@ export default function DownloadPreviewModal({
       if (!fallback) {
         setAppliedCoupon(null);
         setCouponError('Invalid or expired coupon code.');
-      } else if (fallback.tier !== 'all' && fallback.tier !== selectedPlan) {
+      } else if (fallback.tier !== 'all' && fallback.tier !== effectivePlanId) {
         setAppliedCoupon(null);
         setCouponError(`Code ${code} applies to ${fallback.tier.toUpperCase()} plan only.`);
       } else {
@@ -134,6 +149,10 @@ export default function DownloadPreviewModal({
   };
 
   const handleDownloadAction = (format) => {
+    if (isStdLockedForPro && selectedPlan === 'std') {
+      setBillingError('This template is PRO. Please use Pro Pass or switch to a Standard template.');
+      return;
+    }
     const proceedFn = format === 'docx' ? onConfirmDocxDownload : onConfirmPdfDownload;
     setBillingError('');
     if (!isAndroidBilling) {
@@ -154,7 +173,7 @@ export default function DownloadPreviewModal({
     window.ResuFrameBilling.postMessage(
       JSON.stringify({
         action: 'purchase',
-        tier: selectedPlan,
+        tier: effectivePlanId,
         finalPrice: finalPayable,
         couponCode: appliedCoupon?.code || '',
         format,
@@ -405,25 +424,32 @@ export default function DownloadPreviewModal({
               <div className="space-y-2">
                 {['std', 'pro'].map((tierId) => {
                   const p = PLAN_CONFIG[tierId];
-                  const isSelected = selectedPlan === tierId;
+                  const isLocked = isStdLockedForPro && tierId === 'std';
+                  const isSelected = effectivePlanId === tierId && !isLocked;
                   return (
                     <button
                       key={tierId}
                       type="button"
+                      disabled={isLocked}
                       onClick={() => handleSelectPlan(tierId)}
-                      className={`w-full text-left p-3 rounded-xl border transition cursor-pointer ${
-                        isSelected
-                          ? 'bg-white border-blue-600 ring-2 ring-blue-500/20 shadow-xs'
-                          : 'bg-white/80 border-slate-200 hover:border-blue-300'
+                      className={`w-full text-left p-3 rounded-xl border transition ${
+                        isLocked
+                          ? 'bg-slate-100/80 border-slate-200 opacity-65 cursor-not-allowed'
+                          : isSelected
+                          ? 'bg-white border-blue-600 ring-2 ring-blue-500/20 shadow-xs cursor-pointer'
+                          : 'bg-white/80 border-slate-200 hover:border-blue-300 cursor-pointer'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full ${
-                            tierId === 'pro'
+                          <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full flex items-center gap-0.5 ${
+                            isLocked
+                              ? 'bg-slate-200 text-slate-600 border border-slate-300'
+                              : tierId === 'pro'
                               ? 'bg-amber-100 text-amber-800 border border-amber-300'
                               : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           }`}>
+                            {isLocked && <Lock className="w-2.5 h-2.5" />}
                             {p.badge}
                           </span>
                           <span className="text-xs font-bold text-slate-900">{p.name}</span>
@@ -433,16 +459,27 @@ export default function DownloadPreviewModal({
                           <span className="text-sm font-black text-slate-900">₹{p.offer}</span>
                         </div>
                       </div>
-                      <p className="text-[10.5px] text-slate-500 mt-1">{p.desc}</p>
+                      <p className="text-[10.5px] text-slate-500 mt-1">
+                        {isLocked ? 'Locked — active template is PRO. Choose a Standard template for ₹59.' : p.desc}
+                      </p>
                     </button>
                   );
                 })}
               </div>
 
-              {templateTier === 'pro' && selectedPlan === 'std' && (
-                <p className="text-[10.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
-                  Note: Your active template is <strong>PRO</strong>. Select Pro Pass for this template, or switch to a Standard template in Design.
-                </p>
+              {isStdLockedForPro && (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                  <span>Active template is <strong>PRO</strong> (requires Pro Pass).</span>
+                  {onSwitchToTemplates && (
+                    <button
+                      type="button"
+                      onClick={onSwitchToTemplates}
+                      className="font-bold text-blue-700 hover:text-blue-900 underline cursor-pointer"
+                    >
+                      Switch to STD template (₹59)
+                    </button>
+                  )}
+                </div>
               )}
 
               {/* Coupon Code Box */}
@@ -452,35 +489,51 @@ export default function DownloadPreviewModal({
                     <Tag className="w-3.5 h-3.5 text-blue-600" />
                     Have a Coupon / College Code?
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => handleApplyCoupon(activePlan.defaultCoupon)}
-                    disabled={isCheckingCoupon}
-                    className="text-[10px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2 py-0.5 rounded-full transition cursor-pointer"
-                  >
-                    Tap: {activePlan.defaultCoupon}
-                  </button>
+                  {!appliedCoupon && (
+                    <button
+                      type="button"
+                      onClick={() => handleApplyCoupon(activePlan.defaultCoupon)}
+                      disabled={isCheckingCoupon}
+                      className="text-[10px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2 py-0.5 rounded-full transition cursor-pointer"
+                    >
+                      Tap: {activePlan.defaultCoupon}
+                    </button>
+                  )}
                 </div>
 
                 <div className="flex gap-1.5">
-                  <input
-                    type="text"
-                    value={couponInput}
-                    onChange={(e) => {
-                      setCouponInput(e.target.value);
-                      if (couponError) setCouponError('');
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleApplyCoupon();
-                      }
-                    }}
-                    placeholder={`Enter code (e.g. ${activePlan.defaultCoupon})`}
-                    autoComplete="off"
-                    spellCheck={false}
-                    className="flex-1 min-w-0 bg-white text-slate-900 placeholder:text-slate-400 text-xs font-mono uppercase px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
-                  />
+                  <div className="relative flex-1 min-w-0">
+                    <input
+                      ref={couponInputRef}
+                      type="text"
+                      value={couponInput}
+                      onChange={(e) => {
+                        setCouponInput(e.target.value);
+                        if (couponError) setCouponError('');
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleApplyCoupon();
+                        }
+                      }}
+                      placeholder={`Enter code (e.g. ${activePlan.defaultCoupon})`}
+                      autoComplete="off"
+                      spellCheck={false}
+                      className="w-full bg-white text-slate-900 placeholder:text-slate-400 text-xs font-mono uppercase pl-2.5 pr-7 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+                    />
+                    {(couponInput || appliedCoupon) && (
+                      <button
+                        type="button"
+                        onClick={handleRemoveCoupon}
+                        aria-label="Clear coupon code"
+                        title="Clear / Remove coupon"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                   <button
                     type="button"
                     onClick={() => handleApplyCoupon()}
@@ -492,14 +545,15 @@ export default function DownloadPreviewModal({
                 </div>
 
                 {appliedCoupon && (
-                  <div className="flex items-center justify-between text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
-                    <span className="font-semibold">✓ {appliedCoupon.code} applied (-₹{discountAmount})</span>
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
+                    <span className="font-bold">✓ {appliedCoupon.code} applied (-₹{discountAmount})</span>
                     <button
                       type="button"
-                      onClick={() => { setAppliedCoupon(null); setCouponInput(''); }}
-                      className="text-[10px] underline cursor-pointer"
+                      onClick={handleRemoveCoupon}
+                      className="px-2 py-0.5 rounded-md bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[10.5px] font-bold flex items-center gap-0.5 cursor-pointer shrink-0"
                     >
-                      Remove
+                      <X className="w-3 h-3" />
+                      <span>Remove</span>
                     </button>
                   </div>
                 )}
@@ -541,7 +595,7 @@ export default function DownloadPreviewModal({
               <button
                 type="button"
                 onClick={() => handleDownloadAction('pdf')}
-                disabled={isExportingPdf || isGeneratingPreview || billingBusy}
+                disabled={isExportingPdf || isGeneratingPreview || billingBusy || isPlanBlocked}
                 className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer disabled:opacity-50"
               >
                 {isExportingPdf || billingBusy ? (
@@ -561,7 +615,7 @@ export default function DownloadPreviewModal({
               <button
                 type="button"
                 onClick={() => handleDownloadAction('docx')}
-                disabled={isExportingDocx || isGeneratingPreview || billingBusy}
+                disabled={isExportingDocx || isGeneratingPreview || billingBusy || isPlanBlocked}
                 className="w-full py-2 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-800 flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer disabled:opacity-50"
               >
                 {isExportingDocx ? (

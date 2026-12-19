@@ -2072,6 +2072,11 @@ export default function InteractiveLiveStudio({
           setIsPreviewOpen(false);
           setActiveTab('edit');
         }}
+        onSwitchToTemplates={() => {
+          setIsPreviewOpen(false);
+          setActiveTab('templates');
+          setMobilePane('editor');
+        }}
         previewPages={previewPages}
         isGeneratingPreview={isGeneratingPreview}
         fontScale={effectiveAutoFitTokens.fontScale}
