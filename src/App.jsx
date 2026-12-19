@@ -154,6 +154,15 @@ export default function App() {
   const [tailorJdText, setTailorJdText] = useState('');
   const [heroSlide, setHeroSlide] = useState(0);
   const [themeIdx, setThemeIdx] = useState(0);
+  const [externalAtsOpenNonce, setExternalAtsOpenNonce] = useState(0);
+  const [modeRequestNonce, setModeRequestNonce] = useState(0);
+  const [isAndroidApp] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      new URLSearchParams(window.location.search).get('app') === 'android' ||
+      Boolean(window.__RESUFRAME_APP__)
+    );
+  });
   const [siteModalTab, setSiteModalTab] = useState(() => {
     if (typeof window === 'undefined') return null;
     const legalParam = new URLSearchParams(window.location.search).get('legal');
@@ -183,6 +192,95 @@ export default function App() {
       // Ignore corrupted draft
     }
   }, []);
+
+  // Android App deep-link & instant zero-reload navigation bridge
+  const cvDataRef = useRef(cvData);
+  cvDataRef.current = cvData;
+
+  const handleAppAction = useCallback((rawAction) => {
+    const action = String(rawAction || '').toLowerCase();
+    if (action === 'fresh') {
+      setIsFresherWizardOpen(true);
+      if (!cvDataRef.current) setView('landing');
+    } else if (action === 'upload') {
+      setIsFresherWizardOpen(false);
+      setActivePersona('upload');
+      setView('landing');
+    } else if (action === 'ats') {
+      setIsFresherWizardOpen(false);
+      setExternalAtsOpenNonce((n) => n + 1);
+    } else if (action === 'tailor' || action === 'jd') {
+      setIsFresherWizardOpen(false);
+      if (!cvDataRef.current) {
+        const emptyCv = createEmptyCv();
+        setCvData(emptyCv);
+        setVersionHistory([
+          {
+            version: 1,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            note: 'New Resume',
+            data: JSON.parse(JSON.stringify(emptyCv))
+          }
+        ]);
+        setHistoryIndex(0);
+      }
+      setActivePersona('tailor');
+      setView('studio');
+      setModeRequestNonce((n) => n + 1);
+    } else if (action === 'templates') {
+      setIsFresherWizardOpen(false);
+      if (!cvDataRef.current) {
+        const emptyCv = createEmptyCv();
+        setCvData(emptyCv);
+        setVersionHistory([
+          {
+            version: 1,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            note: 'New Resume',
+            data: JSON.parse(JSON.stringify(emptyCv))
+          }
+        ]);
+        setHistoryIndex(0);
+      }
+      setActivePersona('templates');
+      setView('studio');
+      setModeRequestNonce((n) => n + 1);
+    } else if (action === 'studio') {
+      setIsFresherWizardOpen(false);
+      if (!cvDataRef.current) {
+        const emptyCv = createEmptyCv();
+        setCvData(emptyCv);
+        setVersionHistory([
+          {
+            version: 1,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            note: 'New Resume',
+            data: JSON.parse(JSON.stringify(emptyCv))
+          }
+        ]);
+        setHistoryIndex(0);
+      }
+      setActivePersona('upload');
+      setView('studio');
+      setModeRequestNonce((n) => n + 1);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    window.__resuframeNavigateApp = handleAppAction;
+    if (isAndroidApp) {
+      const initialAction = new URLSearchParams(window.location.search).get('action');
+      if (initialAction) {
+        setTimeout(() => handleAppAction(initialAction), 80);
+      }
+    }
+    return () => {
+      if (window.__resuframeNavigateApp === handleAppAction) {
+        delete window.__resuframeNavigateApp;
+      }
+    };
+  }, [handleAppAction, isAndroidApp]);
 
   // Auto-save Web draft when editing in Studio
   useEffect(() => {
@@ -403,6 +501,8 @@ export default function App() {
           onRedo={handleRedo}
           currentVersion={historyIndex + 1}
           currentCv={cvData}
+          externalAtsOpenNonce={externalAtsOpenNonce}
+          isAndroidApp={isAndroidApp}
           onLoadCvToStudio={(parsedCv, label) => {
             handleUpdateCv(parsedCv, `Imported from ATS Checker (${label || 'CV'})`);
             setView('studio');
@@ -448,8 +548,109 @@ export default function App() {
             onRollback={handleUndo}
             initialMode={activePersona}
             initialJdText={activePersona === 'tailor' ? tailorJdText : ''}
+            modeRequestNonce={modeRequestNonce}
           />
         </main>
+        <FresherWizardModal
+          isOpen={isFresherWizardOpen}
+          onClose={() => setIsFresherWizardOpen(false)}
+          onComplete={handleFresherWizardComplete}
+        />
+      </div>
+    );
+  }
+
+  // Focused, distraction-free Upload / Wizard Entry when running inside the Android App
+  if (isAndroidApp && view === 'landing') {
+    return (
+      <div className="min-h-screen bg-slate-50 text-slate-900 font-sans flex flex-col">
+        <Header
+          onNewResume={null}
+          isAndroidApp={true}
+          externalAtsOpenNonce={externalAtsOpenNonce}
+          onLoadCvToStudio={(parsedCv, label) => {
+            const normalized = normalizeCvSchema(parsedCv);
+            setCvData(normalized);
+            setVersionHistory([
+              {
+                version: 1,
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                note: `Imported from ATS Checker (${label || 'CV'})`,
+                data: JSON.parse(JSON.stringify(normalized))
+              }
+            ]);
+            setHistoryIndex(0);
+            setActivePersona('upload');
+            setView('studio');
+          }}
+        />
+        <main className="flex-1 flex flex-col items-center justify-center p-5">
+          <div className="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <div className="text-center space-y-1">
+              <h1 className="text-xl font-black text-slate-900">Upload Your Existing CV</h1>
+              <p className="text-xs text-slate-500">
+                Supports PDF (text &amp; scanned/image), Word (.docx / .doc), TXT &amp; Resume Photos — Zero data loss
+              </p>
+            </div>
+
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              className="border-2 border-dashed border-blue-300 hover:border-blue-500 bg-blue-50/40 rounded-2xl p-6 flex flex-col items-center text-center cursor-pointer transition"
+            >
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf,.docx,.doc,.txt,image/png,image/jpeg"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = '';
+                  if (f) handleProcessFile(f);
+                }}
+              />
+              <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mb-3">
+                {isParsing ? <RefreshCw className="w-6 h-6 animate-spin" /> : <Upload className="w-6 h-6" />}
+              </div>
+              {isParsing ? (
+                <p className="text-xs font-bold text-blue-700">{parsingStep || 'Parsing your CV...'}</p>
+              ) : (
+                <>
+                  <p className="text-sm font-bold text-slate-900">Tap to Select File</p>
+                  <p className="text-[11px] text-slate-500 mt-1">PDF, DOCX, DOC, TXT, PNG, JPG</p>
+                </>
+              )}
+            </div>
+
+            {parseError && (
+              <div className="flex items-start gap-2 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{parseError}</span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setIsFresherWizardOpen(true)}
+                className="py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-bold cursor-pointer"
+              >
+                Build Fresh CV
+              </button>
+              <button
+                type="button"
+                onClick={() => handleAppAction('tailor')}
+                className="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold cursor-pointer"
+              >
+                Tailor to JD
+              </button>
+            </div>
+          </div>
+        </main>
+        <FresherWizardModal
+          isOpen={isFresherWizardOpen}
+          onClose={() => setIsFresherWizardOpen(false)}
+          onComplete={handleFresherWizardComplete}
+        />
       </div>
     );
   }

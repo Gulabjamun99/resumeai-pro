@@ -318,11 +318,26 @@ export default function InteractiveLiveStudio({
   currentVersion = 1,
   onRollback,
   initialMode = 'upload',
-  initialJdText = ''
+  initialJdText = '',
+  modeRequestNonce = 0
 }) {
   const [activeTab, setActiveTab] = useState(
     initialMode === 'jd' || initialMode === 'tailor' ? 'jd' : 'chat'
   );
+  useEffect(() => {
+    if (modeRequestNonce > 0) {
+      if (initialMode === 'jd' || initialMode === 'tailor') {
+        setActiveTab('jd');
+        setMobilePane('editor');
+      } else if (initialMode === 'templates') {
+        setActiveTab('templates');
+        setMobilePane('editor');
+      } else {
+        setActiveTab('chat');
+        setMobilePane('editor');
+      }
+    }
+  }, [modeRequestNonce, initialMode]);
   const getFitZoomPercent = () => {
     if (typeof window !== 'undefined' && window.innerWidth < 768) {
       return Math.max(40, Math.min(85, Math.floor(((window.innerWidth - 28) / 794) * 100)));
@@ -863,7 +878,7 @@ export default function InteractiveLiveStudio({
           className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-xs shrink-0 cursor-pointer"
         >
           <Download className="w-3.5 h-3.5" />
-          <span>PDF</span>
+          <span>Export</span>
         </button>
       </div>
 

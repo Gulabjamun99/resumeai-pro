@@ -13,7 +13,9 @@ export default function Header({
   onRedo,
   currentVersion = 1,
   currentCv = null,
-  onLoadCvToStudio = null
+  onLoadCvToStudio = null,
+  externalAtsOpenNonce = 0,
+  isAndroidApp = false
 }) {
   const [showKeyModal, setShowKeyModal] = useState(false);
   const [showAtsModal, setShowAtsModal] = useState(false);
@@ -27,6 +29,12 @@ export default function Header({
     setInputKey(current);
     setHasKey(hasActiveGeminiKey());
   }, []);
+
+  useEffect(() => {
+    if (externalAtsOpenNonce > 0) {
+      setShowAtsModal(true);
+    }
+  }, [externalAtsOpenNonce]);
 
   const handleSaveKey = (e) => {
     e.preventDefault();
@@ -46,6 +54,10 @@ export default function Header({
   };
 
   const navigateToSection = (sectionId) => {
+    if (isAndroidApp && sectionId === 'top' && window.ResuFrameNav?.postMessage) {
+      window.ResuFrameNav.postMessage('home');
+      return;
+    }
     if (onGoHome) {
       onGoHome();
       setTimeout(() => {
@@ -75,8 +87,8 @@ export default function Header({
           />
         </button>
 
-        {/* Clean Website Navigation (Hidden inside Studio for distraction-free editing) */}
-        {!onNewResume && (
+        {/* Clean Website Navigation (Hidden inside Studio or Android App for distraction-free editing) */}
+        {!onNewResume && !isAndroidApp && (
           <nav className="hidden lg:flex items-center gap-1 text-xs font-semibold text-slate-600">
           <button
             type="button"

@@ -3,15 +3,33 @@ import { X, Download, FileDown, Minus, Plus, RotateCcw, CheckCircle2, AlertTrian
 
 const PLAN_CONFIG = {
   std: { id: 'std', name: 'Standard Pass', badge: 'STD', mrp: 99, offer: 59, defaultCoupon: 'LAUNCH29', desc: 'Standard ATS Templates + PDF & Word (.docx)' },
-  pro: { id: 'pro', name: 'Pro Pass', badge: 'PRO', mrp: 129, offer: 89, defaultCoupon: 'LAUNCH50', desc: 'All 230+ Templates (Photo, 2-Col, Creative) + PDF & Word' }
+  pro: { id: 'pro', name: 'Pro Pass', badge: 'PRO', mrp: 129, offer: 89, defaultCoupon: 'LAUNCH49', desc: 'All 230+ Templates (Photo, 2-Col, Creative) + PDF & Word' }
 };
 
 const LOCAL_FALLBACK_COUPONS = {
   LAUNCH29: { discount: 29, tier: 'std', label: 'Launch Offer (Standard)' },
-  LAUNCH50: { discount: 50, tier: 'pro', label: 'Launch Offer (Pro)' },
+  LAUNCH49: { discount: 49, tier: 'pro', label: 'Launch Offer (Pro)' },
+  LAUNCH50: { discount: 49, tier: 'pro', label: 'Launch Offer (Pro)' },
   RESU30: { discount: 29, tier: 'std', label: 'Student Special' },
-  RESU50: { discount: 50, tier: 'pro', label: 'Pro Launch Special' }
+  RESU50: { discount: 49, tier: 'pro', label: 'Pro Launch Special' }
 };
+
+const PLAY_SLAB_PRICES = [19, 29, 30, 39, 40, 49, 59, 79, 89, 99];
+
+function getPlayProductIdForPrice(inr) {
+  const target = Math.max(0, Math.round(Number(inr) || 0));
+  if (target <= 0) return null;
+  let best = PLAY_SLAB_PRICES[0];
+  let bestDiff = Math.abs(target - best);
+  for (const s of PLAY_SLAB_PRICES) {
+    const diff = Math.abs(target - s);
+    if (diff < bestDiff) {
+      best = s;
+      bestDiff = diff;
+    }
+  }
+  return `rf_pass_${best}`;
+}
 
 export default function DownloadPreviewModal({
   isOpen,
@@ -38,6 +56,8 @@ export default function DownloadPreviewModal({
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponError, setCouponError] = useState('');
   const [isCheckingCoupon, setIsCheckingCoupon] = useState(false);
+  const [billingBusy, setBillingBusy] = useState(false);
+  const [billingError, setBillingError] = useState('');
 
   useEffect(() => {
     if (isOpen) {
@@ -45,10 +65,16 @@ export default function DownloadPreviewModal({
       setAppliedCoupon(null);
       setCouponError('');
       setCouponInput('');
+      setBillingBusy(false);
+      setBillingError('');
     }
   }, [isOpen, templateTier]);
 
   if (!isOpen) return null;
+
+  const isAndroidBilling =
+    typeof window !== 'undefined' &&
+    Boolean(window.ResuFrameBilling && typeof window.ResuFrameBilling.postMessage === 'function');
 
   const totalPages = previewPages.length || 1;
   const fitsTarget = totalPages <= pageMode;
@@ -105,6 +131,36 @@ export default function DownloadPreviewModal({
     } finally {
       setIsCheckingCoupon(false);
     }
+  };
+
+  const handleDownloadAction = (format) => {
+    const proceedFn = format === 'docx' ? onConfirmDocxDownload : onConfirmPdfDownload;
+    setBillingError('');
+    if (!isAndroidBilling) {
+      proceedFn();
+      return;
+    }
+    const playProductId = getPlayProductIdForPrice(finalPayable);
+    setBillingBusy(true);
+    window.__resuframeOnPaymentResult = (res) => {
+      setBillingBusy(false);
+      if (res && res.ok) {
+        setBillingError('');
+        proceedFn();
+      } else if (!res?.canceled) {
+        setBillingError(res?.message || 'Google Play payment could not complete.');
+      }
+    };
+    window.ResuFrameBilling.postMessage(
+      JSON.stringify({
+        action: 'purchase',
+        tier: selectedPlan,
+        finalPrice: finalPayable,
+        couponCode: appliedCoupon?.code || '',
+        format,
+        playProductId
+      })
+    );
   };
 
   return (
@@ -477,24 +533,35 @@ export default function DownloadPreviewModal({
 
             {/* Download & Back Actions */}
             <div className="space-y-2 pt-2 border-t border-slate-200">
+              {billingError && (
+                <div className="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-2">
+                  {billingError}
+                </div>
+              )}
               <button
                 type="button"
-                onClick={onConfirmPdfDownload}
-                disabled={isExportingPdf || isGeneratingPreview}
+                onClick={() => handleDownloadAction('pdf')}
+                disabled={isExportingPdf || isGeneratingPreview || billingBusy}
                 className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer disabled:opacity-50"
               >
-                {isExportingPdf ? (
+                {isExportingPdf || billingBusy ? (
                   <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <Download className="w-4 h-4" />
                 )}
-                <span>Confirm &amp; Download PDF (₹{finalPayable})</span>
+                <span>
+                  {finalPayable === 0
+                    ? 'Unlock Free & Download PDF'
+                    : isAndroidBilling
+                    ? `Pay ₹${finalPayable} via Google Play (PDF)`
+                    : `Confirm & Download PDF (₹${finalPayable})`}
+                </span>
               </button>
 
               <button
                 type="button"
-                onClick={onConfirmDocxDownload}
-                disabled={isExportingDocx || isGeneratingPreview}
+                onClick={() => handleDownloadAction('docx')}
+                disabled={isExportingDocx || isGeneratingPreview || billingBusy}
                 className="w-full py-2 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-800 flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer disabled:opacity-50"
               >
                 {isExportingDocx ? (
@@ -502,8 +569,18 @@ export default function DownloadPreviewModal({
                 ) : (
                   <FileDown className="w-4 h-4 text-blue-600" />
                 )}
-                <span>Download Word (.docx) (₹{finalPayable})</span>
+                <span>
+                  {finalPayable === 0
+                    ? 'Download Word (.docx) — Free'
+                    : isAndroidBilling
+                    ? `Pay ₹${finalPayable} via Google Play (.docx)`
+                    : `Download Word (.docx) (₹${finalPayable})`}
+                </span>
               </button>
+
+              <p className="text-[10px] text-slate-500 text-center">
+                One-time digital pass (no auto-renewal). Official Payment Receipt provided.
+              </p>
 
               <div className="flex items-center justify-between pt-1">
                 <button
