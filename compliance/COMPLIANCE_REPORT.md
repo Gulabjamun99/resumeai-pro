@@ -33,21 +33,23 @@
 - **M-HR-RESUME & M-MEDIA-AI:** Done (photo/DOB optional, AI contact masking).
 - **Modules Skipped:** `M-AUTH`, `M-B2B`, `M-PAYMENT`, `M-FINANCE-PERSONAL`, `M-ASTRO-PROFILE`, `M-LOCATION`, `M-CONTACTS-MEDIA-PERMS`, `M-UGC-CHAT`, `M-NOTIFY-MARKETING`, `M-ADMIN`, `M-SDF-WATCH` (not applicable to current local-first B2C architecture).
 
-## 4. Placeholders to Fill Before Play Store / Production Launch
-- `{{DEVELOPER_NAME}}` — Legal individual/entity name
-- `{{GRIEVANCE_OFFICER_NAME}}` — Designated Grievance Officer / Contact person
-- `{{GRIEVANCE_EMAIL}}` — Working monitored grievance/support email
-- `{{ADDRESS}}` — Business/registered correspondence address
-- Live Google AdMob App ID & Banner Unit ID (`AndroidManifest.xml:9`, `app_config.dart:15`) + Release Keystore (`build.gradle.kts`)
+## 4. Developer Details Configured & Remaining Launch Items
+- **Configured in Web, API & Android:**
+  - Developer / Entity: `Gharmantra App`
+  - Grievance Officer: `Grievance Officer — Gharmantra App`
+  - Grievance / Support Email: `enjoylifeauw@gmail.com` (with `mailto:` fallback when `GRIEVANCE_WEBHOOK_URL` is unset)
+  - Location / Address: `Ranchi, Jharkhand, India`
+- **Still Required Before Play Store Production Launch:**
+  - Live Google AdMob App ID & Banner Unit ID (`AndroidManifest.xml`, `app_config.dart`)
+  - Release Signing Keystore (`build.gradle.kts` currently uses debug signing for APK testing)
+  - Configure optional Vercel env vars (`GRIEVANCE_WEBHOOK_URL`, `RESEND_API_KEY`, `UPSTASH_REDIS_REST_URL`, `FIREBASE_PROJECT_ID`) if automated email/webhook/audit storage is desired
 
 ## 5. Needs Human / Lawyer Decision
-1. **Children Strategy (`M-CHILD`):** Currently defaults to mixed-audience mode with an explicit `Under-18 Safe Mode` toggle (`nonPersonalizedAds` + no behavioural tracking). Confirm with legal counsel whether to add an explicit 18+ age gate if targeting only adults.
-2. **Cross-Border AI Transfers (Sec 16):** Confirm no government-restricted country notifications affect US/Global LLM processors (`meity.gov.in` not re-verified in this session).
-3. **Rule 8(3) 1-Year Log Retention:** Vercel edge logs and any future backend DB must retain security logs for 1 year per Seventh Schedule if applicable.
-4. **Google Play Policy Verification:** Re-verify Play Data Safety form, Account Deletion URL (`https://resumeai-pro-silk.vercel.app/?legal=deletion`), and AdMob Families/Ads policy in Play Console before publishing.
+1. **Children Strategy (`M-CHILD`):** Android startup dialog now includes `EN / हिंदी` toggle + explicit `Under-18 Safe Mode` checkbox (auto-disables personalized ads & cloud AI). Web terms state 18+. Confirm with legal counsel whether to add an explicit age gate on Web too.
+2. **Receipt Terminology (`M-PAYMENT`):** Replaced `"Payment Receipt (Bill of Supply)"` with `"Payment Receipt"`; confirm non-GST receipt format with your CA.
+3. **Cross-Border AI Transfers (Sec 16):** Confirm no government-restricted country notifications affect US/Global LLM processors (`meity.gov.in` not re-verified in this session).
+4. **Rule 8(3) 1-Year Log Retention:** Vercel edge logs and any future backend DB must retain security logs for 1 year per Seventh Schedule if applicable.
+5. **Google Play Policy Verification:** Re-verify Play Data Safety form, Account Deletion URL (`https://resumeai-pro-silk.vercel.app/?legal=deletion`), Play Billing SKUs, and AdMob Families/Ads policy in Play Console before publishing.
 
 ## 6. Test Evidence
-- **Web Production Build (`npm run build`):** `PASS` (`✓ built in 2.08s`).
-- **Web Playwright E2E (`DPDP Compliance`, Chromium):** `PASS` (`5.5s`) — EN/HI banner switch, Decline Optional AI consent ledger write, and `?legal=privacy` deep link verified. *(Firefox/WebKit: `NOT TESTED`.)*
-- **Flutter UI Test (`flutter test test/ui_screenshots_test.dart`):** `PASS` (`1/1` passed).
-- **Android Release APK (`flutter build apk --release`):** Rebuilding after manifest/compliance edits (see final output).
+- **See latest verification output in conversation for updated Web build, Playwright E2E, Dart analyze, Flutter tests, and APK build status.**

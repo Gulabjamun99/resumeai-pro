@@ -149,6 +149,7 @@ export default function App() {
   const [parsingStep, setParsingStep] = useState('');
   const [parseError, setParseError] = useState(null);
   const [lastUploadedFile, setLastUploadedFile] = useState(null);
+  const [pendingAiUploadFile, setPendingAiUploadFile] = useState(null);
   const [needsAiReparse, setNeedsAiReparse] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [tailorJdText, setTailorJdText] = useState('');
@@ -401,8 +402,12 @@ export default function App() {
   };
 
   // Process Document File (Persona 1 & Persona 3)
-  const handleProcessFile = async (file) => {
+  const handleProcessFile = async (file, skipConsentPrompt = false) => {
     if (!file) return;
+    if (!skipConsentPrompt && isAiExplicitlyDenied()) {
+      setPendingAiUploadFile(file);
+      return;
+    }
     setLastUploadedFile(file);
     setNeedsAiReparse(isAiExplicitlyDenied());
     setIsParsing(true);
@@ -549,8 +554,53 @@ export default function App() {
             initialMode={activePersona}
             initialJdText={activePersona === 'tailor' ? tailorJdText : ''}
             modeRequestNonce={modeRequestNonce}
+            onUploadCvFile={handleProcessFile}
+            isParsing={isParsing}
+            parsingStep={parsingStep}
           />
         </main>
+        {pendingAiUploadFile && (
+          <div className="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 shadow-2xl space-y-3">
+              <div className="flex items-center gap-2 text-blue-700">
+                <ShieldCheck className="w-5 h-5 shrink-0" />
+                <h3 className="text-sm font-black text-slate-900">Temporary AI Processing</h3>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Is feature ke liye temporary AI processing allow karein? (Permanent storage nahi hota.)
+              </p>
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const f = pendingAiUploadFile;
+                    setPendingAiUploadFile(null);
+                    recordConsentDecision({
+                      purposeId: 'ai_processing',
+                      action: 'granted',
+                      sourceUi: 'upload_jit_prompt'
+                    });
+                    handleProcessFile(f, true);
+                  }}
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
+                >
+                  Allow AI &amp; Continue
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const f = pendingAiUploadFile;
+                    setPendingAiUploadFile(null);
+                    handleProcessFile(f, true);
+                  }}
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer"
+                >
+                  Edit Manually
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         <FresherWizardModal
           isOpen={isFresherWizardOpen}
           onClose={() => setIsFresherWizardOpen(false)}
@@ -651,6 +701,48 @@ export default function App() {
           onClose={() => setIsFresherWizardOpen(false)}
           onComplete={handleFresherWizardComplete}
         />
+        {pendingAiUploadFile && (
+          <div className="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 shadow-2xl space-y-3">
+              <div className="flex items-center gap-2 text-blue-700">
+                <ShieldCheck className="w-5 h-5 shrink-0" />
+                <h3 className="text-sm font-black text-slate-900">Temporary AI Processing</h3>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Is feature ke liye temporary AI processing allow karein? (Permanent storage nahi hota.)
+              </p>
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const f = pendingAiUploadFile;
+                    setPendingAiUploadFile(null);
+                    recordConsentDecision({
+                      purposeId: 'ai_processing',
+                      action: 'granted',
+                      sourceUi: 'upload_jit_prompt'
+                    });
+                    handleProcessFile(f, true);
+                  }}
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
+                >
+                  Allow AI &amp; Continue
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const f = pendingAiUploadFile;
+                    setPendingAiUploadFile(null);
+                    handleProcessFile(f, true);
+                  }}
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer"
+                >
+                  Edit Manually
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -752,7 +844,7 @@ export default function App() {
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-rose-600" />
-                  <span>Zero Data Retention</span>
+                  <span>No Resume Database</span>
                 </span>
                 <button
                   type="button"
@@ -806,7 +898,7 @@ export default function App() {
               }`}
             >
               <Sparkles className="w-4 h-4" />
-              <span>2. Build Fresh with AI</span>
+              <span>2. Build Fresh CV</span>
             </button>
             <button
               type="button"
@@ -1195,7 +1287,7 @@ export default function App() {
           <div className="text-center sm:text-left">
             <span className="font-black text-slate-900">ResuFrame</span> • Build Your Career. Frame Your Future.
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Zero fake data • No job guarantee claims • Compliant with DPDP Act 2023 &amp; Consumer Protection Rules 2020
+              Zero fake data • No job guarantee claims • Designed to align with DPDP Act 2023 &amp; DPDP Rules 2025
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4 font-semibold text-slate-700">
@@ -1227,6 +1319,49 @@ export default function App() {
       />
 
       <PrivacyNoticeBanner onOpenFullNotice={() => setSiteModalTab('privacy')} />
+
+      {pendingAiUploadFile && (
+        <div className="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 shadow-2xl space-y-3">
+            <div className="flex items-center gap-2 text-blue-700">
+              <ShieldCheck className="w-5 h-5 shrink-0" />
+              <h3 className="text-sm font-black text-slate-900">Temporary AI Processing</h3>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Is feature ke liye temporary AI processing allow karein? (Permanent storage nahi hota.)
+            </p>
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const f = pendingAiUploadFile;
+                  setPendingAiUploadFile(null);
+                  recordConsentDecision({
+                    purposeId: 'ai_processing',
+                    action: 'granted',
+                    sourceUi: 'upload_jit_prompt'
+                  });
+                  handleProcessFile(f, true);
+                }}
+                className="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
+              >
+                Allow AI &amp; Continue
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const f = pendingAiUploadFile;
+                  setPendingAiUploadFile(null);
+                  handleProcessFile(f, true);
+                }}
+                className="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer"
+              >
+                Edit Manually
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Fresher 1-Page Guided Wizard Modal */}
       <FresherWizardModal

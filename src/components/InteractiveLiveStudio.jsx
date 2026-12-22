@@ -3,7 +3,7 @@ import {
   Sparkles, Send, Download, ZoomIn, ZoomOut, 
   Layout, MessageSquare, Palette, Target, 
   Check, Wand2, ShieldCheck, FileDown, CheckCircle2,
-  TrendingUp, Award, Layers, Grid, List, Search, X, Pencil, Camera
+  TrendingUp, Award, Layers, Grid, List, Search, X, Pencil, Camera, Upload, Eye
 } from 'lucide-react';
 import { processProfilePhotoFile } from '../utils/photoUtils.js';
 import ResumeCanvas from './ResumeCanvas.jsx';
@@ -319,7 +319,10 @@ export default function InteractiveLiveStudio({
   onRollback,
   initialMode = 'upload',
   initialJdText = '',
-  modeRequestNonce = 0
+  modeRequestNonce = 0,
+  onUploadCvFile = null,
+  isParsing = false,
+  parsingStep = ''
 }) {
   const [activeTab, setActiveTab] = useState(
     initialMode === 'jd' || initialMode === 'tailor' ? 'jd' : 'chat'
@@ -390,8 +393,11 @@ export default function InteractiveLiveStudio({
   const [previewPages, setPreviewPages] = useState([]);
   const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
   const [manualScaleOverride, setManualScaleOverride] = useState(null);
+  const [justAppliedTemplate, setJustAppliedTemplate] = useState(null);
+  const [canvasHeightPx, setCanvasHeightPx] = useState(1123);
   const autoFitActiveRef = useRef(false);
   const autoFitRetryRef = useRef(0);
+  const jdFileInputRef = useRef(null);
 
   const effectiveAutoFitTokens = manualScaleOverride
     ? { ...autoFitTokens, ...manualScaleOverride }
@@ -425,7 +431,7 @@ export default function InteractiveLiveStudio({
         ? "👋 Welcome! I am your AI Career Architect. Tell me about your target role, education, projects, or skills in any language (English, Hinglish, or Hindi), and I will build your 1-page ATS resume in real time."
         : initialMode === 'jd' || initialMode === 'tailor'
         ? "🎯 Job Description (JD) Mode Active: Paste the target Job Description to see your current match score and optimize your resume for a 95%+ ATS match."
-        : "✅ Your resume is loaded on the live canvas! Describe what you want to improve, add, or tailor (in English or Hinglish) — all resume updates are rendered in 100% Corporate English.",
+        : "✅ Your resume is loaded on the live canvas! Describe what you want to improve, add, or tailor (in English or Hinglish) — all resume updates are rendered in polished Corporate English.",
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     }
   ]);
@@ -436,17 +442,19 @@ export default function InteractiveLiveStudio({
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chatMessages]);
 
-  // Dynamic Auto-Fit measurement across DOM changes and page mode toggles
+  // Dynamic Auto-Fit measurement & exact height tracking across DOM changes
   useEffect(() => {
     const timer = setTimeout(() => {
       const el = document.getElementById('resume-document');
       if (el) {
         const tokens = calculateAutoFitTokens(el, pageMode);
         setAutoFitTokens(tokens);
+        const h = el.scrollHeight || el.offsetHeight || 1123;
+        if (h > 400) setCanvasHeightPx(h);
       }
     }, 120);
     return () => clearTimeout(timer);
-  }, [resume, selectedTemplate, pageMode]);
+  }, [resume, selectedTemplate, pageMode, mobilePane, manualScaleOverride]);
 
   // Global Ctrl+Z / Cmd+Z Keyboard Shortcut for Undo
   useEffect(() => {
@@ -499,6 +507,9 @@ export default function InteractiveLiveStudio({
 
     const tplMeta = getTemplateById(templateToUse);
     const resolvedLayout = tplMeta?.layout || 'single-column';
+    if (newTemplate) {
+      setJustAppliedTemplate({ id: templateToUse, name: tplMeta?.name || templateToUse });
+    }
 
     const updatedCv = {
       ...resume,
@@ -553,7 +564,7 @@ export default function InteractiveLiveStudio({
         {
           id: `msg-consent-${Date.now() + 1}`,
           sender: 'ai',
-          text: '🔒 Cloud AI is currently paused (Privacy Control). Click below to allow AI processing (your email, phone & photo stay masked locally) and run this update:',
+          text: 'Is feature ke liye temporary AI processing allow karein? (Permanent storage nahi hota.)',
           pendingAiPrompt: text,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
@@ -592,6 +603,7 @@ export default function InteractiveLiveStudio({
           sender: 'ai',
           text: result.explanation || result.message || "Your requested updates have been applied to the resume in polished Corporate English.",
           planSummary: result.planSummary,
+          hasCvUpdate: true,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         };
         setChatMessages(prev => [...prev, aiMsg]);
@@ -644,7 +656,7 @@ export default function InteractiveLiveStudio({
         {
           id: `msg-jd-consent-${Date.now()}`,
           sender: 'ai',
-          text: '🔒 Cloud AI is currently paused (Privacy Control). Click below to enable AI processing and tailor your CV to this JD:',
+          text: 'Is feature ke liye temporary AI processing allow karein? (Permanent storage nahi hota.)',
           pendingJdTailor: true,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
@@ -680,6 +692,7 @@ export default function InteractiveLiveStudio({
           sender: 'ai',
           text: `🎯 Your resume has been optimized for the target Job Description! ATS Semantic Match Score: ${result.matchScore || 95}%. Check the live preview!`,
           planSummary: `JD ATS Score: ${result.matchScore || 95}%`,
+          hasCvUpdate: true,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         };
         setChatMessages(prev => [...prev, aiMsg]);
@@ -701,7 +714,7 @@ export default function InteractiveLiveStudio({
   const refreshDownloadPreview = async () => {
     setIsGeneratingPreview(true);
     try {
-      await new Promise((r) => requestAnimationFrame(r));
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const res = await generatePdfPreview('resume-document');
       const pages = res?.pages || [];
       setPreviewPages(pages);
@@ -745,6 +758,10 @@ export default function InteractiveLiveStudio({
   const handleOpenDownloadPreview = () => {
     autoFitRetryRef.current = 0;
     autoFitActiveRef.current = !manualScaleOverride;
+    if (typeof window !== 'undefined' && window.innerWidth < 768 && mobilePane !== 'preview') {
+      setZoomLevel(getFitZoomPercent());
+      setMobilePane('preview');
+    }
     setIsPreviewOpen(true);
   };
 
@@ -844,18 +861,34 @@ export default function InteractiveLiveStudio({
 
   return (
     <div className="w-full flex-1 min-h-0 h-full flex flex-col md:flex-row overflow-hidden bg-slate-100">
-      {/* MOBILE STUDIO SWITCHER BAR (Edit & AI vs Live A4 Preview + Quick PDF) */}
-      <div className="no-print md:hidden flex items-center justify-between gap-2 px-3 py-2 bg-white border-b border-slate-200 shrink-0 z-20 shadow-2xs">
-        <div className="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200 flex-1">
+      {/* MOBILE STUDIO SWITCHER BAR (1-Tap Edit/AI <-> Templates <-> A4 Preview <-> Export) */}
+      <div className="no-print md:hidden flex items-center justify-between gap-1.5 px-2.5 py-2 bg-white border-b border-slate-200 shrink-0 z-20 shadow-2xs">
+        <div className="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200 flex-1 min-w-0 gap-0.5">
           <button
             type="button"
-            onClick={() => setMobilePane('editor')}
-            className={`flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
-              mobilePane === 'editor' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600'
+            onClick={() => {
+              if (activeTab === 'templates') setActiveTab('chat');
+              setMobilePane('editor');
+            }}
+            className={`flex-1 py-1.5 px-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition cursor-pointer whitespace-nowrap ${
+              mobilePane === 'editor' && activeTab !== 'templates' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600'
             }`}
           >
-            <Pencil className="w-3.5 h-3.5" />
-            <span>Edit & AI</span>
+            <Pencil className="w-3 h-3 shrink-0" />
+            <span>AI / Edit</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('templates');
+              setMobilePane('editor');
+            }}
+            className={`flex-1 py-1.5 px-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition cursor-pointer whitespace-nowrap ${
+              mobilePane === 'editor' && activeTab === 'templates' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600'
+            }`}
+          >
+            <Palette className="w-3 h-3 shrink-0" />
+            <span>Templates</span>
           </button>
           <button
             type="button"
@@ -863,19 +896,19 @@ export default function InteractiveLiveStudio({
               setZoomLevel(getFitZoomPercent());
               setMobilePane('preview');
             }}
-            className={`flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+            className={`flex-1 py-1.5 px-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition cursor-pointer whitespace-nowrap ${
               mobilePane === 'preview' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600'
             }`}
           >
-            <Layout className="w-3.5 h-3.5" />
-            <span>A4 Preview</span>
+            <Eye className="w-3 h-3 shrink-0" />
+            <span>A4 View</span>
           </button>
         </div>
         <button
           type="button"
           onClick={handleOpenDownloadPreview}
           disabled={isExportingPdf}
-          className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-xs shrink-0 cursor-pointer"
+          className="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 shadow-xs shrink-0 cursor-pointer"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Export</span>
@@ -1008,29 +1041,53 @@ export default function InteractiveLiveStudio({
                   >
                     <p className="whitespace-pre-wrap">{msg.text}</p>
                     {(msg.pendingAiPrompt || msg.pendingJdTailor) && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          recordConsentDecision({
-                            purposeId: 'ai_processing',
-                            action: 'granted',
-                            sourceUi: 'studio_chat_inline'
-                          });
-                          if (msg.pendingAiPrompt) {
-                            handleSendMessage(msg.pendingAiPrompt);
-                          } else if (msg.pendingJdTailor) {
-                            handleTailorToJd();
-                          }
-                        }}
-                        className="mt-2 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold shadow-xs cursor-pointer"
-                      >
-                        Allow AI &amp; Run Request
-                      </button>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            recordConsentDecision({
+                              purposeId: 'ai_processing',
+                              action: 'granted',
+                              sourceUi: 'studio_chat_inline'
+                            });
+                            if (msg.pendingAiPrompt) {
+                              handleSendMessage(msg.pendingAiPrompt);
+                            } else if (msg.pendingJdTailor) {
+                              handleTailorToJd();
+                            }
+                          }}
+                          className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold shadow-xs cursor-pointer"
+                        >
+                          Allow AI &amp; Continue
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('edit')}
+                          className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-[11px] font-bold cursor-pointer"
+                        >
+                          Edit Manually
+                        </button>
+                      </div>
                     )}
-                    {msg.planSummary && (
-                      <span className="inline-block mt-1.5 text-[10px] font-mono bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-200/60">
-                        ⚡ {msg.planSummary}
-                      </span>
+                    {(msg.planSummary || msg.hasCvUpdate) && (
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        {msg.planSummary && (
+                          <span className="inline-block text-[10px] font-mono bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-200/60">
+                            ⚡ {msg.planSummary}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setZoomLevel(getFitZoomPercent());
+                            setMobilePane('preview');
+                          }}
+                          className="md:hidden inline-flex items-center gap-1 text-[10.5px] font-bold bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 rounded-lg shadow-2xs cursor-pointer"
+                        >
+                          <Eye className="w-3 h-3" />
+                          <span>View Updated A4</span>
+                        </button>
+                      </div>
                     )}
                   </div>
                   <span className="text-[9.5px] text-slate-400 mt-1 px-1">{msg.timestamp}</span>
@@ -1090,7 +1147,7 @@ export default function InteractiveLiveStudio({
                 </button>
               </form>
               <p className="text-[10px] text-slate-400 mt-1.5 text-center">
-                Canvas text is guaranteed 100% Corporate English with strict 1-2 page limits.
+                Canvas text is refined into polished Corporate English with a 1–2 page target.
               </p>
             </div>
           </div>
@@ -1099,6 +1156,26 @@ export default function InteractiveLiveStudio({
         {/* TAB 2: TEMPLATES & STYLING (Clean 3-Subtab Workspace) */}
         {activeTab === 'templates' && (
           <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+            {/* Instant 1-Tap Mobile Bar After Selecting a Template */}
+            {justAppliedTemplate && (
+              <div className="md:hidden sticky top-0 z-20 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-blue-600 text-white shadow-md">
+                <span className="text-[11px] font-bold truncate">
+                  Applied: {justAppliedTemplate.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setZoomLevel(getFitZoomPercent());
+                    setMobilePane('preview');
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-white text-blue-700 text-[11px] font-black flex items-center gap-1 shrink-0 cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>View A4 Preview</span>
+                </button>
+              </div>
+            )}
+
             {/* Clean Segmented Sub-Tabs: Layouts vs Colors & Cards vs Fonts */}
             <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200/80">
               <button
@@ -1710,6 +1787,42 @@ export default function InteractiveLiveStudio({
         {activeTab === 'jd' && (
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
 
+            {/* Upload / Replace CV Card right inside Tailor to JD */}
+            {onUploadCvFile && (
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                <input
+                  ref={jdFileInputRef}
+                  type="file"
+                  accept=".pdf,.docx,.doc,.txt,image/png,image/jpeg"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = '';
+                    if (f) onUploadCvFile(f);
+                  }}
+                />
+                <div className="min-w-0">
+                  <span className="text-[11px] font-bold text-slate-900 block">
+                    {isParsing ? (parsingStep || 'Reading CV...') : 'Step 1: Your CV for JD Match'}
+                  </span>
+                  <span className="text-[10.5px] text-slate-500 block truncate">
+                    {resume?.header?.name && resume.header.name !== 'Candidate Name'
+                      ? `Loaded: ${resume.header.name}`
+                      : 'Upload PDF, DOCX, DOC, TXT or image'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  disabled={isParsing}
+                  onClick={() => jdFileInputRef.current?.click()}
+                  className="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{resume?.header?.name && resume.header.name !== 'Candidate Name' ? 'Replace CV' : 'Upload CV'}</span>
+                </button>
+              </div>
+            )}
+
             {/* Pre-Tailor Current Match % & Optimization Plan */}
             {jdAnalysis && !jdMatchResult && (
               <div className="p-4 bg-gradient-to-br from-amber-50/80 to-slate-50 border border-amber-200/90 rounded-2xl shadow-2xs space-y-3">
@@ -1890,6 +2003,17 @@ export default function InteractiveLiveStudio({
                 <p className="text-[11px] text-emerald-800 mt-3 bg-white/70 p-2.5 rounded-xl border border-emerald-200/60 leading-relaxed">
                   {jdMatchResult.explanation}
                 </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setZoomLevel(getFitZoomPercent());
+                    setMobilePane('preview');
+                  }}
+                  className="md:hidden mt-2.5 w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>View Tailored A4 Preview</span>
+                </button>
               </div>
             )}
 
@@ -2037,29 +2161,40 @@ export default function InteractiveLiveStudio({
           </div>
         </div>
 
-        {/* Live Canvas Scroll Area */}
-        <div className="flex-1 overflow-auto p-6 sm:p-10 flex justify-center items-start">
-          <div 
-            style={{ 
-              transform: `scale(${zoomLevel / 100})`, 
-              transformOrigin: 'top center',
-              transition: 'transform 0.15s ease-out'
+        {/* Live Canvas Scroll Area (sized spacer prevents left clipping & keeps exact 794px A4 width on phones) */}
+        <div className="flex-1 overflow-auto p-3 sm:p-8 flex justify-center items-start">
+          <div
+            style={{
+              width: `${Math.round(794 * (zoomLevel / 100))}px`,
+              height: `${Math.round(canvasHeightPx * (zoomLevel / 100))}px`,
+              flexShrink: 0,
+              position: 'relative'
             }}
           >
-            <ResumeCanvas
-              resume={liveDraftResume || resume}
-              id="resume-document"
-              accentColor={selectedAccent}
-              fontFamily={selectedFont}
-              nameColor={selectedNameColor}
-              textColor={selectedTextColor}
-              sidebarBgColor={selectedSidebarBg}
-              mainBgColor={selectedMainBg}
-              cardBgColor={selectedCardBg}
-              templateId={selectedTemplate}
-              autoFitTokens={effectiveAutoFitTokens}
-              highlightedPaths={highlightedPaths}
-            />
+            <div
+              style={{
+                width: '794px',
+                minWidth: '794px',
+                transform: `scale(${zoomLevel / 100})`,
+                transformOrigin: 'top left',
+                transition: 'transform 0.15s ease-out'
+              }}
+            >
+              <ResumeCanvas
+                resume={liveDraftResume || resume}
+                id="resume-document"
+                accentColor={selectedAccent}
+                fontFamily={selectedFont}
+                nameColor={selectedNameColor}
+                textColor={selectedTextColor}
+                sidebarBgColor={selectedSidebarBg}
+                mainBgColor={selectedMainBg}
+                cardBgColor={selectedCardBg}
+                templateId={selectedTemplate}
+                autoFitTokens={effectiveAutoFitTokens}
+                highlightedPaths={highlightedPaths}
+              />
+            </div>
           </div>
         </div>
       </main>

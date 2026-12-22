@@ -93,12 +93,10 @@ export default function FresherWizardModal({ isOpen, onClose, onComplete }) {
   };
 
   const handleAddProject = () => {
-    if (formData.projects.length < 3) {
-      setFormData(prev => ({
-        ...prev,
-        projects: [...prev.projects, { title: '', tech: '', description: '', result: '', link: '' }]
-      }));
-    }
+    setFormData(prev => ({
+      ...prev,
+      projects: [...prev.projects, { title: '', tech: '', description: '', result: '', link: '' }]
+    }));
   };
 
   const handleRemoveProject = (idx) => {
@@ -117,12 +115,10 @@ export default function FresherWizardModal({ isOpen, onClose, onComplete }) {
   };
 
   const handleAddInternship = () => {
-    if (formData.internships.length < 2) {
-      setFormData(prev => ({
-        ...prev,
-        internships: [...prev.internships, { role: '', company: '', period: '', description: '' }]
-      }));
-    }
+    setFormData(prev => ({
+      ...prev,
+      internships: [...prev.internships, { role: '', company: '', period: '', description: '' }]
+    }));
   };
 
   const handleRemoveInternship = (idx) => {
@@ -133,12 +129,10 @@ export default function FresherWizardModal({ isOpen, onClose, onComplete }) {
   };
 
   const handleAddDegree = () => {
-    if (formData.extraDegrees.length < 2) {
-      setFormData(prev => ({
-        ...prev,
-        extraDegrees: [...prev.extraDegrees, { degree: '', institution: '', passingYear: '', grade: '' }]
-      }));
-    }
+    setFormData(prev => ({
+      ...prev,
+      extraDegrees: [...prev.extraDegrees, { degree: '', institution: '', passingYear: '', grade: '' }]
+    }));
   };
 
   const handleExtraDegreeChange = (idx, field, val) => {
@@ -321,7 +315,7 @@ Return JSON in this exact structure:
             </div>
             <div>
               <h2 className="text-lg font-black text-slate-900">Fresher 1-Page Resume Wizard</h2>
-              <p className="text-xs text-slate-500">Enter your authentic details — 100% ATS-ready 1-page CV generated</p>
+              <p className="text-xs text-slate-500">Enter your authentic details — clean ATS-friendly 1-page target CV</p>
             </div>
           </div>
           <button 
@@ -514,16 +508,14 @@ Return JSON in this exact structure:
           <div className="space-y-4 py-2 max-h-[58vh] overflow-y-auto pr-1">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-800">Higher Education (Graduation / PG / Diploma)</span>
-              {formData.extraDegrees.length < 2 && (
-                <button
-                  type="button"
-                  onClick={handleAddDegree}
-                  className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Degree (PG / Diploma)</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleAddDegree}
+                className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Degree / Diploma</span>
+              </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -766,20 +758,18 @@ Return JSON in this exact structure:
         {/* STEP 4: Academic / Personal Projects */}
         {step === 4 && (
           <div className="space-y-4 py-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <p className="text-xs text-slate-600">
-                Projects are key for freshers. Add 1–3 academic, internship, or personal projects.
+                Projects are key for freshers. Add as many academic, internship, or personal projects as you need.
               </p>
-              {formData.projects.length < 3 && (
-                <button
-                  type="button"
-                  onClick={handleAddProject}
-                  className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Project</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleAddProject}
+                className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Project</span>
+              </button>
             </div>
 
             <label className="flex items-center gap-2.5 p-2.5 bg-blue-50/60 border border-blue-200/80 rounded-xl cursor-pointer select-none">
@@ -879,16 +869,14 @@ Return JSON in this exact structure:
                   <Briefcase className="w-3.5 h-3.5 text-blue-600" />
                   Internships / Industrial Training (Optional — skip if None)
                 </span>
-                {formData.internships.length < 2 && (
-                  <button
-                    type="button"
-                    onClick={handleAddInternship}
-                    className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Add Internship</span>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={handleAddInternship}
+                  className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Internship</span>
+                </button>
               </div>
 
               {formData.internships.map((intern, iIdx) => (

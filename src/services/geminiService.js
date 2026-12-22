@@ -1170,9 +1170,9 @@ Apply the requested changes and return strictly valid JSON:`;
         cv: cvObj,
         updatedCv: cvObj,
         modifiedFieldPaths: modifiedPaths,
-        explanation: parsed.explanation || "Aapke bataye gaye badlav resume me 100% Corporate English me successfully apply kar diye gaye hain!",
-        assistantReply: parsed.explanation || "Aapke bataye gaye badlav resume me 100% Corporate English me successfully apply kar diye gaye hain!",
-        message: parsed.explanation || "Aapke bataye gaye badlav resume me 100% Corporate English me successfully apply kar diye gaye hain!",
+        explanation: parsed.explanation || "Aapke bataye gaye badlav resume me polished Corporate English me successfully apply kar diye gaye hain!",
+        assistantReply: parsed.explanation || "Aapke bataye gaye badlav resume me polished Corporate English me successfully apply kar diye gaye hain!",
+        message: parsed.explanation || "Aapke bataye gaye badlav resume me polished Corporate English me successfully apply kar diye gaye hain!",
         planSummary: parsed.planSummary || `Applied edit: "${userInstruction.slice(0, 30)}..."`
       };
     }

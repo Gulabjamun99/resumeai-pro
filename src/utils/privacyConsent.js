@@ -12,9 +12,12 @@ const PSEUDONYM_KEY = 'resuframe_pseudonym_id_v1';
 
 export const VENDOR_DISCLOSURES = [
   { name: 'Vercel Inc.', role: 'Processor', region: 'Global / US / India Edge', data: 'HTTP request metadata & transient API routing' },
-  { name: 'Google Gemini API', role: 'Processor', region: 'US / Global', data: 'Resume work/skills text (contact email/phone & photo stripped)' },
-  { name: 'Groq Inc. (Fallback)', role: 'Processor', region: 'US', data: 'Resume work/skills text (fallback only)' },
+  { name: 'Google Gemini API', role: 'Processor', region: 'US / Global', data: 'CV upload parsing (transient doc content) & AI Chat/JD Tailor (email, phone & photo masked)' },
+  { name: 'Groq Inc. (Fallback)', role: 'Processor', region: 'US', data: 'Resume work/skills text (fallback only when Gemini fails)' },
   { name: 'OpenRouter (Fallback)', role: 'Processor', region: 'US / Global', data: 'Resume work/skills text (secondary fallback only)' },
+  { name: 'Google Play Billing (Android App)', role: 'Separate Fiduciary / Processor', region: 'Global', data: 'In-app pass payment tokens & order status (no card/UPI PIN stored by ResuFrame)' },
+  { name: 'Google AdMob (Android App)', role: 'Separate Fiduciary / Processor', region: 'Global / US', data: 'Advertising ID & IP for banner ads (Non-Personalized when declined or Under-18)' },
+  { name: 'Resend / Upstash / Firebase (Optional)', role: 'Processor', region: 'Global / US', data: 'Used only if server env vars are enabled for non-PII payment receipts & coupon validation' },
 ];
 
 export function getOrCreatePseudonymId() {
@@ -65,6 +68,13 @@ export function recordConsentDecision({ purposeId, action, language = 'en', sour
   if (typeof window === 'undefined' || !window.localStorage) return;
   const state = getConsentState();
   state[purposeId] = action === 'granted';
+  if (purposeId === 'ai_processing') {
+    state.ai_decision_recorded = true;
+  }
+  if (purposeId === 'under_18_safe_mode' && action === 'granted') {
+    state.ai_processing = false;
+    state.ai_decision_recorded = true;
+  }
   window.localStorage.setItem(CONSENT_STATE_KEY, JSON.stringify(state));
 
   const events = getConsentEvents();
@@ -83,11 +93,14 @@ export function recordConsentDecision({ purposeId, action, language = 'en', sour
 }
 
 export function isAiConsentGranted() {
-  return true;
+  const s = getConsentState();
+  return s.ai_processing === true && s.under_18_safe_mode !== true;
 }
 
 export function isAiExplicitlyDenied() {
-  return false;
+  const s = getConsentState();
+  if (s.under_18_safe_mode === true) return true;
+  return s.ai_decision_recorded === true && s.ai_processing !== true;
 }
 
 export function stripContactPiiForAi(cv) {

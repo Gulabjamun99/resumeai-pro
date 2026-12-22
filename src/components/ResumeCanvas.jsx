@@ -148,11 +148,12 @@ export default function ResumeCanvas({
     );
   };
 
-  // Common A4 canvas dimensions & Auto-Fit Token Binding
+  // Common A4 canvas dimensions & Auto-Fit Token Binding (locked at 794px so mobile never squishes into 6-7 pages)
   const a4CanvasStyle = {
-    width: '100%',
-    maxWidth: '820px',
-    minHeight: '1120px',
+    width: '794px',
+    minWidth: '794px',
+    maxWidth: '794px',
+    minHeight: '1080px',
     boxSizing: 'border-box',
     fontFamily: resolvedFont.cssFamily,
     ...(activeTextColor ? { color: activeTextColor } : {}),
@@ -204,6 +205,27 @@ export default function ResumeCanvas({
           padding-top: 2px !important;
           padding-bottom: 3px !important;
         }
+        /* Keep desktop A4 responsive grid/header layout even on narrow mobile viewports (390px) */
+        #${id} .sm\\:col-span-2 { grid-column: span 2 / span 2; }
+        #${id} .sm\\:flex-row { flex-direction: row; }
+        #${id} .sm\\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #${id} .sm\\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        #${id} .sm\\:items-baseline { align-items: baseline; }
+        #${id} .sm\\:items-center { align-items: center; }
+        #${id} .sm\\:items-end { align-items: flex-end; }
+        #${id} .sm\\:justify-end { justify-content: flex-end; }
+        #${id}.sm\\:p-7, #${id} .sm\\:p-7 { padding: 1.75rem; }
+        #${id}.sm\\:p-8, #${id} .sm\\:p-8 { padding: 2rem; }
+        #${id}.sm\\:p-9, #${id} .sm\\:p-9 { padding: 2.25rem; }
+        #${id}.sm\\:p-10, #${id} .sm\\:p-10 { padding: 2.5rem; }
+        #${id}.sm\\:p-11, #${id} .sm\\:p-11 { padding: 2.75rem; }
+        #${id}.sm\\:p-12, #${id} .sm\\:p-12 { padding: 3rem; }
+        #${id} .sm\\:px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+        #${id} .sm\\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+        #${id} .sm\\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        #${id} .sm\\:text-base { font-size: 1rem; line-height: 1.5rem; }
+        #${id} .sm\\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+        #${id} .sm\\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
         ${hasSidebarWidthOverride ? `
           #${id} aside {
             width: ${customSidebarWidthPct}% !important;

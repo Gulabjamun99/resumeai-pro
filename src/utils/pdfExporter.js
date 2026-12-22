@@ -286,7 +286,8 @@ export async function generatePdfPreview(elementId = 'resume-document') {
   try {
     const { default: html2canvas } = await import('html2canvas');
     const rootRect = element.getBoundingClientRect();
-    const unscaledWidth = element.offsetWidth || 820;
+    const rawOffsetW = element.offsetWidth || 0;
+    const unscaledWidth = rawOffsetW >= 700 ? rawOffsetW : 794;
     const zoomScale = rootRect.width > 0 ? rootRect.width / unscaledWidth : 1;
     const totalHeightPx = element.scrollHeight || element.offsetHeight;
 
@@ -354,6 +355,7 @@ export async function generatePdfPreview(elementId = 'resume-document') {
     const previewScale = 1.5;
     const canvas = await html2canvas(element, {
       scale: previewScale,
+      windowWidth: 1024,
       useCORS: true,
       logging: false,
       backgroundColor: '#ffffff',
@@ -523,7 +525,8 @@ export async function exportResumeToPdf(
     ]);
 
     const rootRect = element.getBoundingClientRect();
-    const unscaledWidth = element.offsetWidth || 820;
+    const rawOffsetW = element.offsetWidth || 0;
+    const unscaledWidth = rawOffsetW >= 700 ? rawOffsetW : 794;
     const zoomScale = rootRect.width > 0 ? rootRect.width / unscaledWidth : 1;
     const totalHeightPx = element.scrollHeight || element.offsetHeight;
 
@@ -606,6 +609,7 @@ export async function exportResumeToPdf(
     const canvasScale = 2.0;
     const canvas = await html2canvas(element, {
       scale: canvasScale,
+      windowWidth: 1024,
       useCORS: true,
       logging: false,
       backgroundColor: '#ffffff',

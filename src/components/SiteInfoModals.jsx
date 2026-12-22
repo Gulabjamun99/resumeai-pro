@@ -32,6 +32,8 @@ export default function SiteInfoModals({
   const [aiConsent, setAiConsent] = useState(() => getConsentState().ai_processing === true);
   const [erasedDone, setErasedDone] = useState(false);
   const [ticketId, setTicketId] = useState('');
+  const [ticketDelivered, setTicketDelivered] = useState(false);
+  const [lastSubmittedTicketMsg, setLastSubmittedTicketMsg] = useState('');
   const [contactForm, setContactForm] = useState({ name: '', email: '', type: 'Grievance', message: '' });
 
   React.useEffect(() => {
@@ -82,6 +84,7 @@ export default function SiteInfoModals({
       platform: 'web',
     };
     let generated = `RF-GRV-${Date.now().toString(36).toUpperCase()}`;
+    let delivered = false;
     try {
       const resp = await fetch('/api/privacy/grievance', {
         method: 'POST',
@@ -91,11 +94,16 @@ export default function SiteInfoModals({
       if (resp.ok) {
         const data = await resp.json().catch(() => null);
         if (data?.ticketId) generated = data.ticketId;
+        delivered = data?.delivered === true;
       }
     } catch {
-      // Fallback to local ticket ID when offline or in preview sandbox
+      // Fallback to local ticket ID + mailto link when offline or webhook unset
     }
     setTicketId(generated);
+    setTicketDelivered(delivered);
+    setLastSubmittedTicketMsg(
+      `Ticket: ${generated}\nType: ${payload.type}\nName: ${payload.name}\nEmail: ${payload.email}\n\n${payload.message}`
+    );
     setContactForm({ name: '', email: '', type: 'Grievance', message: '' });
   };
 
@@ -157,14 +165,14 @@ export default function SiteInfoModals({
             <>
               <h3 className="text-sm font-black text-slate-900">Terms &amp; Conditions of Use</h3>
               <p>
-                Operated by <strong>{'{{DEVELOPER_NAME}}'}</strong> ({'{{ADDRESS}}'}). By using ResuFrame, you agree to:
+                Operated by <strong>Gharmantra App</strong> (Ranchi, Jharkhand, India). By using ResuFrame, you agree to:
               </p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
                   <strong>User Content Ownership &amp; Duties (DPDP Sec 15):</strong> You retain 100% ownership of your resume content. Under Section 15 of the DPDP Act 2023, you must not impersonate another person, submit false/frivolous grievances, or upload another individual&apos;s personal data or Aadhaar/PAN without authorization.
                 </li>
                 <li>
-                  <strong>Age &amp; Student Safety:</strong> Intended for users 18+ or college students using local resume tools without behavioural profiling.
+                  <strong>Age &amp; Student Safety:</strong> Intended for users 18+. Under-18 users must not enable cloud AI processing or personalized ads (use local Edit mode or enable Under-18 Safe Mode in the Android app).
                 </li>
                 <li>
                   <strong>No Job Guarantee:</strong> ResuFrame is an assistive formatting and ATS readiness tool; it does not guarantee interviews or employment.
@@ -227,12 +235,12 @@ export default function SiteInfoModals({
                   <tbody className="divide-y divide-slate-100">
                     <tr>
                       <td className="p-2 font-medium">Name, Title, Summary, Work, Education, Skills</td>
-                      <td className="p-2">Format resume, compute ATS score, export PDF/DOCX</td>
-                      <td className="p-2">Local browser session only (0 days server DB)</td>
+                      <td className="p-2">Format resume, compute ATS score, export PDF/DOCX. CV upload parsing sends document text/pages transiently to AI processors.</td>
+                      <td className="p-2">Local browser session only (0 days server resume DB)</td>
                     </tr>
                     <tr>
                       <td className="p-2 font-medium">Email, Phone, Links (Optional)</td>
-                      <td className="p-2">Render on your CV; masked before AI calls</td>
+                      <td className="p-2">Render on your CV; masked locally before AI Chat &amp; JD Tailor calls (may appear inside raw file text during initial CV upload parsing).</td>
                       <td className="p-2">Local browser session only</td>
                     </tr>
                     <tr>
@@ -280,7 +288,7 @@ export default function SiteInfoModals({
               </div>
 
               <p className="text-[11px] text-slate-500">
-                <strong>Grievance &amp; Board Escalation:</strong> Contact {'{{GRIEVANCE_OFFICER_NAME}}'} at {'{{GRIEVANCE_EMAIL}}'} first (resolution SLA: within 30 days, max 90 days). If unresolved, you may complain to the Data Protection Board of India.
+                <strong>Grievance &amp; Board Escalation:</strong> Contact Grievance Officer — Gharmantra App at enjoylifeauw@gmail.com first (resolution SLA: within 30 days, max 90 days). If unresolved, you may complain to the Data Protection Board of India.
               </p>
             </>
           )}
@@ -306,7 +314,7 @@ export default function SiteInfoModals({
                 </div>
               )}
               <p className="text-[11px] text-slate-500">
-                Need written confirmation or nomination assistance? Submit a request in the <strong>Contact &amp; Grievance</strong> tab or email {'{{GRIEVANCE_EMAIL}}'}.
+                Need written confirmation or nomination assistance? Submit a request in the <strong>Contact &amp; Grievance</strong> tab or email enjoylifeauw@gmail.com.
               </p>
             </div>
           )}
@@ -330,7 +338,7 @@ export default function SiteInfoModals({
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200">
                 <h3 className="text-sm font-black text-slate-900 mb-1">Grievance Officer, Nomination &amp; Support</h3>
                 <p className="text-xs text-slate-600">
-                  <strong>Officer:</strong> {'{{GRIEVANCE_OFFICER_NAME}}'} | <strong>Email:</strong> {'{{GRIEVANCE_EMAIL}}'} | <strong>Address:</strong> {'{{ADDRESS}}'}
+                  <strong>Officer:</strong> Grievance Officer — Gharmantra App | <strong>Email:</strong> enjoylifeauw@gmail.com | <strong>Address:</strong> Ranchi, Jharkhand, India
                 </p>
                 <p className="text-[11px] text-slate-500 mt-1">
                   Acknowledgement: within 48 hours | Target Resolution SLA: within 30 days (DPDP statutory max: 90 days). Use this form for Grievance, Data Correction, Erasure, or Death/Incapacity Nomination (Sec 14).
@@ -338,11 +346,31 @@ export default function SiteInfoModals({
               </div>
 
               {ticketId ? (
-                <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-800 flex items-center gap-2 font-semibold">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                  <span>
-                    Request recorded! Ticket ID: <strong>{ticketId}</strong>. Contact: {'{{GRIEVANCE_OFFICER_NAME}}'} ({'{{GRIEVANCE_EMAIL}}'}).
-                  </span>
+                <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-800 space-y-2.5 font-semibold">
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>
+                      {ticketDelivered
+                        ? `Request sent! Ticket ID: ${ticketId}. Contact: Grievance Officer — Gharmantra App (enjoylifeauw@gmail.com).`
+                        : `Ticket ID generated: ${ticketId}. Please tap below to also send this directly via your email app so our Grievance Officer receives it immediately:`}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <a
+                      href={`mailto:enjoylifeauw@gmail.com?subject=${encodeURIComponent(`ResuFrame DPDP Request ${ticketId}`)}&body=${encodeURIComponent(lastSubmittedTicketMsg)}`}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold"
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>Send via Email App (enjoylifeauw@gmail.com)</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setTicketId('')}
+                      className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer"
+                    >
+                      Submit Another
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleContactSubmit} className="space-y-3">

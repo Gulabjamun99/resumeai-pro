@@ -9,18 +9,20 @@ import {
 const COPY = {
   en: {
     title: 'Your Privacy & Data Control (DPDP Act 2023)',
-    body: 'ResuFrame stores your resume locally in your browser and uses AI to parse, align, and refine your CV. Your personal email, phone number, and photo are masked locally before any AI call.',
-    itemised: 'Data processed for CV building: Work & skills text only (zero server resume storage; 48h pass codes auto-expire).',
-    contact: 'Grievance Officer: {{GRIEVANCE_OFFICER_NAME}} ({{GRIEVANCE_EMAIL}})',
-    accept: 'Got It, Continue',
+    body: 'ResuFrame keeps your resume locally in your browser (no permanent resume database). CV upload parsing sends document text/pages transiently to AI processors (Gemini; fallback Groq/OpenRouter). AI Chat & JD Tailor mask your email, phone, and photo locally.',
+    itemised: 'Designed to align with India DPDP Act, 2023 & Rules, 2025. Manual Edit & PDF/Word work even without optional AI.',
+    contact: 'Grievance Officer: Grievance Officer — Gharmantra App (enjoylifeauw@gmail.com)',
+    accept: 'Allow Optional AI',
+    decline: 'Continue Without AI',
     policy: 'Privacy & Data Rights',
   },
   hi: {
     title: 'आपकी गोपनीयता और डेटा नियंत्रण (DPDP Act 2023)',
-    body: 'ResuFrame आपका रिज़्यूमे आपके ब्राउज़र में सुरक्षित रखता है और CV बनाने व सुधारने के लिए AI का उपयोग करता है। आपका ईमेल, फ़ोन और फ़ोटो AI को भेजने से पहले ही छिपा दिया जाता है।',
-    itemised: 'प्रोसेस किया जाने वाला डेटा: केवल कार्य और स्किल्स टेक्स्ट (सर्वर पर कोई CV सेव नहीं होता)।',
-    contact: 'शिकायत अधिकारी: {{GRIEVANCE_OFFICER_NAME}} ({{GRIEVANCE_EMAIL}})',
-    accept: 'समझ गया, आगे बढ़ें',
+    body: 'ResuFrame आपका रिज़्यूमे आपके ब्राउज़र में लोकली रखता है (कोई स्थायी रिज़्यूमे डेटाबेस नहीं)। CV अपलोड पार्सिंग के दौरान दस्तावेज़ अस्थायी रूप से AI प्रोसेसर (Gemini; फॉलबैक Groq/OpenRouter) को जाता है। AI Chat व JD Tailor में ईमेल, फ़ोन और फ़ोटो लोकली मास्क किए जाते हैं।',
+    itemised: 'DPDP Act, 2023 और Rules, 2025 के अनुरूप डिज़ाइन किया गया। बिना AI के भी Manual Edit और PDF/Word काम करते हैं।',
+    contact: 'शिकायत अधिकारी: Grievance Officer — Gharmantra App (enjoylifeauw@gmail.com)',
+    accept: 'Allow Optional AI',
+    decline: 'Continue Without AI',
     policy: 'गोपनीयता और डेटा अधिकार',
   },
 };
@@ -69,17 +71,23 @@ export default function PrivacyNoticeBanner({ onOpenFullNotice }) {
         <button
           type="button"
           onClick={() => handleChoice('granted')}
-          className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition"
+          className="flex-1 min-w-[140px] px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition text-center"
         >
           {t.accept}
         </button>
         <button
           type="button"
+          onClick={() => handleChoice('denied')}
+          className="flex-1 min-w-[140px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold cursor-pointer transition text-center"
+        >
+          {t.decline}
+        </button>
+        <button
+          type="button"
           onClick={() => {
-            handleChoice('granted');
             if (onOpenFullNotice) onOpenFullNotice();
           }}
-          className="text-xs font-semibold text-blue-700 hover:underline ml-auto cursor-pointer"
+          className="text-xs font-semibold text-blue-700 hover:underline w-full sm:w-auto sm:ml-auto text-center cursor-pointer pt-1 sm:pt-0"
         >
           {t.policy}
         </button>

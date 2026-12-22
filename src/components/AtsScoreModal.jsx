@@ -360,7 +360,7 @@ export default function AtsScoreModal({ isOpen, onClose, currentCv = null, onLoa
           ) : (
             <div className="flex items-center gap-2 text-[11px] text-slate-500">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>100% Private — Your CV is analyzed without storing or inventing any data.</span>
+              <span>Privacy-First — No permanent resume storage; designed to align with DPDP Act, 2023.</span>
             </div>
           )}
         </div>

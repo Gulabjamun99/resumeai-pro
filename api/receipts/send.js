@@ -74,10 +74,10 @@ async function sendResendEmail({ toEmail, invoice }) {
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-        <h2 style="margin: 0; color: #1d4ed8; font-size: 18px;">Payment Receipt (Bill of Supply)</h2>
+        <h2 style="margin: 0; color: #1d4ed8; font-size: 18px;">Payment Receipt</h2>
       </div>
       <p style="font-size: 13px; color: #475569; margin: 0 0 16px;">
-        Thank you for choosing <strong>ResuFrame</strong> ({{DEVELOPER_NAME}}). Your 48-Hour Resume Pass is active.
+        Thank you for choosing <strong>ResuFrame</strong> (Gharmantra App — Ranchi, Jharkhand, India). Your 48-Hour Resume Pass is active.
       </p>
       <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px;">
         <tr><td style="padding: 6px 0; color: #64748b;">Receipt No:</td><td style="padding: 6px 0; font-weight: bold;">${invoice.invoiceNo}</td></tr>
@@ -93,7 +93,7 @@ async function sendResendEmail({ toEmail, invoice }) {
         <strong>Privacy Note (DPDP Act 2023):</strong> For your security, we never attach or store your personal Resume PDF on our email servers.
       </p>
       <p style="font-size: 11px; color: #94a3b8; margin-top: 16px;">
-        Need help or grievance support? Contact {{GRIEVANCE_OFFICER_NAME}} at {{GRIEVANCE_EMAIL}} (Resolution SLA: 30 days).
+        Need help or grievance support? Contact Grievance Officer — Gharmantra App at enjoylifeauw@gmail.com (Resolution SLA: 30 days).
       </p>
     </div>
   `;

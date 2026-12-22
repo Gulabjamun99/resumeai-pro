@@ -31,9 +31,10 @@ export default async function handler(req, res) {
 
     // Optional server-side webhook notification (configure GRIEVANCE_WEBHOOK_URL in Vercel)
     const webhookUrl = process.env.GRIEVANCE_WEBHOOK_URL;
+    let webhookSent = false;
     if (webhookUrl) {
       try {
-        await fetch(webhookUrl, {
+        const whResp = await fetch(webhookUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -46,6 +47,7 @@ export default async function handler(req, res) {
           }),
           signal: AbortSignal.timeout(5000),
         });
+        webhookSent = Boolean(whResp && whResp.ok);
       } catch (whErr) {
         console.warn(`Grievance webhook delivery warning for ${ticketId}:`, whErr.message);
       }
@@ -53,10 +55,14 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       ok: true,
+      delivered: webhookSent,
+      fallbackEmail: 'enjoylifeauw@gmail.com',
       ticketId,
       type: cleanType,
       sla: '48h acknowledgement / 30 days target resolution (DPDP max 90 days)',
-      message: 'Your request has been logged.',
+      message: webhookSent
+        ? 'Your request has been delivered to the Grievance Officer.'
+        : 'Ticket ID created. Please also email enjoylifeauw@gmail.com to ensure immediate delivery.',
     });
   } catch {
     return res.status(500).json({ error: 'Failed to submit request.' });

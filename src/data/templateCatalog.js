@@ -471,7 +471,7 @@ export const TEMPLATES = [
     name: 'One Page Powerhouse',
     category: 'compact',
     categoryLabel: 'Compact 1-Page',
-    badge: '1-Page Guaranteed',
+    badge: '1-Page Compact',
     description: 'Engineered specifically for candidates who must pack their entire profile strictly into 1 page.',
     layout: 'fresher-grid',
     headerStyle: 'accent-bar',
