@@ -107,34 +107,74 @@ test('Mobile 390x844: Tailor JD Upload, 1-Tap Template Preview, 794px A4 & Hero 
   // Switch back to Editor and tap Export directly -> must still render 1-2 pages cleanly!
   await page.locator('div.md\\:hidden button:has-text("AI / Edit")').click();
   await page.locator('div.md\\:hidden button:has-text("Export")').click();
-  await expect(page.locator('text=Exact A4 Preview')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByRole('heading', { name: 'Exact A4 Preview' })).toBeVisible({ timeout: 10000 });
   await expect(page.locator('img[alt="Resume Page 1"]')).toBeVisible({ timeout: 15000 });
 
   const pageCount = await page.locator('img[alt^="Resume Page "]').count();
   console.log('MOBILE DOWNLOAD PREVIEW PAGE COUNT:', pageCount);
   expect(pageCount).toBe(1);
 
-  // Verify STD template defaults cleanly to Standard Pass (₹59) on mobile bottom bar!
-  const bottomBar = page.locator('div.lg\\:hidden.border-t-2');
-  await expect(bottomBar).toContainText('STD');
-  await expect(bottomBar).toContainText('₹59');
+  // Verify A4 preview gets huge hero height on mobile (>= 550px of 844px viewport)
+  const previewAreaBox = await page.locator('img[alt="Resume Page 1"]').locator('xpath=ancestor::div[contains(@class,"overflow-auto")]').boundingBox();
+  console.log('MOBILE STEP 1 PREVIEW AREA HEIGHT:', previewAreaBox?.height);
+  expect(previewAreaBox?.height || 0).toBeGreaterThan(550);
 
-  // Verify A4 preview gets hero height on mobile (>= 42% of 844px viewport)
-  const previewAreaBox = await page.locator('img[alt="Resume Page 1"]').locator('xpath=ancestor::div[contains(@class,"overflow-y-auto")]').boundingBox();
-  console.log('MOBILE PREVIEW AREA HEIGHT:', previewAreaBox?.height);
-  expect(previewAreaBox?.height || 0).toBeGreaterThan(360);
+  // Test Floating Zoom (+) pill works cleanly
+  const zoomPill = page.locator('div.rounded-full.bg-slate-900\\/90');
+  await zoomPill.getByRole('button', { name: 'Zoom in preview' }).click();
+  await expect(zoomPill.locator('text=125%')).toBeVisible();
+  await page.screenshot({ path: path.join(ARTIFACT_DIR, 'mobile_step1_preview_zoom.png'), fullPage: false });
+  await zoomPill.getByRole('button', { name: 'Fit', exact: true }).click();
+  await expect(zoomPill.locator('text=100%')).toBeVisible();
 
-  await page.screenshot({ path: path.join(ARTIFACT_DIR, 'mobile_preview_hero.png'), fullPage: false });
+  // Open Adjust Layout sheet -> ALL controls visible simultaneously (zero sideways scrolling!)
+  await page.getByRole('button', { name: /Adjust Layout/i }).click();
+  const adjustSheet = page.locator('div.space-y-2\\.5').filter({ hasText: 'Adjust Layout' }).first();
+  await expect(adjustSheet.locator('text=Font Size')).toBeVisible();
+  await expect(adjustSheet.locator('text=Line Gap')).toBeVisible();
+  await expect(adjustSheet.locator('text=Side Margin')).toBeVisible();
+  await expect(adjustSheet.getByRole('button', { name: 'Tight' })).toBeVisible();
+  await expect(adjustSheet.getByRole('button', { name: 'Reset' })).toBeVisible();
+  await page.screenshot({ path: path.join(ARTIFACT_DIR, 'mobile_step1_adjust.png'), fullPage: false });
+  await adjustSheet.getByRole('button', { name: 'Done' }).click();
 
-  // Verify Choose Pass & Download bar is clearly visible and expands cleanly
-  const passToggle = page.getByRole('button', { name: /Choose Pass & Download/i });
-  await expect(passToggle).toBeVisible();
-  await passToggle.click();
+  // Tap Step 1 Primary CTA -> Dedicated Full-Screen Step 2 Checkout
+  const nextCta = page.getByRole('button', { name: /Next: Choose Pass & Pay/i });
+  await expect(nextCta).toBeVisible();
+  await expect(nextCta).toContainText('STD');
+  await expect(nextCta).toContainText('₹59');
+  await page.screenshot({ path: path.join(ARTIFACT_DIR, 'mobile_step1_preview.png'), fullPage: false });
+  await nextCta.click();
+
+  // Step 2: ALL Pass cards, Coupon, Final Payable, PDF & Word buttons MUST be visible on screen!
+  await expect(page.locator('text=Choose Pass & Pay (2/2)')).toBeVisible();
   await expect(page.locator('text=Choose Download Pass')).toBeVisible();
-  await page.screenshot({ path: path.join(ARTIFACT_DIR, 'mobile_pass_sheet.png'), fullPage: false });
+  await expect(page.getByRole('button', { name: /Standard Pass/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Pro Pass/i })).toBeVisible();
 
-  // Also test desktop download modal screenshot for sanity
+  // Apply LAUNCH49 on Pro Pass (₹89 - ₹49 = ₹40) -> verify ₹40 on BOTH PDF & Word buttons + Remove visible!
+  await page.getByRole('button', { name: /Pro Pass/i }).click();
+  await page.getByRole('button', { name: /Tap: LAUNCH49/i }).click();
+  await expect(page.getByText('✓ LAUNCH49 applied (-₹49)')).toBeVisible({ timeout: 5000 });
+  await expect(page.getByRole('button', { name: 'Remove', exact: true }).first()).toBeVisible();
+
+  const pdfPayBtn = page.getByRole('button', { name: /Confirm & Download PDF \(₹40\)/i });
+  const docxPayBtn = page.getByRole('button', { name: /Download Word \(\.docx\) \(₹40\)/i });
+  await expect(pdfPayBtn).toBeVisible();
+  await expect(docxPayBtn).toBeVisible();
+
+  // Confirm both sticky buttons are inside 844px viewport bounds (zero cutoff!)
+  const pdfBox = await pdfPayBtn.boundingBox();
+  const docxBox = await docxPayBtn.boundingBox();
+  expect((pdfBox?.y || 9999) + (pdfBox?.height || 0)).toBeLessThanOrEqual(844);
+  expect((docxBox?.y || 9999) + (docxBox?.height || 0)).toBeLessThanOrEqual(844);
+
+  await page.screenshot({ path: path.join(ARTIFACT_DIR, 'mobile_step2_checkout_40.png'), fullPage: false });
+
+  // Verify desktop split layout remains crisp & intact
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.waitForTimeout(250);
+  await expect(page.locator('img[alt="Resume Page 1"]')).toBeVisible();
+  await expect(pdfPayBtn).toBeVisible();
   await page.screenshot({ path: path.join(ARTIFACT_DIR, 'desktop_download_modal.png'), fullPage: false });
 });

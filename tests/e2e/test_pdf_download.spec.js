@@ -24,7 +24,7 @@ test('Debug PDF Download and Capture Console Errors', async ({ page }) => {
 
   // Click Download to open Exact Download Preview Modal
   await page.getByRole('button', { name: 'Download', exact: true }).click();
-  await expect(page.locator('text=Exact A4 Preview')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByRole('heading', { name: 'Exact A4 Preview' })).toBeVisible({ timeout: 10000 });
   await expect(page.locator('img[alt="Resume Page 1"]')).toBeVisible({ timeout: 15000 });
 
   // Verify Coupon Code input accepts typing and applies discount (Pro Pass first for LAUNCH50)
