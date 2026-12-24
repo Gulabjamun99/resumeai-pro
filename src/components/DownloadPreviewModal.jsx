@@ -65,6 +65,7 @@ export default function DownloadPreviewModal({
   const [mobileAdjustOpen, setMobileAdjustOpen] = useState(false);
   const [previewZoom, setPreviewZoom] = useState(100);
   const [includeDocxBundle, setIncludeDocxBundle] = useState(false);
+  const [livePricing, setLivePricing] = useState(null);
   const couponInputRef = useRef(null);
 
   useEffect(() => {
@@ -79,6 +80,14 @@ export default function DownloadPreviewModal({
       setMobileAdjustOpen(false);
       setPreviewZoom(100);
       setIncludeDocxBundle(false);
+
+      // Fetch live pricing/fees configured in ?admin=1 (silent fallback to defaults)
+      fetch('/api/payment/config')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.ok && d?.pricing) setLivePricing(d.pricing);
+        })
+        .catch(() => {});
     }
   }, [isOpen, isStdTemplate]);
 
@@ -94,16 +103,22 @@ export default function DownloadPreviewModal({
   const isStdLockedForPro = templateTier === 'pro';
   const effectivePlanId = isStdLockedForPro ? 'pro' : selectedPlan;
   const isPlanBlocked = isStdLockedForPro && selectedPlan === 'std';
-  const activePlan = PLAN_CONFIG[effectivePlanId] || PLAN_CONFIG.pro;
+  const basePlan = PLAN_CONFIG[effectivePlanId] || PLAN_CONFIG.pro;
+  const liveTier = livePricing?.[effectivePlanId];
+  const activePlan = liveTier
+    ? { ...basePlan, mrp: liveTier.mrp ?? basePlan.mrp, offer: liveTier.offer ?? basePlan.offer }
+    : basePlan;
+  const configuredPlatformFee = livePricing?.platformFeeInr ?? DEFAULT_PLATFORM_FEE_INR;
+  const configuredDocxAddon = livePricing?.docxAddonInr ?? 10;
   const discountAmount = appliedCoupon ? Math.min(appliedCoupon.discount, activePlan.offer) : 0;
   const basePayable = Math.max(0, activePlan.offer - discountAmount);
-  const docxAddonInr = includeDocxBundle ? 10 : 0;
-  const waivePlatformFee = Boolean(appliedCoupon?.waivePlatformFee);
+  const docxAddonInr = includeDocxBundle ? configuredDocxAddon : 0;
+  const waivePlatformFee = Boolean(appliedCoupon?.waivePlatformFee || appliedCoupon?.free100);
   const effectivePlatformFee = waivePlatformFee
     ? 0
     : typeof appliedCoupon?.platformFeeInr === 'number'
     ? appliedCoupon.platformFeeInr
-    : DEFAULT_PLATFORM_FEE_INR;
+    : configuredPlatformFee;
   const finalPayable = waivePlatformFee ? 0 : basePayable + docxAddonInr + effectivePlatformFee;
 
   const handleSelectPlan = (tierId) => {
@@ -179,6 +194,18 @@ export default function DownloadPreviewModal({
     }
     const format = includeDocxBundle ? 'pdf_docx_bundle' : 'pdf';
     const proceedFn = async () => {
+      // Redeem coupon server-side (increments usedCount so maxUses:1 locks immediately)
+      if (appliedCoupon?.code) {
+        try {
+          await fetch('/api/payment/validate-coupon', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: appliedCoupon.code, tier: effectivePlanId, action: 'redeem' }),
+          });
+        } catch {
+          // Non-blocking fallback
+        }
+      }
       await onConfirmPdfDownload();
       if (includeDocxBundle) {
         await new Promise((r) => setTimeout(r, 350));

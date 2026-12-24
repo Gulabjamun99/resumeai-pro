@@ -5,6 +5,7 @@ import FresherWizardModal from './components/FresherWizardModal.jsx';
 import ResuFrameStoryStage from './components/ResuFrameStoryStage.jsx';
 import SiteInfoModals from './components/SiteInfoModals.jsx';
 import PrivacyNoticeBanner from './components/PrivacyNoticeBanner.jsx';
+import AdminPanel from './components/AdminPanel.jsx';
 import { parseDocumentFile } from './services/documentParser.js';
 import { refineCvWithAi } from './services/geminiService.js';
 import { createEmptyCv, normalizeCvSchema } from './utils/cvNormalizer.js';
@@ -526,6 +527,11 @@ export default function App() {
       handleProcessFile(e.dataTransfer.files[0]);
     }
   };
+
+  // Hidden owner Admin Panel route (?admin=1) — zero UI link for regular users
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('admin') === '1') {
+    return <AdminPanel />;
+  }
 
   // If in studio view with active CV
   if (view === 'studio' && cvData) {
