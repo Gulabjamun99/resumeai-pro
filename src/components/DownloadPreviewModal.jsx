@@ -14,7 +14,7 @@ const LOCAL_FALLBACK_COUPONS = {
   RESU50: { discount: 49, tier: 'pro', label: 'Pro Launch Special' }
 };
 
-const PLAY_SLAB_PRICES = [19, 29, 30, 39, 40, 49, 59, 79, 89, 99];
+const PLAY_SLAB_PRICES = [19, 29, 30, 39, 40, 49, 50, 59, 79, 89, 99];
 
 function getPlayProductIdForPrice(inr) {
   const target = Math.max(0, Math.round(Number(inr) || 0));
@@ -63,6 +63,7 @@ export default function DownloadPreviewModal({
   const [mobileStep, setMobileStep] = useState('preview'); // 'preview' | 'checkout'
   const [mobileAdjustOpen, setMobileAdjustOpen] = useState(false);
   const [previewZoom, setPreviewZoom] = useState(100);
+  const [includeDocxBundle, setIncludeDocxBundle] = useState(false);
   const couponInputRef = useRef(null);
 
   useEffect(() => {
@@ -76,6 +77,7 @@ export default function DownloadPreviewModal({
       setMobileStep('preview');
       setMobileAdjustOpen(false);
       setPreviewZoom(100);
+      setIncludeDocxBundle(false);
     }
   }, [isOpen, isStdTemplate]);
 
@@ -93,7 +95,9 @@ export default function DownloadPreviewModal({
   const isPlanBlocked = isStdLockedForPro && selectedPlan === 'std';
   const activePlan = PLAN_CONFIG[effectivePlanId] || PLAN_CONFIG.pro;
   const discountAmount = appliedCoupon ? Math.min(appliedCoupon.discount, activePlan.offer) : 0;
-  const finalPayable = Math.max(0, activePlan.offer - discountAmount);
+  const basePayable = Math.max(0, activePlan.offer - discountAmount);
+  const docxAddonInr = includeDocxBundle ? 10 : 0;
+  const finalPayable = basePayable + docxAddonInr;
 
   const handleSelectPlan = (tierId) => {
     if (isStdLockedForPro && tierId === 'std') {
@@ -155,12 +159,19 @@ export default function DownloadPreviewModal({
     }
   };
 
-  const handleDownloadAction = (format) => {
+  const handleDownloadAction = () => {
     if (isStdLockedForPro && selectedPlan === 'std') {
       setBillingError('This template is PRO. Please use Pro Pass or switch to a Standard template.');
       return;
     }
-    const proceedFn = format === 'docx' ? onConfirmDocxDownload : onConfirmPdfDownload;
+    const format = includeDocxBundle ? 'pdf_docx_bundle' : 'pdf';
+    const proceedFn = async () => {
+      await onConfirmPdfDownload();
+      if (includeDocxBundle) {
+        await new Promise((r) => setTimeout(r, 350));
+        await onConfirmDocxDownload();
+      }
+    };
     setBillingError('');
     if (!isAndroidBilling) {
       proceedFn();
@@ -184,6 +195,7 @@ export default function DownloadPreviewModal({
         finalPrice: finalPayable,
         couponCode: appliedCoupon?.code || '',
         format,
+        includeDocx: includeDocxBundle,
         playProductId
       })
     );
@@ -918,6 +930,46 @@ export default function DownloadPreviewModal({
                 )}
               </div>
 
+              {/* File Format Choice: PDF Only (Default) vs PDF + Word (.docx) Bundle (+₹10) */}
+              <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
+                <span className="text-[11px] font-bold text-slate-800 block">
+                  Download Format
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIncludeDocxBundle(false)}
+                    className={`text-left p-2.5 rounded-xl border transition cursor-pointer ${
+                      !includeDocxBundle
+                        ? 'bg-blue-50/70 border-blue-600 ring-1 ring-blue-500/30'
+                        : 'bg-white border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[11px] font-black text-slate-900">PDF Only</span>
+                      <span className="text-[11px] font-black text-blue-700">₹{basePayable}</span>
+                    </div>
+                    <span className="text-[10px] text-slate-500 block mt-0.5">Crisp A4 ATS PDF</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIncludeDocxBundle(true)}
+                    className={`text-left p-2.5 rounded-xl border transition cursor-pointer ${
+                      includeDocxBundle
+                        ? 'bg-blue-50/70 border-blue-600 ring-1 ring-blue-500/30'
+                        : 'bg-white border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[11px] font-black text-slate-900">PDF + Word</span>
+                      <span className="text-[9.5px] font-black px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">+₹10</span>
+                    </div>
+                    <span className="text-[10px] text-slate-500 block mt-0.5">Both PDF &amp; .docx</span>
+                  </button>
+                </div>
+              </div>
+
               {/* Price Breakdown Summary */}
               <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1.5 text-xs">
                 <div className="flex justify-between text-slate-500">
@@ -932,6 +984,12 @@ export default function DownloadPreviewModal({
                   <div className="flex justify-between text-emerald-700 font-semibold">
                     <span>Coupon ({appliedCoupon.code})</span>
                     <span>- ₹{discountAmount}</span>
+                  </div>
+                )}
+                {includeDocxBundle && (
+                  <div className="flex justify-between text-blue-700 font-semibold">
+                    <span>Word (.docx) Bundle Add-on</span>
+                    <span>+ ₹10</span>
                   </div>
                 )}
                 <div className="pt-1.5 border-t border-slate-200 flex justify-between items-baseline font-black text-slate-950">
@@ -950,41 +1008,27 @@ export default function DownloadPreviewModal({
               )}
               <button
                 type="button"
-                onClick={() => handleDownloadAction('pdf')}
-                disabled={isExportingPdf || isGeneratingPreview || billingBusy || isPlanBlocked}
-                className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer disabled:opacity-50"
+                onClick={handleDownloadAction}
+                disabled={isExportingPdf || isExportingDocx || isGeneratingPreview || billingBusy || isPlanBlocked}
+                className="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-black text-white flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer disabled:opacity-50"
               >
-                {isExportingPdf || billingBusy ? (
+                {isExportingPdf || isExportingDocx || billingBusy ? (
                   <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : includeDocxBundle ? (
+                  <FileDown className="w-4 h-4" />
                 ) : (
                   <Download className="w-4 h-4" />
                 )}
                 <span>
-                  {finalPayable === 0
+                  {includeDocxBundle
+                    ? isAndroidBilling
+                      ? `Pay ₹${finalPayable} via Google Play (PDF + Word)`
+                      : `Confirm & Download PDF + Word (₹${finalPayable})`
+                    : finalPayable === 0
                     ? 'Unlock Free & Download PDF'
                     : isAndroidBilling
                     ? `Pay ₹${finalPayable} via Google Play (PDF)`
                     : `Confirm & Download PDF (₹${finalPayable})`}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleDownloadAction('docx')}
-                disabled={isExportingDocx || isGeneratingPreview || billingBusy || isPlanBlocked}
-                className="w-full py-2 px-4 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-900 flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer disabled:opacity-50"
-              >
-                {isExportingDocx ? (
-                  <div className="w-3.5 h-3.5 border-2 border-slate-600 border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <FileDown className="w-4 h-4 text-blue-600" />
-                )}
-                <span>
-                  {finalPayable === 0
-                    ? 'Download Word (.docx) — Free'
-                    : isAndroidBilling
-                    ? `Pay ₹${finalPayable} via Google Play (.docx)`
-                    : `Download Word (.docx) (₹${finalPayable})`}
                 </span>
               </button>
 
