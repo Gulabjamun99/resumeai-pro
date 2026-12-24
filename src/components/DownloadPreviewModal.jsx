@@ -14,7 +14,8 @@ const LOCAL_FALLBACK_COUPONS = {
   RESU50: { discount: 49, tier: 'pro', label: 'Pro Launch Special' }
 };
 
-const PLAY_SLAB_PRICES = [19, 29, 30, 39, 40, 49, 50, 59, 79, 89, 99];
+const DEFAULT_PLATFORM_FEE_INR = 9;
+const PLAY_SLAB_PRICES = [19, 29, 30, 39, 40, 49, 50, 59, 68, 78, 79, 89, 98, 99, 108];
 
 function getPlayProductIdForPrice(inr) {
   const target = Math.max(0, Math.round(Number(inr) || 0));
@@ -97,7 +98,13 @@ export default function DownloadPreviewModal({
   const discountAmount = appliedCoupon ? Math.min(appliedCoupon.discount, activePlan.offer) : 0;
   const basePayable = Math.max(0, activePlan.offer - discountAmount);
   const docxAddonInr = includeDocxBundle ? 10 : 0;
-  const finalPayable = basePayable + docxAddonInr;
+  const waivePlatformFee = Boolean(appliedCoupon?.waivePlatformFee);
+  const effectivePlatformFee = waivePlatformFee
+    ? 0
+    : typeof appliedCoupon?.platformFeeInr === 'number'
+    ? appliedCoupon.platformFeeInr
+    : DEFAULT_PLATFORM_FEE_INR;
+  const finalPayable = waivePlatformFee ? 0 : basePayable + docxAddonInr + effectivePlatformFee;
 
   const handleSelectPlan = (tierId) => {
     if (isStdLockedForPro && tierId === 'std') {
@@ -133,7 +140,13 @@ export default function DownloadPreviewModal({
       if (resp.ok) {
         const data = await resp.json();
         if (data.valid) {
-          setAppliedCoupon({ code: data.code, discount: data.discount, label: data.label || 'Promo Applied' });
+          setAppliedCoupon({
+            code: data.code,
+            discount: data.discount,
+            label: data.label || 'Promo Applied',
+            waivePlatformFee: Boolean(data.waivePlatformFee),
+            platformFeeInr: typeof data.platformFeeInr === 'number' ? data.platformFeeInr : DEFAULT_PLATFORM_FEE_INR
+          });
           setCouponError('');
         } else {
           setAppliedCoupon(null);
@@ -173,7 +186,7 @@ export default function DownloadPreviewModal({
       }
     };
     setBillingError('');
-    if (!isAndroidBilling) {
+    if (!isAndroidBilling || finalPayable === 0) {
       proceedFn();
       return;
     }
@@ -989,9 +1002,15 @@ export default function DownloadPreviewModal({
                 {includeDocxBundle && (
                   <div className="flex justify-between text-blue-700 font-semibold">
                     <span>Word (.docx) Bundle Add-on</span>
-                    <span>+ ₹10</span>
+                    <span>{waivePlatformFee ? 'Waived (₹0)' : '+ ₹10'}</span>
                   </div>
                 )}
+                <div className="flex justify-between text-slate-700 font-medium">
+                  <span>Platform Fee</span>
+                  <span className={waivePlatformFee ? 'text-emerald-700 font-bold' : ''}>
+                    {waivePlatformFee ? '₹0 (Waived)' : `₹${effectivePlatformFee}`}
+                  </span>
+                </div>
                 <div className="pt-1.5 border-t border-slate-200 flex justify-between items-baseline font-black text-slate-950">
                   <span>Final Payable</span>
                   <span className="text-base text-blue-700">₹{finalPayable}</span>

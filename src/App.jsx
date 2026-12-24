@@ -6,6 +6,7 @@ import ResuFrameStoryStage from './components/ResuFrameStoryStage.jsx';
 import SiteInfoModals from './components/SiteInfoModals.jsx';
 import PrivacyNoticeBanner from './components/PrivacyNoticeBanner.jsx';
 import { parseDocumentFile } from './services/documentParser.js';
+import { refineCvWithAi } from './services/geminiService.js';
 import { createEmptyCv, normalizeCvSchema } from './utils/cvNormalizer.js';
 import { isAiExplicitlyDenied, recordConsentDecision } from './utils/privacyConsent.js';
 import { 
@@ -420,16 +421,49 @@ export default function App() {
       });
 
       const normalized = normalizeCvSchema(parsedCv);
-      setCvData(normalized);
-      setVersionHistory([
-        {
-          version: 1,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          note: `Imported from ${file.name}`,
-          data: JSON.parse(JSON.stringify(normalized))
+      const originalVersion = {
+        version: 1,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        note: `Imported from ${file.name} (Original)`,
+        data: JSON.parse(JSON.stringify(normalized))
+      };
+
+      // Safe CEO-Level Auto-ATS Polish (preserves v1 Original for 1-tap Undo; skips if user denied AI)
+      let finalCv = normalized;
+      let history = [originalVersion];
+      let startIndex = 0;
+
+      if (!isAiExplicitlyDenied()) {
+        setParsingStep('Polishing resume into crisp ATS-optimized English...');
+        try {
+          const polishPromise = refineCvWithAi(
+            'Polish this entire parsed resume into clean, recruiter-ready, ATS-optimized Corporate English. Fix grammar, punctuation, broken line wraps, strengthen action verbs, ensure a crisp executive summary, and preserve 100% of real companies, roles, dates, metrics, skills, education, projects, certifications, languages, and personal details without inventing ANY fake facts.',
+            normalized,
+            []
+          );
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Auto-ATS polish timeout')), 10000)
+          );
+          const polishRes = await Promise.race([polishPromise, timeoutPromise]);
+          const polished = polishRes?.updatedCv || polishRes?.cv;
+          if (polished && typeof polished === 'object') {
+            finalCv = normalizeCvSchema(polished);
+            history.push({
+              version: 2,
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              note: 'Auto ATS-Optimized Polish (Undo for v1)',
+              data: JSON.parse(JSON.stringify(finalCv))
+            });
+            startIndex = 1;
+          }
+        } catch (polishErr) {
+          console.warn('Auto-ATS polish skipped cleanly (keeping v1):', polishErr.message);
         }
-      ]);
-      setHistoryIndex(0);
+      }
+
+      setCvData(finalCv);
+      setVersionHistory(history);
+      setHistoryIndex(startIndex);
       setView('studio');
     } catch (err) {
       console.error('Document parsing error:', err);

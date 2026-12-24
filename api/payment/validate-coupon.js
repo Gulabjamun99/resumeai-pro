@@ -1,8 +1,11 @@
 /**
  * Standalone Coupon Validation Endpoint (Zero touch to existing /api/cv/* backend)
  *
- * Configure custom college/campaign coupons anytime in Vercel Dashboard -> Environment Variables:
- * COUPON_CODES_JSON='{"NIT50":{"discount":50,"tier":"all","active":true},"LPU40":{"discount":40,"tier":"all","active":true}}'
+ * Configure custom college/campaign coupons & pricing anytime in Vercel Dashboard -> Environment Variables:
+ *   PLAN_PRICES_JSON='{"std":{"mrp":99,"offer":59},"pro":{"mrp":129,"offer":89}}'
+ *   PLATFORM_FEE_INR='9'
+ *   COUPON_CODES_JSON='{"NIT50":{"discount":50,"tier":"all","active":true},"LPU40":{"discount":40,"tier":"all","active":true}}'
+ *   ADMIN_FREE_CODES='YOUR_SECRET_CODE_1,YOUR_SECRET_CODE_2'  (100% free + waives platform fee; never exposed in client!)
  */
 
 const DEFAULT_COUPONS = {
@@ -18,7 +21,27 @@ const DEFAULT_PLAN_PRICES = {
   pro: { mrp: 129, offer: 89, name: 'Pro Pass (PRO)' }
 };
 
-const PLAY_SLAB_PRICES = [19, 29, 30, 39, 40, 49, 59, 79, 89, 99];
+const DEFAULT_PLATFORM_FEE_INR = 9;
+const PLAY_SLAB_PRICES = [19, 29, 30, 39, 40, 49, 50, 59, 68, 78, 79, 89, 98, 99, 108];
+
+function loadPlatformFeeInr() {
+  const raw = process.env.PLATFORM_FEE_INR;
+  if (raw === undefined || raw === null || raw === '') return DEFAULT_PLATFORM_FEE_INR;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 0) return DEFAULT_PLATFORM_FEE_INR;
+  return Math.round(parsed);
+}
+
+function loadAdminFreeCodes() {
+  const raw = String(process.env.ADMIN_FREE_CODES || '').trim();
+  if (!raw) return new Set();
+  return new Set(
+    raw
+      .split(',')
+      .map((s) => s.trim().toUpperCase())
+      .filter(Boolean)
+  );
+}
 
 function playProductIdForPrice(inr) {
   const n = Math.max(0, Math.round(Number(inr) || 0));
@@ -76,10 +99,28 @@ export default async function handler(req, res) {
     const normalizedTier = tier === 'std' ? 'std' : 'pro';
     const planPrices = loadPlanPrices();
     const plan = planPrices[normalizedTier];
+    const platformFeeInr = loadPlatformFeeInr();
     const cleanCode = String(code || '').trim().toUpperCase();
 
     if (!cleanCode) {
       return res.status(400).json({ valid: false, error: 'Please enter a coupon code.' });
+    }
+
+    // Secret server-side owner/test bypass codes (100% free + waives platform fee)
+    const adminFreeCodes = loadAdminFreeCodes();
+    if (adminFreeCodes.has(cleanCode)) {
+      return res.status(200).json({
+        valid: true,
+        code: cleanCode,
+        label: 'Owner Test Access (100% Free)',
+        offerPrice: plan.offer,
+        discount: plan.offer,
+        waivePlatformFee: true,
+        platformFeeInr: 0,
+        finalPrice: 0,
+        isAdminBypass: true,
+        playProductId: null
+      });
     }
 
     const coupons = loadCoupons();
@@ -92,8 +133,9 @@ export default async function handler(req, res) {
         error: 'Invalid or expired coupon code.',
         offerPrice: plan.offer,
         discount: 0,
-        finalPrice: plan.offer,
-        playProductId: playProductIdForPrice(plan.offer)
+        platformFeeInr,
+        finalPrice: plan.offer + platformFeeInr,
+        playProductId: playProductIdForPrice(plan.offer + platformFeeInr)
       });
     }
 
@@ -104,14 +146,17 @@ export default async function handler(req, res) {
         error: `Code ${cleanCode} applies to ${coupon.tier.toUpperCase()} plan only.`,
         offerPrice: plan.offer,
         discount: 0,
-        finalPrice: plan.offer,
-        playProductId: playProductIdForPrice(plan.offer)
+        platformFeeInr,
+        finalPrice: plan.offer + platformFeeInr,
+        playProductId: playProductIdForPrice(plan.offer + platformFeeInr)
       });
     }
 
     const rawDiscount = Math.max(0, Number(coupon.discount) || 0);
     const appliedDiscount = Math.min(rawDiscount, plan.offer);
-    const finalPrice = Math.max(0, plan.offer - appliedDiscount);
+    const waivePlatformFee = Boolean(coupon.waivePlatformFee);
+    const effectiveFee = waivePlatformFee ? 0 : platformFeeInr;
+    const finalPrice = Math.max(0, plan.offer - appliedDiscount + effectiveFee);
 
     return res.status(200).json({
       valid: true,
@@ -119,6 +164,8 @@ export default async function handler(req, res) {
       label: coupon.label || 'Promo Applied',
       offerPrice: plan.offer,
       discount: appliedDiscount,
+      waivePlatformFee,
+      platformFeeInr: effectiveFee,
       finalPrice,
       playProductId: playProductIdForPrice(finalPrice)
     });
