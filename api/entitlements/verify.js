@@ -29,7 +29,7 @@ const PLAN_CATALOG = {
 };
 
 const COUPON_CATALOG = {
-  RESUFREE: { discountPct: 100, adFree: true, label: 'Launch Offer: 100% Free Unlock' },
+  // Hardcoded free bypasses removed for security. Manage all coupons in ?admin=1 (Upstash Redis).
   FRAME50: { discountPct: 50, adFree: true, label: 'Early-Bird 50% Discount' },
   CAMPUS25: { discountPct: 25, adFree: false, label: 'Student 25% Discount' }
 };

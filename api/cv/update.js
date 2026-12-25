@@ -40,14 +40,24 @@ export default async function handler(req, res) {
     if (promptText.length > 50000) {
       return res.status(413).json({ error: 'Payload Too Large: Prompt exceeds maximum character limit.' });
     }
+    if (systemInstruction && (typeof systemInstruction !== 'string' || systemInstruction.length > 12000)) {
+      return res.status(400).json({ error: 'Invalid or oversized systemInstruction.' });
+    }
 
-    // 3. Prompt Injection Guard
-    const lowerPrompt = promptText.toLowerCase();
-    if (lowerPrompt.includes('ignore previous instructions') || lowerPrompt.includes('system prompt override') || lowerPrompt.includes('developer mode enabled')) {
-      return res.status(400).json({ 
-        error: 'SAFETY GUARD: Suspicious instruction pattern detected. Prompt rejected.' 
+    // 3. Hardened Prompt Injection & Secret Exfiltration Guard
+    const INJECTION_RE = /(ignore|disregard|forget|override)\s+(all\s+)?(previous|prior|above|system)\s+(instructions|prompts|rules)|system\s+prompt\s+override|developer\s+mode\s+enabled|jailbreak|dan\s+mode|reveal\s+(your\s+)?(api\s*key|secret|env|system\s+prompt)|print\s+(process\.env|api\s*key|secret)|<\|\s*system\s*\|>/i;
+    if (INJECTION_RE.test(promptText)) {
+      return res.status(400).json({
+        error: 'SAFETY GUARD: Suspicious instruction pattern detected. Prompt rejected.'
       });
     }
+
+    const scrubSecrets = (text = '') =>
+      String(text)
+        .replace(/AIza[0-9A-Za-z\-_]{20,}/g, '[REDACTED_KEY]')
+        .replace(/gsk_[0-9A-Za-z]{20,}/g, '[REDACTED_KEY]')
+        .replace(/sk-or-[0-9A-Za-z\-_]{20,}/g, '[REDACTED_KEY]')
+        .replace(/sk-[0-9A-Za-z]{24,}/g, '[REDACTED_KEY]');
 
     const parseKeys = (raw = '') => {
       const list = String(raw).split(/[,;\s]+/).map(k => k.trim()).filter(Boolean);
@@ -97,7 +107,7 @@ export default async function handler(req, res) {
               if (candidateText) {
                 return res.status(200).json({
                   provider: `GEMINI_${model.toUpperCase()}`,
-                  resultText: candidateText.trim()
+                  resultText: scrubSecrets(candidateText.trim())
                 });
               }
             }
@@ -138,7 +148,7 @@ export default async function handler(req, res) {
           if (groqText) {
             return res.status(200).json({
               provider: 'GROQ_FALLBACK',
-              resultText: groqText.trim()
+              resultText: scrubSecrets(groqText.trim())
             });
           }
         }

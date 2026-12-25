@@ -713,14 +713,26 @@ export async function exportResumeToDocx(resume) {
     }
 
     const doc = new Document({ sections });
+
+    // Direct Android/iOS WebView bridge (zero blob/revokeObjectURL race condition!)
+    if (typeof window !== 'undefined' && window.ResuFrameDownload && typeof window.ResuFrameDownload.postMessage === 'function') {
+      const b64 = await Packer.toBase64String(doc);
+      if (!b64) {
+        throw new Error('Could not encode Word (.docx) file for app download.');
+      }
+      window.ResuFrameDownload.postMessage(JSON.stringify({ filename, base64: b64 }));
+      return { success: true, filename, via: 'native_bridge' };
+    }
+
     const blob = await Packer.toBlob(doc);
+    const blobUrl = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
+    link.href = blobUrl;
     link.download = filename;
     document.body.appendChild(link);
     link.click();
     link.remove();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
 
     return { success: true, filename };
   } catch (err) {

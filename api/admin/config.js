@@ -8,7 +8,15 @@ import {
   verifyAdminPassword,
 } from '../payment/_store.js';
 
+import { applyCors, checkRateLimit } from '../_security.js';
+
 export default async function handler(req, res) {
+  const cors = applyCors(req, res);
+  if (cors.handled) return;
+
+  // Strict brute-force protection on password-locked admin endpoint
+  if (!checkRateLimit(req, res, 8)) return;
+
   const auth = verifyAdminPassword(req);
   if (!auth.ok) {
     return res.status(401).json({ ok: false, error: auth.error });

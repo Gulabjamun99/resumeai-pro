@@ -877,6 +877,17 @@ export async function exportResumeToPdf(
       if (sizeBytes <= MAX_PDF_BYTES) break;
     }
 
+    // Direct Android/iOS WebView bridge (zero blob/MouseEvent race condition!)
+    if (typeof window !== 'undefined' && window.ResuFrameDownload && typeof window.ResuFrameDownload.postMessage === 'function') {
+      const dataUri = pdf.output('datauristring');
+      const b64 = String(dataUri || '').split(',')[1] || '';
+      if (!b64) {
+        throw new Error('Could not encode PDF file for app download.');
+      }
+      window.ResuFrameDownload.postMessage(JSON.stringify({ filename, base64: b64 }));
+      return { success: true, filename, pages: pages.length, atsSelectable: true, sizeBytes, via: 'native_bridge' };
+    }
+
     pdf.save(filename);
     return { success: true, filename, pages: pages.length, atsSelectable: true, sizeBytes };
   } catch (err) {

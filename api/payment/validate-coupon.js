@@ -2,6 +2,7 @@
  * Coupon Validation & One-Time Redemption Endpoint (backed by Upstash Redis when configured).
  */
 
+import { applyCors, checkRateLimit } from '../_security.js';
 import {
   getRedisConfig,
   loadPricingConfig,
@@ -45,9 +46,12 @@ function isExpired(expiresAt) {
 }
 
 export default async function handler(req, res) {
+  const cors = applyCors(req, res);
+  if (cors.handled) return;
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
+  if (!checkRateLimit(req, res, 15)) return;
 
   try {
     const { code, tier, action } = req.body || {};
