@@ -208,7 +208,7 @@ export default function DownloadPreviewModal({
       }
       await onConfirmPdfDownload();
       if (includeDocxBundle) {
-        await new Promise((r) => setTimeout(r, 350));
+        await new Promise((r) => setTimeout(r, 700));
         await onConfirmDocxDownload();
       }
     };
@@ -831,7 +831,11 @@ export default function DownloadPreviewModal({
               {/* Plan Cards: Standard vs Pro */}
               <div className="space-y-2">
                 {['std', 'pro'].map((tierId) => {
-                  const p = PLAN_CONFIG[tierId];
+                  const baseCard = PLAN_CONFIG[tierId];
+                  const liveCard = livePricing?.[tierId];
+                  const p = liveCard
+                    ? { ...baseCard, mrp: liveCard.mrp ?? baseCard.mrp, offer: liveCard.offer ?? baseCard.offer }
+                    : baseCard;
                   const isLocked = isStdLockedForPro && tierId === 'std';
                   const isSelected = effectivePlanId === tierId && !isLocked;
                   return (
